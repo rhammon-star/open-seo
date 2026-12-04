@@ -55,7 +55,7 @@ export async function prepareLocalCheck(projectId: string, checkId: string) {
   if (!check || !isLocalScanActive(check.status))
     throw new AppError(
       "VALIDATION_ERROR",
-      "This check is no longer available.",
+      "Esta verificação não está mais disponível.",
     );
   // Archived keywords are included: a keyword removed after the check
   // started is still searched as queued.
@@ -67,7 +67,7 @@ export async function prepareLocalCheck(projectId: string, checkId: string) {
   if (!tracker)
     throw new AppError(
       "VALIDATION_ERROR",
-      "The scan configuration is no longer available.",
+      "A configuração da varredura não está mais disponível.",
     );
   const plans = await Promise.all(
     scans.map(async (scan) => {

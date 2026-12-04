@@ -46,7 +46,7 @@ async function setUp(scope: ProjectScope) {
   if (!project.domain) {
     throw new AppError(
       "VALIDATION_ERROR",
-      "Add the project's website before using IndexNow.",
+      "Adicione o site do projeto antes de usar o IndexNow.",
     );
   }
   if (project.indexnowKey) {

@@ -7,4 +7,4 @@
  * and tool answers render it as is, so no backticks.
  */
 export const DATAFORSEO_NOT_SET_UP_MESSAGE =
-  "DataForSEO isn't set up on your Every App gateway yet. An owner or admin sets it with pnpm everyapp secret set DATAFORSEO_API_KEY.";
+  "O DataForSEO ainda não está configurado no seu gateway do Every App. Um proprietário ou administrador pode configurá-lo com pnpm everyapp secret set DATAFORSEO_API_KEY.";

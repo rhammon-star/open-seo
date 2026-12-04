@@ -102,7 +102,7 @@ describe("IndexNowService.submitUrls", () => {
 
     await expect(
       IndexNowService.submitUrls(scope, ["https://example.com/a"]),
-    ).rejects.toThrow("Add the project's website");
+    ).rejects.toThrow("Adicione o site do projeto");
     expect(setKey).not.toHaveBeenCalled();
   });
 

@@ -45,7 +45,7 @@ async function research(
   )
     throw new AppError(
       "INSUFFICIENT_CREDITS",
-      "You need usage credits to research your website.",
+      "Você precisa de créditos de uso para pesquisar seu site.",
     );
   const work = researchWebsite(website, project, { ...customer, projectId });
   // Keep provider work and final settlement alive within the request's
@@ -82,7 +82,7 @@ async function save(
     if (competitor.domain === accepted.domain)
       throw new AppError(
         "VALIDATION_ERROR",
-        "Your own website cannot be a competitor.",
+        "Seu próprio site não pode ser um concorrente.",
       );
   }
   // Keep one reviewed entry per normalized domain.

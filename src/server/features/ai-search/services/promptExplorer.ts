@@ -59,7 +59,7 @@ export async function explorePrompt(
 ): Promise<PromptExplorerResult> {
   await assertPaidAiSearchPlan(
     billingCustomer.organizationId,
-    "Prompt Explorer",
+    "o Explorador de prompts",
   );
   const dataforseo = createDataforseoClient(billingCustomer);
   const highlightBrand = input.highlightBrand?.trim() || null;
@@ -117,7 +117,7 @@ async function runModel(
       status: "error",
       model: args.model,
       errorCode: "UNSUPPORTED_COUNTRY",
-      message: `${modelLabel} doesn’t support ${formatCountryLabel(country)} as a search country. Select “No country preference” above, then run again to include ${modelLabel}.`,
+      message: `${modelLabel} não oferece suporte a ${formatCountryLabel(country)} como país de busca. Selecione "Sem preferência de país" acima e execute novamente para incluir ${modelLabel}.`,
     };
   }
   // Part of the cache key so a model upgrade refetches rather than serving
@@ -360,6 +360,6 @@ function mapErrorToResult(
     status: "error" as const,
     model,
     errorCode: "UPSTREAM_ERROR",
-    message: "This model is temporarily unavailable. Please try again.",
+    message: "Este modelo está temporariamente indisponível. Tente novamente.",
   };
 }

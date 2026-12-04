@@ -11,6 +11,6 @@ export async function assertPaidAiSearchPlan(
   if (await customerHasPaidPlan(organizationId)) return;
   throw new AppError(
     "PAYMENT_REQUIRED",
-    `Upgrade to the paid plan to use ${feature}`,
+    `Faça upgrade para o plano pago para usar ${feature}`,
   );
 }

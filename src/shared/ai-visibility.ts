@@ -319,14 +319,17 @@ function liveUnsupportedLocations(engine: AiModelApiEngine): number[] {
 
 /** "In progress" while a collection is unfinished. */
 export function aiObservationStatusLabel(status: AiObservationStatus): string {
-  return status === "pending" ? "In progress" : status;
+  if (status === "pending") return "Em andamento";
+  if (status === "completed") return "Concluído";
+  if (status === "failed") return "Falhou";
+  return status;
 }
 
 /** An empty AI Overviews result means Google showed no overview. */
 export function aiNoAnswerLabel(engine: AiEngine): string {
   return engine === "google_ai_overview"
-    ? "No AI Overview shown"
-    : "No substantive answer";
+    ? "Nenhuma Visão geral de IA exibida"
+    : "Nenhuma resposta substancial";
 }
 
 /** The selected engines that cannot collect in this country. */
@@ -342,7 +345,7 @@ export function aiEnginesWithoutLocation(
 export function aiCountryLabel(locationCode: number): string {
   return (
     LOCATION_OPTIONS.find((option) => option.code === locationCode)?.label ??
-    `Location ${locationCode}`
+    `Localização ${locationCode}`
   );
 }
 

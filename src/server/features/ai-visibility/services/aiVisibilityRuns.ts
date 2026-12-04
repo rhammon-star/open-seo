@@ -129,7 +129,7 @@ export async function startRun(
       await sendCreditsExhaustedEvent(billing);
       throw new AppError(
         "INSUFFICIENT_CREDITS",
-        "Not enough credits for this AI visibility check.",
+        "Não há créditos suficientes para esta verificação de visibilidade em IA.",
       );
     }
   }

@@ -6,13 +6,16 @@ const domain = z.string().trim().min(1).max(255);
 export const MAX_SUGGESTED_KEYWORDS = 15;
 // AI visibility setup matches this text to tell users why its workflow failed.
 export const WEBSITE_UNREADABLE_MESSAGE =
-  "We couldn't read this website. Check the URL and try again.";
+  "Não foi possível ler este site. Verifique a URL e tente novamente.";
 const researchKeywordSchema = z
   .string()
   .trim()
   .min(1)
   .max(100)
-  .regex(/^\S+(?:\s+\S+){0,4}$/, "Keywords must contain five words or fewer.");
+  .regex(
+    /^\S+(?:\s+\S+){0,4}$/,
+    "As palavras-chave devem conter no máximo cinco palavras.",
+  );
 const websiteCompetitorSchema = z.object({
   name: z.string().trim().min(1).max(120),
   domain,

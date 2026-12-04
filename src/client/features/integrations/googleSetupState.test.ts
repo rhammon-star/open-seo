@@ -102,7 +102,7 @@ describe.each(["gsc", "ga4", "onboarding"] as const)(
       const html = renderSetup(surface, true);
       expect(html).toContain("Escolher propriedade");
       expect(html).toContain("Adicionar conta do Google");
-      expect(html).not.toContain("Connect with Google");
+      expect(html).not.toContain("Conectar com Google");
     });
   },
 );
@@ -123,10 +123,10 @@ describe("onboarding connection actions", () => {
       connectionError: "refetch",
     });
     expect(html).toContain("Escolher propriedade");
-    expect(html).not.toContain("check your Google connection.");
-    expect(html.match(/Save and continue/g)).toHaveLength(1);
-    expect(html.match(/Skip for now/g)).toHaveLength(1);
-    expect(html.match(/ Back<\/button>/g)).toHaveLength(1);
+    expect(html).not.toContain("verificar sua conexão com o Google.");
+    expect(html.match(/Salvar e continuar/g)).toHaveLength(1);
+    expect(html.match(/Pular por enquanto/g)).toHaveLength(1);
+    expect(html.match(/ Voltar<\/button>/g)).toHaveLength(1);
   });
 
   it("keeps a saved connection usable after a failed refetch", () => {
@@ -134,18 +134,20 @@ describe("onboarding connection actions", () => {
       connectionError: "refetch",
     });
     expect(html).toContain("https://example.com/");
-    expect(html).toMatch(/>Continue[ <]/);
-    expect(html).not.toContain("Save and continue");
+    expect(html).toMatch(/>Continuar[ <]/);
+    expect(html).not.toContain("Salvar e continuar");
   });
 
   it("offers retry and disables saving when the initial connection check fails", () => {
     const html = renderSetup("onboarding", false, false, true, {
       connectionError: "initial",
     });
-    expect(html).toContain("Couldn&#x27;t check your Google connection.");
-    expect(html).toContain("Try again");
+    expect(html).toContain(
+      "Não foi possível verificar sua conexão com o Google.",
+    );
+    expect(html).toContain("Tentar novamente");
     expect(html).not.toContain("Escolher propriedade");
-    expect(html).toMatch(/disabled=""[^>]*>Save and continue/);
+    expect(html).toMatch(/disabled=""[^>]*>Salvar e continuar/);
   });
 });
 
@@ -169,7 +171,7 @@ describe("Search Console website setup guidance", () => {
       expect(html).toContain("/blogs/google-search-console-setup");
       expect(html).toContain("Atualizar");
       expect(html).toContain("Usar outra conta do Google");
-      if (surface === "onboarding") expect(html).toContain("Skip for now");
+      if (surface === "onboarding") expect(html).toContain("Pular por enquanto");
     },
   );
 

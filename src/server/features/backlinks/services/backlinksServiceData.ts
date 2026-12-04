@@ -242,7 +242,7 @@ export async function profileReferringDomainsPage(
   if (target.scope === "subfolder") {
     throw new AppError(
       "VALIDATION_ERROR",
-      "Referring domains can't be broken down for a subfolder — use the Backlinks tab, or switch to Domain or Subdomains scope.",
+      "Domínios de referência não podem ser detalhados por subpasta — use a aba Backlinks ou altere o escopo para Domínio ou Subdomínios.",
     );
   }
 

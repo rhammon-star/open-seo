@@ -28,7 +28,7 @@ export async function prepareWebsiteTracking(
     if (names.has(name))
       throw new AppError(
         "VALIDATION_ERROR",
-        "Generated topics must be unique.",
+        "Os tópicos gerados devem ser únicos.",
       );
     names.add(name);
     return topic.prompts.map((text) => {
@@ -36,7 +36,7 @@ export async function prepareWebsiteTracking(
       if (texts.has(normalized))
         throw new AppError(
           "VALIDATION_ERROR",
-          "Generated prompts must be unique.",
+          "Os prompts gerados devem ser únicos.",
         );
       texts.add(normalized);
       return { text, topic: topic.name };

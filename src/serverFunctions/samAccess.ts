@@ -8,7 +8,7 @@ import {
 import { requireProjectContext } from "@/serverFunctions/middleware";
 
 const OPENROUTER_KEY_MISSING_MESSAGE =
-  "OPENROUTER_API_KEY is not set for this deployment yet. Add it to your environment, restart OpenSEO, then confirm here.";
+  "OPENROUTER_API_KEY ainda não está configurada para esta implantação. Adicione-a ao seu ambiente, reinicie o OpenSEO e confirme aqui.";
 
 const projectScopedSchema = z.object({ projectId: z.string().min(1) });
 

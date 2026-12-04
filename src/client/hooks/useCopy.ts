@@ -13,7 +13,7 @@ export function useCopy() {
     try {
       await navigator.clipboard.writeText(value);
     } catch {
-      toast.error("Could not copy to clipboard");
+      toast.error("Não foi possível copiar para a área de transferência");
       return false;
     }
     toast.success(successMessage);

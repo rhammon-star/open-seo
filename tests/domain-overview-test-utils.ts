@@ -201,14 +201,14 @@ export async function openDomainOverview(page: Page, tab: DomainTab) {
     page.getByRole("heading", { name: "Visão geral do domínio" }),
   ).toBeVisible();
   await dismissSetupModal(page);
-  await expect(page.getByRole("button", { name: /Filters/ })).toBeVisible({
+  await expect(page.getByRole("button", { name: /Filtros/ })).toBeVisible({
     timeout: 30_000,
   });
   await expectPageResponsive(page, "after opening Domain Overview");
 }
 
 async function dismissSetupModal(page: Page) {
-  const dismissButton = page.getByRole("button", { name: "Dismiss" });
+  const dismissButton = page.getByRole("button", { name: "Dispensar" });
   if (await dismissButton.isVisible()) {
     await dismissButton.click();
   }
@@ -238,14 +238,14 @@ export async function switchDomainTab(page: Page, tab: DomainTab) {
 }
 
 export async function openFilters(page: Page) {
-  await page.getByRole("button", { name: /Filters/ }).click();
-  await expect(page.getByText("Refine table results")).toBeVisible();
+  await page.getByRole("button", { name: /Filtros/ }).click();
+  await expect(page.getByText("Refinar resultados")).toBeVisible();
   await expectPageResponsive(page, "after opening filters");
 }
 
 export async function closeFilters(page: Page) {
-  await page.getByRole("button", { name: /Filters/ }).click();
-  await expect(page.getByText("Refine table results")).toBeHidden();
+  await page.getByRole("button", { name: /Filtros/ }).click();
+  await expect(page.getByText("Refinar resultados")).toBeHidden();
   await expectPageResponsive(page, "after closing filters");
 }
 
@@ -265,7 +265,7 @@ export async function applyFilters(
   await expect
     .poll(() => new URL(page.url()).searchParams.get(expectedParam))
     .toBe(expectedValue);
-  await expect(page.getByRole("button", { name: /Filters/ })).toContainText(
+  await expect(page.getByRole("button", { name: /Filtros/ })).toContainText(
     "1",
   );
   await expectPageResponsive(page, "after applying filters");

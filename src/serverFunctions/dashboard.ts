@@ -85,7 +85,7 @@ export const getDashboardBacklinks = createServerFn({ method: "POST" })
     if (!context.project.domain)
       throw new AppError(
         "VALIDATION_ERROR",
-        "Add your website in project settings first.",
+        "Adicione seu site nas configurações do projeto primeiro.",
       );
     return DashboardSiteService.getBacklinks(
       { domain: context.project.domain, kind: data.kind },
@@ -106,7 +106,7 @@ export const getDashboardLinkActivity = createServerFn({ method: "POST" })
   .validator(dashboardProjectInputSchema)
   .handler(({ context }) => {
     if (!context.project.domain)
-      throw new AppError("VALIDATION_ERROR", "Add your website first.");
+      throw new AppError("VALIDATION_ERROR", "Adicione seu site primeiro.");
     return DashboardSiteService.getLinkActivity(
       context.project.domain,
       context,

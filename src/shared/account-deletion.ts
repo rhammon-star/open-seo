@@ -2,9 +2,9 @@
  *  waiting to be deleted. Google sign-in carries it to /auth-error. */
 export const ACCOUNT_DELETION_SCHEDULED_ERROR = "ACCOUNT_DELETION_SCHEDULED";
 
-/** A deletion date as people read it, e.g. "November 16, 2026". */
+/** A deletion date as people read it, e.g. "16 de novembro de 2026". */
 export const formatDeletionDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-US", {
+  new Date(iso).toLocaleDateString("pt-BR", {
     month: "long",
     day: "numeric",
     year: "numeric",

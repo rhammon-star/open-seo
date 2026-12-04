@@ -120,7 +120,7 @@ async function requireTracker(projectId: string, trackerId: string) {
   if (!tracker)
     throw new AppError(
       "VALIDATION_ERROR",
-      "Local SEO tracker not found in this project.",
+      "Monitoramento de SEO local não encontrado neste projeto.",
     );
   return tracker;
 }
@@ -148,7 +148,7 @@ async function createTracker(
     if (Math.abs(point.latitude) > 85 || Math.abs(point.longitude) > 180)
       throw new AppError(
         "VALIDATION_ERROR",
-        "This grid extends beyond the map. Choose a smaller grid or spacing.",
+        "Esta grade ultrapassa os limites do mapa. Escolha uma grade ou espaçamento menor.",
       );
   }
   await repo.createTracker(
@@ -254,7 +254,7 @@ async function updateKeywords(
   if (active && isLocalScanActive((await reconcileCheck(active)).status))
     throw new AppError(
       "VALIDATION_ERROR",
-      "Wait for the current check to finish before changing keywords.",
+      "Aguarde a verificação atual terminar antes de alterar as palavras-chave.",
     );
   const existing = await repo.getKeywords(input.trackerId, true);
   const keywords = [...new Set(input.keywords)];
@@ -283,7 +283,7 @@ async function startCheck(
   if (!keywords.length)
     throw new AppError(
       "VALIDATION_ERROR",
-      "Add keywords before checking rankings.",
+      "Adicione palavras-chave antes de verificar as posições.",
     );
   const existing = await repo.getCheck(input.projectId, input.requestId);
   if (existing) return existing;
@@ -294,7 +294,7 @@ async function startCheck(
   if (costCredits > input.maxCostCredits)
     throw new AppError(
       "VALIDATION_ERROR",
-      "The check estimate changed. Review the new cost before checking rankings.",
+      "A estimativa da verificação mudou. Revise o novo custo antes de verificar as posições.",
     );
   if (await isHostedServerAuthMode()) {
     const { id } = await getOrCreateOrganizationCustomer(customer);
@@ -359,7 +359,7 @@ async function getScan(projectId: string, scanId: string) {
   if (!scan)
     throw new AppError(
       "VALIDATION_ERROR",
-      "Local SEO scan not found in this project.",
+      "Varredura de SEO local não encontrada neste projeto.",
     );
   const check = await repo.getCheck(projectId, scan.checkId);
   if (check) await reconcileCheck(check);

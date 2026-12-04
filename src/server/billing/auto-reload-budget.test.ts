@@ -61,7 +61,7 @@ describe("auto-reload budget", () => {
     await expect(refused).rejects.toMatchObject({
       code: "INSUFFICIENT_CREDITS",
     });
-    await expect(refused).rejects.toThrow(/budget/);
+    await expect(refused).rejects.toThrow(/orçamento/);
     const topupChecks = checkMock.mock.calls.filter(
       ([arg]) => arg.featureId === AUTUMN_SEO_DATA_TOPUP_BALANCE_FEATURE_ID,
     );
@@ -81,7 +81,7 @@ describe("auto-reload budget", () => {
       callCredits: [8000, 8000],
     });
 
-    await expect(refused).rejects.toThrow(/budget/);
+    await expect(refused).rejects.toThrow(/orçamento/);
     const topupChecks = checkMock.mock.calls.filter(
       ([arg]) => arg.featureId === AUTUMN_SEO_DATA_TOPUP_BALANCE_FEATURE_ID,
     );

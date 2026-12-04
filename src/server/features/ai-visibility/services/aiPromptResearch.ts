@@ -89,7 +89,7 @@ export async function researchAiPrompts(
   input: ResearchAiPromptsInput,
   customer: BillingCustomerContext,
 ): Promise<AiPromptResearchResult> {
-  await assertPaidAiSearchPlan(customer.organizationId, "Prompt Research");
+  await assertPaidAiSearchPlan(customer.organizationId, "a Pesquisa de prompts");
   // Admit the whole search before buying prompt data, so a search that pays
   // for questions can always finish the relevance check that shows them.
   if (
@@ -98,7 +98,7 @@ export async function researchAiPrompts(
   )
     throw new AppError(
       "INSUFFICIENT_CREDITS",
-      "You need usage credits to research prompts.",
+      "Você precisa de créditos de uso para pesquisar prompts.",
     );
   const openRouter = await requireOpenRouterAccess();
   const state = await getTracker({ projectId: input.projectId });

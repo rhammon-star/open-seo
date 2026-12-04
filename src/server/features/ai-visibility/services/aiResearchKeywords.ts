@@ -123,7 +123,7 @@ export async function startAiResearchSetup(
   )
     throw new AppError(
       "INSUFFICIENT_CREDITS",
-      "You need usage credits to set up AI visibility.",
+      "Você precisa de créditos de uso para configurar a visibilidade em IA.",
     );
   const { instance } = await readSetupRun(input.projectId);
   if (instance) await instance.restart();
