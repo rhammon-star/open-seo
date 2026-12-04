@@ -38,15 +38,15 @@ export function LocalKeywordsDialog({
   });
   return (
     <FormDialog
-      title="Manage keywords"
+      title="Gerenciar palavras-chave"
       onClose={onClose}
       actions={
         <>
           <Button variant="outline" disabled={save.isPending} onClick={onClose}>
-            Cancel
+            Cancelar
           </Button>
           <Button type="submit" form="local-keywords" pending={save.isPending}>
-            Save keywords
+            Salvar palavras-chave
           </Button>
         </>
       }
@@ -58,7 +58,7 @@ export function LocalKeywordsDialog({
               <LocalKeywordFields
                 value={field.state.value}
                 onChange={field.handleChange}
-                description="Each check searches every keyword at every point. Results for removed keywords are kept."
+                description="Cada verificação busca todas as palavras-chave em todos os pontos. Os resultados de palavras-chave removidas são mantidos."
               />
             )}
           </form.Field>
@@ -67,7 +67,7 @@ export function LocalKeywordsDialog({
       {save.isError && (
         <QueryError
           error={save.error}
-          fallback="Could not save these keywords."
+          fallback="Não foi possível salvar essas palavras-chave."
         />
       )}
     </FormDialog>

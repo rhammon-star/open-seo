@@ -26,11 +26,13 @@ export function LocalListingChoices({
   return (
     <div className="space-y-2">
       <p className="text-sm text-muted-foreground">
-        {listings.length} listings match your search.
+        {listings.length}{" "}
+        {listings.length === 1 ? "ficha encontrada" : "fichas encontradas"} para
+        sua busca.
       </p>
       <RadioGroup
         ref={list}
-        aria-label="Google Maps listings"
+        aria-label="Fichas do Google Maps"
         value={selected}
         onValueChange={(value) => onSelectedChange(Number(value))}
         className="max-h-80 overflow-y-auto"
@@ -48,14 +50,15 @@ export function LocalListingChoices({
                 {listing.business.title}
               </p>
               <p className="text-sm text-muted-foreground">
-                {listing.business.address ?? "No public address"}
+                {listing.business.address ?? "Sem endereço público"}
               </p>
               <p className="flex items-center gap-1 text-xs text-muted-foreground">
                 {listing.rating != null && (
                   <>
                     <Star className="size-3 fill-current" />
-                    {listing.rating} · {(listing.reviews ?? 0).toLocaleString()}{" "}
-                    reviews
+                    {listing.rating} ·{" "}
+                    {(listing.reviews ?? 0).toLocaleString("pt-BR")}{" "}
+                    {listing.reviews === 1 ? "avaliação" : "avaliações"}
                     {listing.category && " · "}
                   </>
                 )}
