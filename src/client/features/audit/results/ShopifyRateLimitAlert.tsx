@@ -22,10 +22,13 @@ export function ShopifyRateLimitAlert({
   return (
     <Alert variant="warning">
       <ShieldAlert />
-      <AlertTitle>We ran into an error with your Shopify domain.</AlertTitle>
+      <AlertTitle>
+        Ocorreu um erro com o seu domínio da Shopify.
+      </AlertTitle>
       <AlertDescription>
-        Shopify is globally rate limiting, so this report is incomplete. To
-        complete the audit, start a new one with Render JavaScript turned on.
+        A Shopify está aplicando limite de taxa global, portanto este relatório
+        está incompleto. Para concluir a auditoria, inicie uma nova com
+        Renderizar JavaScript ativado.
       </AlertDescription>
       <div className="col-start-2 mt-2">
         <Button
@@ -40,7 +43,7 @@ export function ShopifyRateLimitAlert({
             />
           }
         >
-          Start a new audit
+          Iniciar nova auditoria
         </Button>
       </div>
     </Alert>

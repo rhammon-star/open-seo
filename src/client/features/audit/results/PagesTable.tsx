@@ -118,9 +118,9 @@ function buildPagesColumns({
           <Badge
             variant="destructive"
             size="sm"
-            title="Fetching or rendering failed, so this page was not checked for content issues."
+            title="A coleta ou renderização falhou, portanto esta página não foi verificada quanto a problemas de conteúdo."
           >
-            Failed
+            Falhou
           </Badge>
         ) : (
           <HttpStatusBadge code={getValue()} />
@@ -128,13 +128,16 @@ function buildPagesColumns({
       sortingFn: numericNullsLast,
     }),
     pageColumnHelper.accessor("title", {
-      header: ({ column }) => <SortableHeader column={column} label="Title" />,
+      header: ({ column }) => <SortableHeader column={column} label="Título" />,
       cell: ({ getValue, row }) => {
         if (isRedirect(row.original)) {
           const target = row.original.redirectUrl;
           return (
             <span className="text-xs text-muted-foreground">
-              → {target ? displayPath(target, canonicalHost) : "redirect"}
+              →{" "}
+              {target
+                ? displayPath(target, canonicalHost)
+                : "redirecionamento"}
             </span>
           );
         }
@@ -145,7 +148,7 @@ function buildPagesColumns({
         // Red only when the engine flagged it — a 200 that isn't an HTML
         // document (robots.txt, security.txt) legitimately has no title.
         return missingTitlePageIds.has(row.original.id) ? (
-          <span className="text-destructive text-xs">missing</span>
+          <span className="text-destructive text-xs">ausente</span>
         ) : (
           <EmptyCell />
         );
@@ -159,13 +162,17 @@ function buildPagesColumns({
         hasAnalyzedContent(row.original) ? getValue() : <EmptyCell />,
     }),
     pageColumnHelper.accessor("wordCount", {
-      header: ({ column }) => <SortableHeader column={column} label="Words" />,
+      header: ({ column }) => (
+        <SortableHeader column={column} label="Palavras" />
+      ),
       cell: ({ getValue, row }) =>
         hasAnalyzedContent(row.original) ? getValue() : <EmptyCell />,
     }),
     pageColumnHelper.display({
       id: "images",
-      header: ({ column }) => <SortableHeader column={column} label="Images" />,
+      header: ({ column }) => (
+        <SortableHeader column={column} label="Imagens" />
+      ),
       cell: ({ row }) => {
         if (!hasAnalyzedContent(row.original)) return <EmptyCell />;
         return row.original.imagesMissingAlt > 0 ? (
@@ -182,7 +189,9 @@ function buildPagesColumns({
         left.original.imagesTotal - right.original.imagesTotal,
     }),
     pageColumnHelper.accessor("responseTimeMs", {
-      header: ({ column }) => <SortableHeader column={column} label="Speed" />,
+      header: ({ column }) => (
+        <SortableHeader column={column} label="Velocidade" />
+      ),
       cell: ({ getValue }) => {
         const value = getValue();
         return value ? (
@@ -245,7 +254,7 @@ export function PagesTable({
   return (
     <DataTable
       table={table}
-      empty={{ title: "No pages crawled" }}
+      empty={{ title: "Nenhuma página rastreada" }}
       isFiltered={activeFilterCount > 0}
       onClearFilters={resetFilters}
       toolbar={
