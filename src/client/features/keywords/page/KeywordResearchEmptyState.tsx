@@ -31,16 +31,16 @@ function NoResultsState({
       <EmptyState
         variant="card"
         icon={Globe}
-        title="Not enough keyword data for this query yet"
+        title="Ainda não há dados suficientes de palavras-chave para esta consulta"
         description={
           <>
-            We could not find keyword opportunities for
+            Não encontramos oportunidades de palavras-chave para
             <span className="font-medium text-foreground">
               {` "${lastSearchKeyword}" `}
             </span>
-            in
+            em
             <span className="font-medium text-foreground">
-              {` ${LOCATIONS[lastSearchLocationCode] || "this location"}`}
+              {` ${LOCATIONS[lastSearchLocationCode] || "esta localização"}`}
             </span>
             .
           </>
@@ -64,8 +64,8 @@ function SearchHistoryState({
         loaded={controller.historyLoaded}
         onRemove={controller.removeHistoryItem}
         emptyIcon={Search}
-        emptyTitle="Enter a keyword to get started"
-        emptyDescription="Search for any keyword to see volume, difficulty, CPC, and related keyword ideas."
+        emptyTitle="Insira uma palavra-chave para começar"
+        emptyDescription="Pesquise qualquer palavra-chave para ver volume, dificuldade, CPC e ideias relacionadas."
         getTitle={(item) => item.keyword}
         getSubtitle={(item) => item.locationName}
         renderLink={(item, props) => (

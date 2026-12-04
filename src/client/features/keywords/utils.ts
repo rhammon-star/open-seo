@@ -5,17 +5,17 @@ export { LOCATIONS } from "./locations";
 
 export const MONTH_SHORT_LABELS = [
   "Jan",
-  "Feb",
+  "Fev",
   "Mar",
-  "Apr",
-  "May",
+  "Abr",
+  "Mai",
   "Jun",
   "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
+  "Ago",
+  "Set",
+  "Out",
   "Nov",
-  "Dec",
+  "Dez",
 ] as const;
 
 /** The most recent 12 months of a trend, oldest first. */
@@ -33,12 +33,12 @@ export function parseTerms(value: string): string[] {
 
 export function formatNumber(value: number | null | undefined): string {
   if (value == null) return "-";
-  return new Intl.NumberFormat().format(value);
+  return new Intl.NumberFormat("pt-BR").format(value);
 }
 
 export function formatCompactNumber(value: number | null | undefined): string {
   if (value == null) return "-";
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat("pt-BR", {
     notation: "compact",
     maximumFractionDigits: 1,
   }).format(value);

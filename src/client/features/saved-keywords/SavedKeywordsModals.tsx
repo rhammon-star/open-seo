@@ -22,17 +22,19 @@ export function DeleteSavedKeywordsModal({
   onClose: () => void;
   onConfirm: () => void;
 }) {
-  const plural = selectedCount !== 1 ? "s" : "";
+  const keywordWord = selectedCount === 1 ? "palavra-chave" : "palavras-chave";
+  const savedWord =
+    selectedCount === 1 ? "palavra-chave salva" : "palavras-chave salvas";
   return (
     <ConfirmDialog
-      title="Delete keywords?"
-      confirmLabel={`Delete ${selectedCount} keyword${plural}`}
+      title="Excluir palavras-chave?"
+      confirmLabel={`Excluir ${selectedCount} ${keywordWord}`}
       destructive
       pending={isPending}
       onClose={onClose}
       onConfirm={onConfirm}
     >
-      This will permanently delete {selectedCount} saved keyword{plural}.
+      Isso excluirá permanentemente {selectedCount} {savedWord}.
     </ConfirmDialog>
   );
 }

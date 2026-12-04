@@ -27,7 +27,7 @@ export type SortDir = "asc" | "desc";
 
 export function AreaTrendChart({
   trend,
-  label = "Search volume",
+  label = "Volume de busca",
 }: {
   trend: MonthlySearch[];
   label?: string;
@@ -48,7 +48,7 @@ export function AreaTrendChart({
         } satisfies ChartConfig
       }
       className="h-[210px]"
-      aria-label={`${label} trend chart`}
+      aria-label={`Gráfico de tendência de ${label}`}
     >
       <AreaChart
         data={data}

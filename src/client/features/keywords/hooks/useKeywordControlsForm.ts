@@ -40,7 +40,7 @@ function getKeywordSearchValidationErrors(
     if (!validateEmptyKeyword) return null;
     return createFormValidationErrors({
       fields: {
-        keyword: "Please enter at least one keyword.",
+        keyword: "Insira pelo menos uma palavra-chave.",
       },
     });
   }
@@ -50,7 +50,7 @@ function getKeywordSearchValidationErrors(
   if (keywords.length > MAX_KEYWORDS_PER_SUBMIT) {
     return createFormValidationErrors({
       fields: {
-        keyword: `Please enter no more than ${MAX_KEYWORDS_PER_SUBMIT} keywords (one per line).`,
+        keyword: `Insira no máximo ${MAX_KEYWORDS_PER_SUBMIT} palavras-chave (uma por linha).`,
       },
     });
   }

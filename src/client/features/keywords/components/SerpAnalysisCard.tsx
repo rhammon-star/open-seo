@@ -25,7 +25,7 @@ const columns = [
   }),
   columnHelper.display({
     id: "page",
-    header: "Page",
+    header: "Página",
     cell: ({ row }) => {
       const label = row.original.title || row.original.url;
       // Provider URLs are untrusted: only http(s) links become clickable.
@@ -108,7 +108,7 @@ export function SerpAnalysisCard({
           pending={retrying}
           onClick={onRetry}
         >
-          {deepFetchFailed ? "Show top 20" : "Retry"}
+          {deepFetchFailed ? "Mostrar top 20" : "Tentar novamente"}
         </Button>
       )}
     </>
@@ -129,7 +129,7 @@ export function SerpAnalysisCard({
                     void exportRows({
                       format,
                       feature: "serp_analysis",
-                      headers: ["Rank", "Title", "URL", "Domain"],
+                      headers: ["Posição", "Título", "URL", "Domínio"],
                       rows: items.map((item) => [
                         item.rank,
                         item.title ?? "",
@@ -146,7 +146,7 @@ export function SerpAnalysisCard({
             <div className="flex min-w-0 flex-col">
               <h3 className="flex min-w-0 items-center gap-1.5 text-sm font-semibold">
                 <Globe className="size-3.5 shrink-0" />
-                SERP Analysis
+                Análise da SERP
                 {keyword ? (
                   <span className="truncate font-normal text-muted-foreground">
                     : {keyword}
@@ -155,11 +155,15 @@ export function SerpAnalysisCard({
               </h3>
               {hasItems ? (
                 <span className="text-xs text-muted-foreground">
-                  {items.length} organic results
+                  {items.length}{" "}
+                  {items.length === 1
+                    ? "resultado orgânico"
+                    : "resultados orgânicos"}
                 </span>
               ) : loading ? (
                 <span className="text-xs text-muted-foreground" role="status">
-                  Fetching live results… This can take up to a minute.
+                  Buscando resultados em tempo real… Isso pode levar até um
+                  minuto.
                 </span>
               ) : null}
             </div>
@@ -179,9 +183,10 @@ export function SerpAnalysisCard({
         error
           ? { kind: "error", title: error, action: errorAction }
           : {
-              title: "No SERP details available for this keyword yet.",
+              title:
+                "Ainda não há detalhes da SERP disponíveis para esta palavra-chave.",
               description: keyword
-                ? "Try clicking another keyword to load data."
+                ? "Tente clicar em outra palavra-chave para carregar os dados."
                 : undefined,
             }
       }
@@ -194,7 +199,7 @@ export function SerpAnalysisCard({
             isLoading={loadingMore}
             // Past the loaded results, "Next" buys a deeper crawl. The button
             // says so rather than spending silently.
-            loadMoreLabel={canLoadMore ? "Load top 100" : undefined}
+            loadMoreLabel={canLoadMore ? "Carregar top 100" : undefined}
             onPageChange={(nextPage) => onPageChange(nextPage - 1)}
           />
         ) : null
