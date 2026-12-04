@@ -36,33 +36,48 @@ const LINK_CLASS =
 const MUTED_LINK_CLASS =
   "inline-flex items-center gap-1 text-sm text-muted-foreground underline decoration-foreground/25 underline-offset-4 hover:text-foreground";
 const SKILLS = [
-  ["seo-coach", "Explains where you stand and picks your next step."],
+  ["seo-coach", "Explica onde você está e define seu próximo passo."],
   [
     "seo-project-setup",
-    "Saves your goals, competitors, and key pages as shared context.",
+    "Salva seus objetivos, concorrentes e páginas principais como contexto compartilhado.",
   ],
   [
     "seo-audit",
-    "One-page site audit built around a single do-this-week action.",
+    "Auditoria do site em uma página focada em uma única ação para fazer esta semana.",
   ],
   [
     "ai-visibility-audit",
-    "Finds the few changes most likely to get you cited in AI answers.",
+    "Encontra as poucas mudanças com maior chance de fazer você ser citado em respostas de IA.",
   ],
   [
     "ai-prompt-research",
-    "Finds what people ask ChatGPT about your market and who gets cited.",
+    "Descobre o que as pessoas perguntam ao ChatGPT sobre o seu mercado e quem é citado.",
   ],
-  ["keyword-research", "Finds keyword opportunities from a few seed topics."],
-  ["keyword-clustering", "Groups keywords by intent and maps them to pages."],
-  ["competitive-landscape", "Maps who wins in your market and why."],
+  [
+    "keyword-research",
+    "Encontra oportunidades de palavras-chave a partir de alguns tópicos iniciais.",
+  ],
+  [
+    "keyword-clustering",
+    "Agrupa palavras-chave por intenção e as mapeia para páginas.",
+  ],
+  ["competitive-landscape", "Mapeia quem vence no seu mercado e por quê."],
   [
     "competitor-analysis",
-    "Studies one competitor's keywords, content, and backlinks.",
+    "Analisa palavras-chave, conteúdo e backlinks de um concorrente.",
   ],
-  ["link-prospecting", "Finds link prospects and drafts outreach."],
-  ["local-seo", "Audits a Google Business Profile and Maps visibility."],
-  ["seo-report", "Saves any of the above as a report on your Reports page."],
+  [
+    "link-prospecting",
+    "Encontra oportunidades de links e rascunha mensagens de abordagem.",
+  ],
+  [
+    "local-seo",
+    "Audita um Google Business Profile e a visibilidade no Maps.",
+  ],
+  [
+    "seo-report",
+    "Salva qualquer análise acima como um relatório na página Relatórios.",
+  ],
 ];
 
 const aiSearchSchema = z.object({
@@ -88,8 +103,8 @@ function AiPage() {
     <div className="h-full overflow-auto px-4 py-4 pb-24 md:px-6 md:py-6 md:pb-8">
       <div className="mx-auto max-w-7xl">
         <PageHeader
-          title="Agent setup"
-          description="The most powerful way to use OpenSEO is through the AI agent you already use. Set it up once, then ask it anything."
+          title="Configuração de agente"
+          description="A forma mais poderosa de usar o OpenSEO é pelo agente de IA que você já usa. Configure uma vez e pergunte qualquer coisa."
         />
 
         <Tabs
@@ -103,8 +118,8 @@ function AiPage() {
           className="mt-8"
         >
           <TabsList variant="line">
-            <TabsTrigger value="setup">Set up your agent</TabsTrigger>
-            <TabsTrigger value="skills">Skills</TabsTrigger>
+            <TabsTrigger value="setup">Configurar seu agente</TabsTrigger>
+            <TabsTrigger value="skills">Habilidades</TabsTrigger>
           </TabsList>
           <TabsContent value="setup">
             {everyApp ? (
@@ -115,12 +130,12 @@ function AiPage() {
                   <Card size="lg">
                     <CardHeader>
                       <CardTitle>
-                        <h2>Set up your agent</h2>
+                        <h2>Configurar seu agente</h2>
                       </CardTitle>
                       <CardDescription>
-                        Paste the setup prompt into your agent to connect
-                        OpenSEO and install its SEO skills. It will guide you
-                        through any manual steps.
+                        Cole o prompt de configuração no seu agente para conectar
+                        o OpenSEO e instalar suas habilidades de SEO. Ele guiará
+                        você por qualquer etapa manual.
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -130,8 +145,8 @@ function AiPage() {
                           variant="default"
                           size="lg"
                           value={prompt}
-                          label="Copy setup prompt"
-                          successMessage="Setup prompt copied"
+                          label="Copiar prompt de configuração"
+                          successMessage="Prompt de configuração copiado"
                           onCopy={() =>
                             captureClientEvent("mcp:setup_prompt_copy")
                           }
@@ -142,14 +157,14 @@ function AiPage() {
                           rel="noreferrer"
                           className={MUTED_LINK_CLASS}
                         >
-                          Setup instructions
+                          Instruções de configuração
                           <ArrowUpRight className="size-3.5" />
                         </a>
                       </div>
                     </CardContent>
                     <CardFooter className="text-muted-foreground">
                       <p>
-                        Once connected, ask your agent to use{" "}
+                        Depois de conectado, peça ao seu agente para usar{" "}
                         <a
                           href={COACH_DOCS_URL}
                           target="_blank"
@@ -158,7 +173,7 @@ function AiPage() {
                         >
                           SEO Coach
                         </a>{" "}
-                        to help you choose what to do next.
+                        para ajudar a escolher o que fazer em seguida.
                       </p>
                     </CardFooter>
                   </Card>
@@ -166,12 +181,13 @@ function AiPage() {
                   <Card size="lg">
                     <CardHeader>
                       <CardTitle>
-                        <h2>Update your skills</h2>
+                        <h2>Atualize suas habilidades</h2>
                       </CardTitle>
                       <CardDescription>
-                        Already connected? Paste the update prompt into your
-                        agent to get the latest OpenSEO skills while preserving
-                        your connection settings and personal edits.
+                        Já conectado? Cole o prompt de atualização no seu agente
+                        para obter as habilidades mais recentes do OpenSEO
+                        preservando suas configurações de conexão e edições
+                        pessoais.
                       </CardDescription>
                     </CardHeader>
                     <CardContent className="flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -179,8 +195,8 @@ function AiPage() {
                         variant="default"
                         size="lg"
                         value={agentUpdatePrompt}
-                        label="Copy update prompt"
-                        successMessage="Update prompt copied"
+                        label="Copiar prompt de atualização"
+                        successMessage="Prompt de atualização copiado"
                         onCopy={() =>
                           captureClientEvent("mcp:update_prompt_copy")
                         }
@@ -191,7 +207,7 @@ function AiPage() {
                         rel="noreferrer"
                         className={MUTED_LINK_CLASS}
                       >
-                        Update instructions
+                        Instruções de atualização
                         <ArrowUpRight className="size-3.5" />
                       </a>
                     </CardContent>
@@ -202,17 +218,18 @@ function AiPage() {
                   <Alert className="mt-8">
                     <Info />
                     <AlertDescription>
-                      This instance is behind Cloudflare Access, so MCP clients
-                      connect through Managed OAuth on your Access application.
-                      If a client gets a login page instead of connecting, check
-                      that Managed OAuth is on.{" "}
+                      Esta instância está atrás do Cloudflare Access, então
+                      clientes MCP se conectam via Managed OAuth no seu
+                      aplicativo do Access. Se um cliente receber uma página de
+                      login em vez de conectar, verifique se o Managed OAuth
+                      está ativado.{" "}
                       <a
                         href="https://openseo.so/docs/self-hosting/cloudflare#connect-the-mcp-server-through-cloudflare-access"
                         target="_blank"
                         rel="noreferrer"
                         className="font-medium"
                       >
-                        Setup guide
+                        Guia de configuração
                       </a>
                     </AlertDescription>
                   </Alert>
@@ -220,14 +237,14 @@ function AiPage() {
 
                 <div className="mt-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border pt-5 text-xs text-muted-foreground">
                   <span>
-                    MCP server URL for this instance:{" "}
+                    URL do servidor MCP desta instância:{" "}
                     <code className="font-mono text-foreground/80">
                       {mcpUrl}
                     </code>
                   </span>
                   <CopyButton
                     value={mcpUrl}
-                    successMessage="MCP URL copied"
+                    successMessage="URL do MCP copiada"
                     onCopy={() => captureClientEvent("mcp:setup_url_copy")}
                   />
                 </div>
@@ -238,10 +255,10 @@ function AiPage() {
             <section className="mt-6">
               <p className="text-sm text-muted-foreground">
                 {everyApp
-                  ? "Install them with npx skills add every-app/open-seo."
-                  : "The setup prompt installs these."}{" "}
-                Run one by name when you want a full report instead of a quick
-                answer.
+                  ? "Instale-as com npx skills add every-app/open-seo."
+                  : "O prompt de configuração instala estas habilidades."}{" "}
+                Execute uma pelo nome quando quiser um relatório completo em vez
+                de uma resposta rápida.
               </p>
               <ul className="mt-5 space-y-3 text-sm sm:space-y-2">
                 {SKILLS.map(([name, blurb]) => (
@@ -283,11 +300,11 @@ function EveryAppAgentSetup() {
       <Card size="lg">
         <CardHeader>
           <CardTitle>
-            <h2>Connect your agent to Every App</h2>
+            <h2>Conecte seu agente ao Every App</h2>
           </CardTitle>
           <CardDescription>
-            Every App has one address for your agent, and it covers OpenSEO and
-            your other apps. Connect it once.
+            O Every App tem um endereço único para o seu agente, cobrindo o
+            OpenSEO e seus outros aplicativos. Conecte uma vez.
           </CardDescription>
         </CardHeader>
         {gatewayUrl ? (
@@ -295,7 +312,7 @@ function EveryAppAgentSetup() {
             <code className="font-mono text-sm">{gatewayUrl}/mcp</code>
             <CopyButton
               value={`${gatewayUrl}/mcp`}
-              successMessage="MCP URL copied"
+              successMessage="URL do MCP copiada"
             />
           </CardContent>
         ) : null}
@@ -304,23 +321,23 @@ function EveryAppAgentSetup() {
       <Card size="lg">
         <CardHeader>
           <CardTitle>
-            <h2>Install the SEO skills</h2>
+            <h2>Instale as habilidades de SEO</h2>
           </CardTitle>
           <CardDescription>
-            Run this in a terminal to add OpenSEO's skills to your agent. They
-            use OpenSEO through your Every App connection.
+            Execute isto em um terminal para adicionar as habilidades do OpenSEO
+            ao seu agente. Elas usam o OpenSEO pela sua conexão com o Every App.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <code className="font-mono text-sm">{EVERY_APP_SKILLS_COMMAND}</code>
           <CopyButton
             value={EVERY_APP_SKILLS_COMMAND}
-            successMessage="Command copied"
+            successMessage="Comando copiado"
           />
         </CardContent>
         <CardFooter className="text-muted-foreground">
           <p>
-            Once connected, ask your agent to use{" "}
+            Depois de conectado, peça ao seu agente para usar{" "}
             <a
               href={COACH_DOCS_URL}
               target="_blank"
@@ -329,7 +346,7 @@ function EveryAppAgentSetup() {
             >
               SEO Coach
             </a>{" "}
-            to help you choose what to do next.
+            para ajudar a escolher o que fazer em seguida.
           </p>
         </CardFooter>
       </Card>

@@ -57,7 +57,7 @@ function ReportTemplatesPage() {
         project_id: projectId,
         template_id: templateId,
       });
-      toast.success("Template deleted");
+      toast.success("Modelo excluído");
       setPendingDelete(null);
       invalidate();
     },
@@ -69,22 +69,22 @@ function ReportTemplatesPage() {
         <PageHeader
           backLink={
             <BackLink to="/p/$projectId/reports" params={{ projectId }}>
-              Reports
+              Relatórios
             </BackLink>
           }
-          title="Report templates"
-          description="Reusable briefs your agents follow when they write a report: who it is for, which sections it has, and how it should sound."
+          title="Modelos de relatório"
+          description="Modelos reutilizáveis que seus agentes seguem ao escrever um relatório: para quem é, quais seções contém e qual tom deve usar."
           actions={
             <Button onClick={() => setForm({})}>
               <Plus data-icon="inline-start" />
-              New template
+              Novo modelo
             </Button>
           }
         />
 
         <QueryState
           query={templatesQuery}
-          errorFallback="Failed to load templates"
+          errorFallback="Falha ao carregar modelos"
         >
           {(data) => (
             <ReportTemplatesList
@@ -110,14 +110,14 @@ function ReportTemplatesPage() {
 
       {pendingDelete ? (
         <ConfirmDialog
-          title={`Delete \u201c${pendingDelete.name}\u201d?`}
-          confirmLabel="Delete template"
+          title={`Excluir \u201c${pendingDelete.name}\u201d?`}
+          confirmLabel="Excluir modelo"
           destructive
           pending={deleteMutation.isPending}
           onClose={() => setPendingDelete(null)}
           onConfirm={() => deleteMutation.mutate(pendingDelete.id)}
         >
-          Reports already written from it are not affected.
+          Relatórios já gerados a partir dele não serão afetados.
         </ConfirmDialog>
       ) : null}
     </div>

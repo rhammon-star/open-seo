@@ -15,7 +15,7 @@ function ProjectSettingsLayout() {
         <div className="space-y-4">
           <ProjectPageHeader
             projectId={projectId}
-            title="Project settings"
+            title="Configurações do projeto"
             showBackLink
           />
           <SettingsTabs projectId={projectId} />

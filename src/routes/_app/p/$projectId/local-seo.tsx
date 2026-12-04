@@ -18,12 +18,12 @@ function LocalSeoLayout() {
     <div className="px-4 py-4 pb-24 overflow-auto md:px-6 md:py-6 md:pb-8">
       <div className="mx-auto max-w-7xl space-y-4">
         <PageHeader
-          title="Local SEO"
-          description="Track Google Maps rankings across your local area"
+          title="SEO local"
+          description="Acompanhe as posições no Google Maps na sua região"
           backLink={
             projectId && trackerId ? (
               <BackLink to="/p/$projectId/local-seo" params={{ projectId }}>
-                Tracked businesses
+                Empresas monitoradas
               </BackLink>
             ) : undefined
           }

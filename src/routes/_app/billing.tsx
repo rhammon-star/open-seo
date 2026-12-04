@@ -145,14 +145,14 @@ function BillingPage() {
 
   return (
     <div className="mx-auto box-content max-w-7xl space-y-5 px-4 py-4 pb-24 md:px-6 md:py-6 md:pb-8">
-      <PageHeader title="Billing" />
+      <PageHeader title="Cobrança" />
 
       {accountQuery.isPending ? (
         <SubscriptionCardSkeleton />
       ) : !account ? (
         <QueryError
           cause={accountQuery.error}
-          fallback="We couldn't load your billing details right now. Please try again."
+          fallback="Não foi possível carregar os detalhes da sua cobrança agora. Tente novamente."
           onRetry={() => void accountQuery.refetch()}
           isRetrying={accountQuery.isFetching}
         />
@@ -161,7 +161,7 @@ function BillingPage() {
           {accountQuery.isError ? (
             <QueryError
               cause={accountQuery.error}
-              fallback="Failed to refresh billing details"
+              fallback="Falha ao atualizar detalhes da cobrança"
               onRetry={() => void accountQuery.refetch()}
               isRetrying={accountQuery.isFetching}
             />
@@ -172,59 +172,59 @@ function BillingPage() {
               <div className="text-2xl font-semibold tabular-nums">
                 ${totalRemaining.toFixed(2)}{" "}
                 <span className="text-sm font-normal text-muted-foreground">
-                  remaining
+                  restantes
                 </span>
               </div>
               {!isFreePlan ? (
                 <div className="mt-1 flex gap-3 text-xs text-muted-foreground">
                   <span className="tabular-nums">
-                    Monthly ${monthlyRemaining.toFixed(2)}
+                    Mensal ${monthlyRemaining.toFixed(2)}
                   </span>
                   <span>&middot;</span>
                   <span className="tabular-nums">
-                    Top-ups ${topUpRemaining.toFixed(2)}
+                    Avulsos ${topUpRemaining.toFixed(2)}
                   </span>
                 </div>
               ) : null}
               {isOutOfCredits ? (
                 <p className="mt-2 text-xs text-destructive">
                   {isFreePlan
-                    ? "You’ve used your free credits. Upgrade your plan to continue."
-                    : `You’ve used this month’s credits. Buy more below to keep going${
+                    ? "Você usou seus créditos gratuitos. Faça upgrade do seu plano para continuar."
+                    : `Você usou os créditos deste mês. Compre mais abaixo para continuar${
                         refillDate
-                          ? `, or wait for them to refill on ${refillDate}`
+                          ? `, ou aguarde a renovação em ${refillDate}`
                           : ""
                       }.`}
                 </p>
               ) : isLowCredits ? (
                 <p className="mt-2 text-xs text-amber-600">
-                  You&rsquo;re running low on credits.{" "}
+                  Seus créditos estão acabando.{" "}
                   {isFreePlan
-                    ? `Upgrade to get $${BASE_PLAN_OFFER.monthlyCreditsUsd}/month.`
-                    : "Buy more credits below."}
+                    ? `Faça upgrade para receber $${BASE_PLAN_OFFER.monthlyCreditsUsd}/mês.`
+                    : "Compre mais créditos abaixo."}
                 </p>
               ) : null}
             </div>
 
             <BillingRow
-              label="Plan"
+              label="Plano"
               summary={
                 account.paidPlanId ? (
                   <>
                     <span className="text-foreground">
                       {account.paidPlanName}
                     </span>{" "}
-                    &middot; ${account.monthlyCreditsUsd.toFixed(2)} of credits
-                    each month
+                    &middot; ${account.monthlyCreditsUsd.toFixed(2)} em créditos
+                    por mês
                   </>
                 ) : (
                   <>
-                    <span className="text-foreground">Free Plan</span>
+                    <span className="text-foreground">Plano gratuito</span>
                     {canManageBilling ? (
                       <>
                         {" "}
-                        &middot; Upgrade to access every feature and more
-                        credits each month
+                        &middot; Faça upgrade para acessar todos os recursos e
+                        mais créditos por mês
                       </>
                     ) : null}
                   </>
@@ -239,7 +239,7 @@ function BillingPage() {
                       <Link to={SUBSCRIBE_ROUTE} search={{ upgrade: true }} />
                     }
                   >
-                    Upgrade Plan
+                    Fazer upgrade do plano
                   </Button>
                 ) : (
                   <Button
@@ -251,21 +251,21 @@ function BillingPage() {
                       void runAction(
                         "plan",
                         openPortal,
-                        "We couldn't open the billing portal. Please try again.",
+                        "Não foi possível abrir o portal de cobrança. Tente novamente.",
                       )
                     }
                   >
                     {pendingAction === "plan"
-                      ? "Redirecting to Stripe..."
-                      : "Manage subscription"}
+                      ? "Redirecionando para o Stripe..."
+                      : "Gerenciar assinatura"}
                   </Button>
                 )
               }
             >
               {!canManageBilling ? (
                 <p className="text-sm text-muted-foreground">
-                  Only the organization owner can change the plan or buy
-                  credits. Ask them if you need more.
+                  Apenas o proprietário da organização pode alterar o plano ou
+                  comprar créditos. Peça a ele se precisar de mais.
                 </p>
               ) : (
                 actionError("plan")
@@ -276,11 +276,11 @@ function BillingPage() {
                 adds, so the base plan's credits aren't read as a cap. */}
             {canManageBilling ? (
               <BillingRow
-                label="Top-up credits"
+                label="Créditos avulsos"
                 summary={
                   isFreePlan
-                    ? "Need more than your monthly credits? On a paid plan, buy as many as you need. They never expire."
-                    : "Never expire and are used after your monthly credits."
+                    ? "Precisa de mais do que os créditos mensais? Em um plano pago, compre quantos precisar. Eles nunca expiram."
+                    : "Nunca expiram e são usados após seus créditos mensais."
                 }
                 action={
                   isFreePlan || buyingCredits ? null : (
@@ -289,7 +289,7 @@ function BillingPage() {
                       size="sm"
                       onClick={() => setBuyingCredits(true)}
                     >
-                      Buy credits
+                      Comprar créditos
                     </Button>
                   )
                 }
@@ -306,7 +306,7 @@ function BillingPage() {
                             max={TOP_UP_MAX_USD}
                             step={1}
                             inputMode="numeric"
-                            aria-label="Top-up amount in USD"
+                            aria-label="Valor da recarga em USD"
                             aria-invalid={showTopUpError}
                             autoFocus
                             value={topUpAmount}
@@ -324,13 +324,13 @@ function BillingPage() {
                           void runAction(
                             "topUp",
                             startTopUpCheckout,
-                            "We couldn't start the checkout. Please try again.",
+                            "Não foi possível iniciar o checkout. Tente novamente.",
                           )
                         }
                       >
                         {pendingAction === "topUp"
-                          ? "Redirecting to Stripe..."
-                          : `Buy $${parsedTopUpAmount} of credits`}
+                          ? "Redirecionando para o Stripe..."
+                          : `Comprar $${parsedTopUpAmount} em créditos`}
                       </Button>
                       <Button
                         variant="ghost"
@@ -338,18 +338,18 @@ function BillingPage() {
                         disabled={pendingAction !== null}
                         onClick={() => setBuyingCredits(false)}
                       >
-                        Cancel
+                        Cancelar
                       </Button>
                     </div>
                     {showTopUpError ? (
                       <p className="text-xs text-destructive">
-                        Enter between ${TOP_UP_MIN_USD}–${TOP_UP_MAX_USD}.
+                        Insira um valor entre ${TOP_UP_MIN_USD} e ${TOP_UP_MAX_USD}.
                       </p>
                     ) : null}
                     {budgetSpent ? (
                       <p className="text-xs text-muted-foreground">
-                        You&rsquo;ve hit your monthly auto-reload budget. Raise
-                        it below to buy more.
+                        Você atingiu seu orçamento mensal de recarga automática.
+                        Aumente-o abaixo para comprar mais.
                       </p>
                     ) : null}
                     {actionError("topUp")}
@@ -366,8 +366,8 @@ function BillingPage() {
               <AutoReloadSettings />
             ) : canManageBilling ? (
               <BillingRow
-                label="Auto-reload"
-                summary="On a paid plan, buy more automatically when you run low, up to a monthly budget you set."
+                label="Recarga automática"
+                summary="Em um plano pago, compra mais automaticamente quando o saldo estiver baixo, até um orçamento mensal definido por você."
               />
             ) : null}
           </Card>
@@ -390,7 +390,7 @@ function BillingPage() {
       />
 
       <p className="text-xs text-muted-foreground">
-        Billing is powered by Stripe.
+        Cobrança processada pelo Stripe.
       </p>
     </div>
   );

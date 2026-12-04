@@ -123,7 +123,7 @@ function FixPaymentPage() {
       setError(
         getStandardErrorMessage(
           err,
-          "We couldn't open the billing portal. Please try again.",
+          "Não foi possível abrir o portal de cobrança. Tente novamente.",
         ),
       );
       setIsOpeningPortal(false);
@@ -137,10 +137,10 @@ function FixPaymentPage() {
   // A failed refetch keeps the loaded page; only a failed first read stops.
   if (!isLoaded) {
     return (
-      <Page title="Billing unavailable">
+      <Page title="Cobrança indisponível">
         <QueryError
           cause={accountQuery.error}
-          fallback="We couldn't load your billing details right now. Please try again."
+          fallback="Não foi possível carregar os detalhes da sua cobrança agora. Tente novamente."
           onRetry={() => void accountQuery.refetch()}
           isRetrying={accountQuery.isFetching}
         />
@@ -150,11 +150,11 @@ function FixPaymentPage() {
 
   if (isChecking) {
     return (
-      <Page title="Checking your payment…">
+      <Page title="Verificando seu pagamento…">
         <Spinner />
         <p className="text-sm text-muted-foreground">
-          Stripe is retrying the charge with your updated card. This usually
-          takes a few seconds.
+          O Stripe está tentando novamente a cobrança com seu cartão atualizado.
+          Isso geralmente leva alguns segundos.
         </p>
       </Page>
     );
@@ -162,16 +162,16 @@ function FixPaymentPage() {
 
   if (!isPastDue) {
     return (
-      <Page title={returned ? "You're all set" : "Your billing is up to date"}>
+      <Page title={returned ? "Tudo pronto" : "Sua cobrança está em dia"}>
         <p className="text-sm text-muted-foreground">
           {returned
-            ? "The payment went through and your subscription is active again."
-            : "There's nothing outstanding on your account."}{" "}
+            ? "O pagamento foi aprovado e sua assinatura está ativa novamente."
+            : "Não há pendências na sua conta."}{" "}
           <Link
             to={BILLING_ROUTE}
             className="font-medium text-primary underline-offset-4 hover:underline"
           >
-            Back to billing
+            Voltar para cobrança
           </Link>
         </p>
       </Page>
@@ -180,29 +180,30 @@ function FixPaymentPage() {
 
   if (!canManageBilling) {
     return (
-      <Page title="Fix your payment">
+      <Page title="Corrigir seu pagamento">
         <p className="text-sm text-muted-foreground">
-          A payment for this organization didn&rsquo;t go through. Only the
-          organization owner can update the card, so please ask them to visit
-          this page.
+          Um pagamento desta organização não foi aprovado. Apenas o proprietário
+          da organização pode atualizar o cartão, então peça a ele para acessar
+          esta página.
         </p>
       </Page>
     );
   }
 
   return (
-    <Page title={returned ? "Still showing as unpaid" : "Fix your payment"}>
+    <Page title={returned ? "Ainda aparece como pendente" : "Corrigir seu pagamento"}>
       <p className="text-sm text-muted-foreground">
         {returned
-          ? "Your subscription is still marked past due. Stripe can take a few minutes to retry the charge. If you added a new card but the invoice is still listed as open in the portal, you can pay it there directly."
-          : "Your last payment didn't go through. This usually means the card expired or the bank declined the charge. Nothing has been turned off yet."}
+          ? "Sua assinatura ainda está marcada como em atraso. O Stripe pode levar alguns minutos para tentar a cobrança novamente. Se você adicionou um novo cartão, mas a fatura ainda aparece em aberto no portal, você pode pagá-la diretamente por lá."
+          : "Seu último pagamento não foi aprovado. Isso geralmente significa que o cartão venceu ou o banco recusou a cobrança. Nada foi desativado ainda."}
       </p>
 
       <div className="rounded-lg border border-border bg-card p-4">
-        <p className="text-sm font-semibold">Update your payment method</p>
+        <p className="text-sm font-semibold">Atualize sua forma de pagamento</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Add a working card in the billing portal. It becomes your default for
-          future renewals, and the open invoice can be paid on the same screen.
+          Adicione um cartão válido no portal de cobrança. Ele se torna o padrão
+          para futuras renovações, e a fatura em aberto pode ser paga na mesma
+          tela.
         </p>
         <Button
           size="sm"
@@ -210,7 +211,7 @@ function FixPaymentPage() {
           pending={isOpeningPortal}
           onClick={() => void openPortal()}
         >
-          {isOpeningPortal ? "Opening Stripe..." : "Open billing portal"}
+          {isOpeningPortal ? "Abrindo o Stripe..." : "Abrir portal de cobrança"}
         </Button>
       </div>
 
@@ -227,12 +228,12 @@ function Page({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="mx-auto box-content max-w-7xl space-y-5 px-4 py-4 pb-24 md:px-6 md:py-6 md:pb-8">
       <div>
-        <p className="text-sm font-medium text-muted-foreground">Billing</p>
+        <p className="text-sm font-medium text-muted-foreground">Cobrança</p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight">{title}</h1>
       </div>
       {children}
       <p className="text-xs text-muted-foreground">
-        Something look wrong? Email {SUPPORT_EMAIL}.
+        Algo parece errado? Envie um e-mail para {SUPPORT_EMAIL}.
       </p>
     </div>
   );
