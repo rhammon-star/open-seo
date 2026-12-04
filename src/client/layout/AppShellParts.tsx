@@ -27,7 +27,7 @@ function SeoApiStatusBanners({
       {...dataforseoHelpLinkOptions}
       className="font-medium text-primary underline-offset-4 hover:underline"
     >
-      help page
+      página de ajuda
     </Link>
   );
   return (
@@ -36,15 +36,16 @@ function SeoApiStatusBanners({
         <AppBanner variant="warning" icon={icon}>
           {isEveryAppClientAuthMode() ? (
             <>
-              DataForSEO isn&apos;t set up on your Every App gateway yet. An
-              owner or admin sets it with{" "}
-              <code>pnpm everyapp secret set DATAFORSEO_API_KEY</code>. Steps on
-              the {helpLink}.
+              O DataForSEO ainda não está configurado no seu gateway Every App.
+              Um proprietário ou administrador pode configurá-lo com{" "}
+              <code>pnpm everyapp secret set DATAFORSEO_API_KEY</code>. Veja os
+              passos na {helpLink}.
             </>
           ) : (
             <>
-              Setup needed: add your DataForSEO API key to use OpenSEO features.
-              See the quick steps on the {helpLink}.
+              Configuração necessária: adicione sua chave de API do DataForSEO
+              para usar os recursos do OpenSEO. Veja os passos rápidos na{" "}
+              {helpLink}.
             </>
           )}
         </AppBanner>
@@ -52,8 +53,9 @@ function SeoApiStatusBanners({
 
       {seoApiKeyStatusError ? (
         <AppBanner variant="info" icon={icon}>
-          We could not verify your DataForSEO setup. If features are not
-          working, check the setup steps on the {helpLink}.
+          Não foi possível verificar sua configuração do DataForSEO. Se os
+          recursos não estiverem funcionando, confira os passos de configuração
+          na {helpLink}.
         </AppBanner>
       ) : null}
     </>
@@ -75,15 +77,16 @@ function LegacyDockerBanner() {
   }
   return (
     <AppBanner variant="info" icon={<Info className="size-4 shrink-0" />}>
-      A new OpenSEO Docker setup starts in seconds and supports accounts. This
-      image keeps getting updates, and moving keeps your data.{" "}
+      Uma nova configuração Docker do OpenSEO inicia em segundos e oferece
+      suporte a contas. Esta imagem continua recebendo atualizações, e a
+      migração preserva seus dados.{" "}
       <a
         href={DOCKER_MOVE_URL}
         target="_blank"
         rel="noreferrer"
         className="font-medium text-primary underline-offset-4 hover:underline"
       >
-        How to move
+        Como migrar
       </a>{" "}
       ·{" "}
       <button
@@ -94,7 +97,7 @@ function LegacyDockerBanner() {
           setDismissed(true);
         }}
       >
-        Dismiss
+        Dispensar
       </button>
     </AppBanner>
   );
@@ -112,33 +115,34 @@ function MissingSeoSetupModal({ onClose }: { onClose: () => void }) {
           <div className="space-y-2">
             <DialogTitle>
               {everyApp
-                ? "DataForSEO isn't set up yet"
-                : "One quick setup step"}
+                ? "O DataForSEO ainda não está configurado"
+                : "Uma etapa rápida de configuração"}
             </DialogTitle>
             <DialogDescription>
               {everyApp ? (
                 <>
-                  Keyword, domain, backlink and rank data comes from DataForSEO
-                  through your Every App gateway. An owner or admin sets it once
-                  for every app with{" "}
-                  <code>pnpm everyapp secret set DATAFORSEO_API_KEY</code>; the
-                  setup guide has the steps.
+                  Os dados de palavras-chave, domínios, backlinks e posições vêm
+                  do DataForSEO pelo seu gateway Every App. Um proprietário ou
+                  administrador configura isso uma única vez para todos os
+                  aplicativos com{" "}
+                  <code>pnpm everyapp secret set DATAFORSEO_API_KEY</code>; o
+                  guia de configuração tem os passos.
                 </>
               ) : (
-                "Add your DataForSEO API key to start using OpenSEO."
+                "Adicione sua chave de API do DataForSEO para começar a usar o OpenSEO."
               )}
             </DialogDescription>
           </div>
         </DialogHeader>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
-            Dismiss
+            Dispensar
           </Button>
           <Button
             nativeButton={false}
             render={<Link {...dataforseoHelpLinkOptions} onClick={onClose} />}
           >
-            Open setup guide
+            Abrir guia de configuração
             <ExternalLink className="size-4" />
           </Button>
         </DialogFooter>
