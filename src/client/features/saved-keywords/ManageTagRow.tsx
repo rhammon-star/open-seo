@@ -11,6 +11,17 @@ import {
 } from "@/shared/tag-colors";
 import type { SavedKeywordTagSummary } from "@/types/keywords";
 
+const TAG_COLOR_LABELS: Record<TagColorKey, string> = {
+  slate: "Cinza-ardósia",
+  rose: "Rosa",
+  amber: "Âmbar",
+  lime: "Lima",
+  emerald: "Esmeralda",
+  sky: "Azul-celeste",
+  violet: "Violeta",
+  fuchsia: "Fúcsia",
+};
+
 export function ManageTagRow({
   tag,
   isBusy,
@@ -35,7 +46,7 @@ export function ManageTagRow({
   return (
     <div className="space-y-3 border-y border-border bg-muted/40 px-4 py-3">
       <div className="space-y-1.5">
-        <Label htmlFor={nameId}>Name</Label>
+        <Label htmlFor={nameId}>Nome</Label>
         <Input
           id={nameId}
           value={name}
@@ -44,13 +55,13 @@ export function ManageTagRow({
       </div>
 
       <div className="space-y-1.5">
-        <p className="text-sm leading-none font-medium">Color</p>
+        <p className="text-sm leading-none font-medium">Cor</p>
         <div className="flex flex-wrap items-center gap-1.5">
           {TAG_COLOR_KEYS.map((key) => (
             <button
               key={key}
               type="button"
-              aria-label={key}
+              aria-label={TAG_COLOR_LABELS[key]}
               aria-pressed={color === key}
               className={`size-5 rounded-full transition outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${tagSwatchClass(key)} ${
                 color === key
@@ -72,11 +83,11 @@ export function ManageTagRow({
           disabled={isBusy}
         >
           <Trash2 data-icon="inline-start" />
-          Delete
+          Excluir
         </Button>
         <div className="flex items-center gap-1.5">
           <Button variant="ghost" size="xs" onClick={onCancel}>
-            Cancel
+            Cancelar
           </Button>
           <Button
             size="xs"
@@ -88,7 +99,7 @@ export function ManageTagRow({
               })
             }
           >
-            Save
+            Salvar
           </Button>
         </div>
       </div>

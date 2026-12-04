@@ -22,18 +22,18 @@ type Props = {
 
 const RESULT_ITEMS = RESULT_LIMITS.map((limit) => ({
   value: limit,
-  label: `${limit} results`,
+  label: `${limit} resultados`,
 }));
 
 const MODE_ITEMS: { value: KeywordMode; label: string }[] = [
-  { value: "auto", label: "Auto" },
-  { value: "suggestions", label: "Phrase match" },
-  { value: "ideas", label: "Category ideas" },
-  { value: "related", label: "People also search for" },
+  { value: "auto", label: "Automático" },
+  { value: "suggestions", label: "Correspondência de frase" },
+  { value: "ideas", label: "Ideias por categoria" },
+  { value: "related", label: "As pessoas também pesquisam" },
 ];
 
 const GOOGLE_ADS_ONLY_NOTE =
-  "Not available for countries served from Google Ads data.";
+  "Indisponível para países atendidos com dados do Google Ads.";
 
 /** The search settings most people leave at their defaults. */
 export function KeywordSearchOptions({ controller }: Props) {
@@ -60,25 +60,25 @@ export function KeywordSearchOptions({ controller }: Props) {
               onClick={() => setOpen(true)}
             >
               <SlidersHorizontal data-icon="inline-start" />
-              Options
+              Opções
             </Button>
 
             {open ? (
               <FormDialog
-                title="Search options"
+                title="Opções de busca"
                 onClose={() => setOpen(false)}
-                actions={<Button onClick={() => setOpen(false)}>Done</Button>}
+                actions={<Button onClick={() => setOpen(false)}>Concluir</Button>}
               >
                 <controlsForm.AppField name="resultLimit">
                   {(field) => (
-                    <field.SelectField label="Results" items={RESULT_ITEMS} />
+                    <field.SelectField label="Resultados" items={RESULT_ITEMS} />
                   )}
                 </controlsForm.AppField>
 
                 <controlsForm.AppField name="mode">
                   {(field) => (
                     <field.SelectField
-                      label="Keyword source"
+                      label="Origem das palavras-chave"
                       description={labs ? undefined : GOOGLE_ADS_ONLY_NOTE}
                       items={MODE_ITEMS}
                       disabled={!labs}
@@ -89,13 +89,13 @@ export function KeywordSearchOptions({ controller }: Props) {
                 <controlsForm.Field name="clickstream">
                   {(field) => (
                     <ToggleRow
-                      label="Clickstream-refined volumes"
+                      label="Volumes refinados por clickstream"
                       help={
                         !labs
                           ? GOOGLE_ADS_ONLY_NOTE
                           : local
-                            ? "Not available for local results. Clickstream data covers whole countries only."
-                            : "Google reports one combined volume for similar keywords. This estimates each keyword's own volume. Costs 2x the credits."
+                            ? "Indisponível para resultados locais. Os dados de clickstream cobrem apenas países inteiros."
+                            : "O Google informa um único volume combinado para palavras-chave semelhantes. Esta opção estima o volume individual de cada palavra-chave. Custa 2x os créditos."
                       }
                       // The saved choice returns when the option applies again.
                       checked={labs && !local && field.state.value}
@@ -106,7 +106,7 @@ export function KeywordSearchOptions({ controller }: Props) {
                 </controlsForm.Field>
 
                 <ToggleRow
-                  label="Group keywords"
+                  label="Agrupar palavras-chave"
                   help={labs ? undefined : GOOGLE_ADS_ONLY_NOTE}
                   checked={labs && groupKeywords}
                   disabled={!labs}

@@ -77,7 +77,7 @@ export function KeywordResearchTable({
         header: () => (
           <SortableHeader
             column={sortColumn("keyword")}
-            label="Keyword"
+            label="Palavra-chave"
             className="min-w-48 md:min-w-0"
           />
         ),
@@ -89,7 +89,7 @@ export function KeywordResearchTable({
               className={`block min-w-0 whitespace-normal break-words capitalize md:truncate ${row.original.parentKeyword ? "font-normal" : "font-medium"}`}
               title={
                 row.original.parentKeyword
-                  ? `${row.original.keyword}: matching reported volume with ${row.original.parentKeyword}. Shared volumes may overlap.`
+                  ? `${row.original.keyword}: volume informado idêntico ao de ${row.original.parentKeyword}. Volumes compartilhados podem se sobrepor.`
                   : row.original.keyword
               }
             >
@@ -98,7 +98,7 @@ export function KeywordResearchTable({
             {row.original.keyword === serpLoadingKeyword ? (
               <Spinner
                 className="size-3.5 shrink-0 text-muted-foreground"
-                aria-label="Loading SERP results"
+                aria-label="Carregando resultados da SERP"
               />
             ) : null}
           </div>
@@ -131,7 +131,7 @@ export function KeywordResearchTable({
           <SortableHeader
             column={sortColumn("cpc")}
             label="CPC"
-            helpText="Cost per click in USD."
+            helpText="Custo por clique em USD."
             align="right"
           />
         ),
@@ -150,8 +150,8 @@ export function KeywordResearchTable({
         header: () => (
           <SortableHeader
             column={sortColumn("competition")}
-            label="Comp."
-            helpText="Paid-search competition from Google Ads (0-1): higher means more advertisers bidding."
+            label="Conc."
+            helpText="Concorrência em busca paga no Google Ads (0–1): valores maiores indicam mais anunciantes dando lances."
             align="right"
           />
         ),
@@ -170,8 +170,8 @@ export function KeywordResearchTable({
         header: () => (
           <SortableHeader
             column={sortColumn("keywordDifficulty")}
-            label="Score"
-            helpText="Organic ranking difficulty (0-100): higher means harder to reach Google's top 10."
+            label="Pontuação"
+            helpText="Dificuldade de ranqueamento orgânico (0–100): valores maiores indicam maior dificuldade para chegar ao top 10 do Google."
             align="right"
           />
         ),
@@ -179,7 +179,7 @@ export function KeywordResearchTable({
         meta: { headerClassName: "text-right", cellClassName: "text-right" },
       }),
       keywordColumnHelper.accessor("intent", {
-        header: "Intent",
+        header: "Intenção",
         cell: ({ getValue }) => <IntentBadge intent={getValue()} />,
         meta: {
           headerClassName: "text-center",
@@ -212,7 +212,7 @@ export function KeywordResearchTable({
       table={table}
       toolbar={toolbar}
       footer={footer}
-      empty={{ title: "No keywords" }}
+      empty={{ title: "Nenhuma palavra-chave" }}
       isFiltered={isFiltered}
       onClearFilters={resetFilters}
       onRowClick={(row) => handleRowClick(row.original)}

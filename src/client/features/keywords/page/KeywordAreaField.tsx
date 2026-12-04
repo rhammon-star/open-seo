@@ -25,13 +25,13 @@ export function KeywordAreaField({ locationCode, value, onChange }: Props) {
     <div
       className="col-span-2 w-full lg:w-44 lg:shrink-0"
       onFocus={() => setFocused(true)}
-      title="Get search volume for one city, county, or region. Leave empty for the whole country."
+      title="Obtenha o volume de busca para uma cidade, município ou região. Deixe em branco para o país inteiro."
     >
       <SerpLocationCombobox
         value={value}
         onChange={onChange}
         countryCode={countryCode}
-        placeholder="City (optional)"
+        placeholder="Cidade (opcional)"
       />
     </div>
   );
@@ -47,7 +47,7 @@ export function LocalVolumeCostNote() {
     : LOCAL_VOLUME_COST_USD;
   return (
     <span className="text-xs text-muted-foreground">
-      Local volume adds ~${costUsd.toFixed(2)} per search.
+      O volume local adiciona ~US$ {costUsd.toFixed(2)} por busca.
     </span>
   );
 }

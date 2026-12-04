@@ -43,7 +43,7 @@ import {
 
 function formatTrendRangeLabel(trend: KeywordResearchRow["trend"]): string {
   const last12 = lastTwelveMonths(trend);
-  if (last12.length === 0) return "Last 12 available months";
+  if (last12.length === 0) return "Últimos 12 meses disponíveis";
 
   const [startLabel, endLabel] = [last12[0], last12[last12.length - 1]].map(
     (m) => `${MONTH_SHORT_LABELS[m.month - 1] ?? `M${m.month}`} ${m.year}`,
@@ -78,9 +78,9 @@ function MobileTabs({ controller }: Props) {
     >
       <TabsList variant="line" className="w-full">
         <TabsTrigger value="keywords">
-          Keywords ({controller.filteredRows.length})
+          Palavras-chave ({controller.filteredRows.length})
         </TabsTrigger>
-        <TabsTrigger value="serp">SERP Analysis</TabsTrigger>
+        <TabsTrigger value="serp">Análise da SERP</TabsTrigger>
       </TabsList>
     </Tabs>
   );
@@ -96,9 +96,9 @@ function KeywordPanel({ controller }: Props) {
       {showApproximateMatchNotice ? (
         <Alert variant="warning" role="status">
           <AlertDescription className="text-foreground">
-            No exact match for{" "}
-            <span className="font-medium">"{searchedKeyword}"</span>. Showing
-            closest related keywords instead.
+            Nenhuma correspondência exata para{" "}
+            <span className="font-medium">"{searchedKeyword}"</span>. Exibindo
+            as palavras-chave relacionadas mais próximas.
           </AlertDescription>
         </Alert>
       ) : null}
@@ -126,10 +126,10 @@ function TableCard({ controller }: Props) {
 
   const keywordCountLabel =
     selectedKeywordRows.length > 0
-      ? `${selectedKeywordRows.length} selected`
+      ? `${selectedKeywordRows.length} ${selectedKeywordRows.length === 1 ? "selecionada" : "selecionadas"}`
       : activeFilterCount > 0
-        ? `Showing ${keywordCount} of ${rows.length} keywords`
-        : `Showing ${keywordCount} keywords`;
+        ? `Exibindo ${keywordCount} de ${rows.length} palavras-chave`
+        : `Exibindo ${keywordCount} ${keywordCount === 1 ? "palavra-chave" : "palavras-chave"}`;
 
   return (
     <>
@@ -142,17 +142,17 @@ function TableCard({ controller }: Props) {
               icon={<Save className="size-3.5" />}
               onClick={controller.handleSaveKeywords}
             >
-              Save<span className="hidden md:inline"> Keywords</span>
+              Salvar<span className="hidden md:inline"> palavras-chave</span>
             </TableBulkActionButton>
             <TableBulkExportMenu
               actions={[
                 {
-                  label: "Export to Sheets",
+                  label: "Exportar para Planilhas",
                   icon: <Sheet className="size-4" />,
                   onClick: () => controller.exportSelection("sheets"),
                 },
                 {
-                  label: "Export CSV",
+                  label: "Exportar CSV",
                   icon: <FileDown className="size-4" />,
                   onClick: () => controller.exportSelection("csv"),
                 },
@@ -230,21 +230,21 @@ function TableFilters({ controller }: Props) {
         <FilterTextInput
           form={filtersForm}
           name="include"
-          label="Include Terms"
-          placeholder="audit, checker, template"
+          label="Incluir termos"
+          placeholder="auditoria, verificador, modelo"
         />
         <FilterTextInput
           form={filtersForm}
           name="exclude"
-          label="Exclude Terms"
-          placeholder="jobs, salary, course"
+          label="Excluir termos"
+          placeholder="vagas, salário, curso"
         />
       </div>
 
       <div className="grid grid-cols-1 gap-2 lg:grid-cols-3">
         <FilterRangeInputs
           form={filtersForm}
-          title="Search Volume"
+          title="Volume de busca"
           minName="minVol"
           maxName="maxVol"
         />
@@ -257,7 +257,7 @@ function TableFilters({ controller }: Props) {
         />
         <FilterRangeInputs
           form={filtersForm}
-          title="Difficulty"
+          title="Dificuldade"
           minName="minKd"
           maxName="maxKd"
         />
@@ -279,7 +279,7 @@ function SerpPanel({ controller }: Props) {
         <Card size="sm" className="hidden shrink-0 md:flex">
           <CardHeader>
             <CardTitle>
-              Search Trends{" "}
+              Tendências de busca{" "}
               <span className="font-normal text-muted-foreground">
                 {formatTrendRangeLabel(overviewKeyword.trend)}
               </span>

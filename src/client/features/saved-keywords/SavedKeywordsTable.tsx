@@ -53,7 +53,7 @@ export function SavedKeywordsTable({
       makeSelectionColumn<SavedKeywordRow>(selectAnchorRef),
       columnHelper.accessor("keyword", {
         header: ({ column }) => (
-          <SortableHeader column={column} label="Keyword" />
+          <SortableHeader column={column} label="Palavra-chave" />
         ),
         cell: ({ getValue }) => (
           <span className="font-medium">{getValue()}</span>
@@ -76,8 +76,8 @@ export function SavedKeywordsTable({
         header: ({ column }) => (
           <SortableHeader
             column={column}
-            label="Competition"
-            helpText="Paid-search competition from Google Ads (0-1): higher means more advertisers bidding."
+            label="Concorrência"
+            helpText="Concorrência em busca paga no Google Ads (0–1): valores maiores indicam mais anunciantes dando lances."
           />
         ),
         cell: ({ getValue }) => {
@@ -89,14 +89,14 @@ export function SavedKeywordsTable({
         header: ({ column }) => (
           <SortableHeader
             column={column}
-            label="Difficulty"
-            helpText="Organic ranking difficulty (0-100): higher means harder to reach Google's top 10."
+            label="Dificuldade"
+            helpText="Dificuldade de ranqueamento orgânico (0–100): valores maiores indicam maior dificuldade para chegar ao top 10 do Google."
           />
         ),
         cell: ({ getValue }) => <ScoreBadge value={getValue()} />,
       }),
       columnHelper.accessor("intent", {
-        header: () => "Intent",
+        header: () => "Intenção",
         cell: ({ getValue }) => (
           <IntentBadge intent={normalizeIntent(getValue())} />
         ),
@@ -111,7 +111,7 @@ export function SavedKeywordsTable({
       }),
       columnHelper.accessor("fetchedAt", {
         header: ({ column }) => (
-          <SortableHeader column={column} label="Last Fetched" />
+          <SortableHeader column={column} label="Última atualização" />
         ),
         cell: ({ getValue }) => (
           <span className="text-xs text-muted-foreground">
@@ -144,8 +144,9 @@ export function SavedKeywordsTable({
       isFiltered={hasActiveFilters}
       onClearFilters={onClearFilters}
       empty={{
-        title: "No saved keywords yet",
-        description: "Use the Keyword Research page to find and save keywords.",
+        title: "Nenhuma palavra-chave salva ainda",
+        description:
+          "Use a página de Pesquisa de palavras-chave para encontrar e salvar palavras-chave.",
       }}
       toolbar={toolbar}
       footer={footer}
