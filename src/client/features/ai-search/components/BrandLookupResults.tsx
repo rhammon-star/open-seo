@@ -33,7 +33,7 @@ type Props = {
 };
 
 const DOMAIN_LEVEL_TIP =
-  "AI search providers report mentions per domain, not per page. This number covers the whole domain — the cited pages below are limited to your scope.";
+  "Os provedores de busca com IA informam menções por domínio, não por página. Este número cobre o domínio inteiro — as páginas citadas abaixo são limitadas ao seu escopo.";
 
 export function BrandLookupResults({ result, projectId }: Props) {
   if (!result.hasData) {
@@ -49,8 +49,9 @@ export function BrandLookupResults({ result, projectId }: Props) {
         <Alert variant="warning">
           <TriangleAlert aria-hidden />
           <AlertTitle className="font-normal">
-            AI mention data is temporarily unavailable for{" "}
-            <strong>{result.resolvedTarget}</strong>. Please try again shortly.
+            Os dados de menções em IA estão temporariamente indisponíveis para{" "}
+            <strong>{result.resolvedTarget}</strong>. Tente novamente em
+            instantes.
           </AlertTitle>
         </Alert>
       );
@@ -60,17 +61,20 @@ export function BrandLookupResults({ result, projectId }: Props) {
         <Alert variant="info">
           <Info aria-hidden />
           <AlertTitle className="font-normal">
-            No AI mentions found for <strong>{result.resolvedTarget}</strong>.
+            Nenhuma menção em IA encontrada para{" "}
+            <strong>{result.resolvedTarget}</strong>.
           </AlertTitle>
         </Alert>
         {erroredPlatforms.length > 0 ? (
           <p className="text-xs text-muted-foreground">
-            Note:{" "}
+            Observação:{" "}
             {erroredPlatforms
               .map((p) => formatPlatformLabel(p.platform))
-              .join(" and ")}{" "}
-            {erroredPlatforms.length === 1 ? "was" : "were"} unavailable — some
-            mentions may be missing.
+              .join(" e ")}{" "}
+            {erroredPlatforms.length === 1
+              ? "estava indisponível"
+              : "estavam indisponíveis"}{" "}
+            — algumas menções podem estar ausentes.
           </p>
         ) : null}
       </div>
@@ -120,13 +124,15 @@ function BrandHeader({ result }: { result: BrandLookupResult }) {
         <h2 className="text-lg font-semibold break-all">
           {result.resolvedTarget}
         </h2>
-        <Badge variant="secondary">{result.detectedTargetType}</Badge>
+        <Badge variant="secondary">
+          {result.detectedTargetType === "domain" ? "domínio" : "palavra-chave"}
+        </Badge>
         {result.scope ? (
           <Badge variant="outline">{RESEARCH_SCOPE_LABELS[result.scope]}</Badge>
         ) : null}
       </div>
       <p className="ml-auto text-xs text-muted-foreground">
-        Updated {formatRelative(result.fetchedAt)}
+        Atualizado {formatRelative(result.fetchedAt)}
       </p>
     </section>
   );
@@ -143,17 +149,17 @@ function StatsCard({ result }: { result: BrandLookupResult }) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Platform</TableHead>
+            <TableHead>Plataforma</TableHead>
             <TableHead className="text-right">
               <span className="inline-flex items-center gap-1">
-                Mentions
-                <InfoTooltip text="AI answers that mention your brand or cite your website." />
+                Menções
+                <InfoTooltip text="Respostas de IA que mencionam sua marca ou citam seu site." />
               </span>
             </TableHead>
             <TableHead className="text-right">
               <span className="inline-flex items-center gap-1">
-                AI search volume
-                <InfoTooltip text="Estimated monthly searches for prompts where your brand appears in AI answers." />
+                Volume de busca em IA
+                <InfoTooltip text="Buscas mensais estimadas para prompts em que sua marca aparece nas respostas de IA." />
               </span>
             </TableHead>
           </TableRow>
@@ -177,10 +183,10 @@ function StatsCard({ result }: { result: BrandLookupResult }) {
                   />
                   {formatPlatformLabel(row.platform)}
                   {row.platform === "chat_gpt" && (
-                    <InfoTooltip text="ChatGPT data covers US English only." />
+                    <InfoTooltip text="Os dados do ChatGPT cobrem apenas inglês dos EUA." />
                   )}
                   {row.status === "error" && (
-                    <span className="text-destructive">Unavailable</span>
+                    <span className="text-destructive">Indisponível</span>
                   )}
                 </span>
               </TableCell>
@@ -204,7 +210,9 @@ function MentionTrendCard({ result }: { result: BrandLookupResult }) {
   return (
     <div className="rounded-lg border border-border">
       <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
-        <h3 className="text-sm font-medium">Mention trend (last 12 months)</h3>
+        <h3 className="text-sm font-medium">
+          Tendência de menções (últimos 12 meses)
+        </h3>
         {result.aggregatesAreDomainLevel ? (
           <DomainLevelBadge tooltip={DOMAIN_LEVEL_TIP} />
         ) : null}
@@ -221,7 +229,7 @@ function InfoTooltip({ text }: { text: string }) {
     <Tooltip>
       <TooltipTrigger
         delay={150}
-        aria-label="More info"
+        aria-label="Mais informações"
         className="inline-flex rounded-sm text-muted-foreground/70 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         <Info className="size-3" />
@@ -235,15 +243,15 @@ function InfoTooltip({ text }: { text: string }) {
 
 function formatRelative(iso: string): string {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "just now";
+  if (Number.isNaN(date.getTime())) return "agora mesmo";
 
   const diffMs = Date.now() - date.getTime();
   const diffMin = Math.floor(diffMs / 60_000);
 
-  if (diffMin < 1) return "just now";
-  if (diffMin < 60) return `${diffMin}m ago`;
+  if (diffMin < 1) return "agora mesmo";
+  if (diffMin < 60) return `há ${diffMin} min`;
   const diffHr = Math.floor(diffMin / 60);
-  if (diffHr < 24) return `${diffHr}h ago`;
+  if (diffHr < 24) return `há ${diffHr} h`;
   const diffDay = Math.floor(diffHr / 24);
-  return `${diffDay}d ago`;
+  return `há ${diffDay} d`;
 }

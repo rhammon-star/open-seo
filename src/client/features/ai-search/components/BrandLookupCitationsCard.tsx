@@ -159,22 +159,22 @@ export function CitationTabsCard({
               {pagesActive ? (
                 <>
                   {isUrlScoped
-                    ? "Cited pages within "
-                    : "Pages cited alongside "}
+                    ? "Páginas citadas dentro de "
+                    : "Páginas citadas junto com "}
                   <strong className="text-foreground">
                     {result.resolvedTarget}
                   </strong>
-                  {isUrlScoped ? "." : " in AI answers."} Prompt examples come
-                  from the fetched sample.
+                  {isUrlScoped ? "." : " nas respostas de IA."} Os exemplos de
+                  prompt vêm da amostra coletada.
                 </>
               ) : (
                 <>
-                  Fetched sample of prompts whose AI answer cited{" "}
-                  {isUrlScoped ? "a page within " : null}
+                  Amostra coletada de prompts cuja resposta de IA citou{" "}
+                  {isUrlScoped ? "uma página dentro de " : null}
                   <strong className="text-foreground">
                     {result.resolvedTarget}
                   </strong>
-                  {isUrlScoped ? "." : " in its text or sources."}
+                  {isUrlScoped ? "." : " no texto ou nas fontes."}
                 </>
               )}
             </p>
@@ -189,8 +189,8 @@ export function CitationTabsCard({
           </div>
         }
       >
-        <TabsTrigger value="queries">Queries</TabsTrigger>
-        <TabsTrigger value="pages">Cited sources</TabsTrigger>
+        <TabsTrigger value="queries">Consultas</TabsTrigger>
+        <TabsTrigger value="pages">Fontes citadas</TabsTrigger>
       </DataTableTabs>
       <DataTableToolbar
         actions={
@@ -228,10 +228,10 @@ export function CitationTabsCard({
       table={pagesTable}
       empty={{
         title: isUrlScoped
-          ? `None of this domain's top cited pages fall under ${result.resolvedTarget}.`
-          : "No cited sources to show.",
+          ? `Nenhuma das páginas mais citadas deste domínio está dentro de ${result.resolvedTarget}.`
+          : "Nenhuma fonte citada para exibir.",
         description: isUrlScoped
-          ? "Broaden the scope to see domain-level citations."
+          ? "Amplie o escopo para ver citações no nível do domínio."
           : undefined,
       }}
       {...tableProps}
@@ -241,10 +241,10 @@ export function CitationTabsCard({
       table={queriesTable}
       empty={{
         title: isUrlScoped
-          ? `No sampled prompts cited a page under ${result.resolvedTarget}.`
-          : "No matching queries found.",
+          ? `Nenhum prompt da amostra citou uma página dentro de ${result.resolvedTarget}.`
+          : "Nenhuma consulta correspondente encontrada.",
         description: isUrlScoped
-          ? "Broaden the scope to see domain-level prompts."
+          ? "Amplie o escopo para ver prompts no nível do domínio."
           : undefined,
       }}
       {...tableProps}

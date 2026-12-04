@@ -18,32 +18,32 @@ export function SamSetupGate({
     <GateCard
       icon={Wrench}
       tone="warning"
-      title="Enable AI Features"
+      title="Ativar recursos de IA"
       description={
         <>
           {isEveryAppClientAuthMode() ? (
             <p>
-              SAM, OpenSEO&apos;s in-app AI agent, uses OpenRouter through your
-              Every App gateway. An admin creates a key on OpenRouter and sets
-              it on the gateway with{" "}
-              <code>pnpm everyapp secret set OPENROUTER_API_KEY</code>, then
-              confirm here.
+              O SAM, agente de IA integrado do OpenSEO, usa o OpenRouter através
+              do seu gateway do Every App. Um administrador cria uma chave no
+              OpenRouter e a define no gateway com{" "}
+              <code>pnpm everyapp secret set OPENROUTER_API_KEY</code>, depois
+              confirme aqui.
             </p>
           ) : (
             <p>
-              SAM, OpenSEO&apos;s in-app AI agent, needs an OpenRouter API key.
-              Create a key on OpenRouter, set it as the{" "}
-              <code>OPENROUTER_API_KEY</code> environment variable, restart
-              OpenSEO, then confirm here.
+              O SAM, agente de IA integrado do OpenSEO, precisa de uma chave de
+              API do OpenRouter. Crie uma chave no OpenRouter, defina-a como a
+              variável de ambiente <code>OPENROUTER_API_KEY</code>, reinicie o
+              OpenSEO e confirme aqui.
             </p>
           )}
           <p className="text-xs">
-            Step-by-step instructions for every deployment are in the{" "}
+            Instruções passo a passo para cada implantação estão no{" "}
             <Link
               className="underline underline-offset-2 hover:text-foreground"
               to="/help/openrouter-api-key"
             >
-              OpenRouter API key setup guide
+              guia de configuração da chave de API do OpenRouter
             </Link>
             .
           </p>
@@ -52,7 +52,7 @@ export function SamSetupGate({
       actions={
         <>
           <Button size="lg" pending={isRefetching} onClick={onRetry}>
-            Confirm API Key
+            Confirmar chave de API
           </Button>
           <Button
             size="lg"
@@ -66,7 +66,7 @@ export function SamSetupGate({
               />
             }
           >
-            Open OpenRouter Keys
+            Abrir chaves do OpenRouter
           </Button>
         </>
       }

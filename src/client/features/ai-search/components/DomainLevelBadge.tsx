@@ -22,7 +22,7 @@ export function DomainLevelBadge({ tooltip }: { tooltip: string }) {
           />
         }
       >
-        Domain-level
+        Nível do domínio
       </TooltipTrigger>
       <TooltipContent>{tooltip}</TooltipContent>
     </Tooltip>

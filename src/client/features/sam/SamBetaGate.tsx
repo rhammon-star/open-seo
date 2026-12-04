@@ -13,25 +13,28 @@ export function SamBetaGate({ onContinue }: { onContinue: () => void }) {
   return (
     <GateCard
       icon={Sparkles}
-      title="Sam is in beta"
+      title="Sam está em beta"
       description={
         <>
           <p>
-            Sam is the OpenSEO MCP and skills wrapped in a chat window. The
-            agent you already use, like Claude Code, ChatGPT, Grok Bot, or
-            Hermes, runs that same toolset on a much more capable harness. We
-            recommend using OpenSEO there.
+            O Sam é o MCP e as skills do OpenSEO dentro de uma janela de chat. O
+            agente que você já usa, como Claude Code, ChatGPT, Grok Bot ou
+            Hermes, executa esse mesmo conjunto de ferramentas em um ambiente
+            muito mais completo. Recomendamos usar o OpenSEO por lá.
           </p>
-          <p>You can still use Sam, but it is early and has rough edges.</p>
+          <p>
+            Você ainda pode usar o Sam, mas ele está em fase inicial e tem
+            limitações.
+          </p>
         </>
       }
       actions={
         <>
           <Button size="lg" nativeButton={false} render={<Link to="/ai" />}>
-            Set up your agent
+            Configurar seu agente
           </Button>
           <Button size="lg" variant="ghost" onClick={onContinue}>
-            Use Sam anyway
+            Usar o Sam mesmo assim
           </Button>
         </>
       }

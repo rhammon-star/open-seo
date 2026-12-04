@@ -72,20 +72,20 @@ export function BrandLookupSearchCard({
         <>
           <Field>
             <Input
-              placeholder="Add competitors (comma-separated)"
+              placeholder="Adicionar concorrentes (separados por vírgula)"
               value={competitors}
               onChange={(event) => onCompetitorsChange(event.target.value)}
               autoComplete="off"
               spellCheck={false}
-              aria-label="Competitors"
+              aria-label="Concorrentes"
               aria-invalid={competitorsError || undefined}
               aria-describedby={
                 competitorsError ? "brand-lookup-input-error" : undefined
               }
             />
             <FieldDescription>
-              Add up to 5 competitor brands or domains to see your Share of
-              Voice.
+              Adicione até 5 marcas ou domínios concorrentes para ver seu Share
+              of Voice.
             </FieldDescription>
           </Field>
           <p className="text-xs text-muted-foreground tabular-nums">
@@ -96,9 +96,9 @@ export function BrandLookupSearchCard({
             {hasCompetitors ? (
               <span>
                 {" "}
-                plus ~$
-                {BRAND_LOOKUP_COMPETITOR_DISPLAYED_COST_USD.toFixed(2)} to
-                compare competitors
+                mais ~$
+                {BRAND_LOOKUP_COMPETITOR_DISPLAYED_COST_USD.toFixed(2)} para
+                comparar concorrentes
               </span>
             ) : null}
           </p>
@@ -106,8 +106,8 @@ export function BrandLookupSearchCard({
       }
     >
       <SearchInput
-        placeholder="Enter a brand name or domain"
-        aria-label="Brand name or domain"
+        placeholder="Insira um nome de marca ou domínio"
+        aria-label="Nome da marca ou domínio"
         value={query}
         maxLength={BRAND_LOOKUP_MAX_INPUT_LENGTH}
         onChange={(event) => onQueryChange(event.target.value)}
