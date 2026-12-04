@@ -15,7 +15,7 @@ export const moreDetailsClass = buttonVariants({
 export function formatDay(timestamp: string): string {
   const ms = parseDbTimestamp(timestamp).getTime();
   if (Number.isNaN(ms)) return timestamp;
-  return new Date(ms).toLocaleDateString(undefined, {
+  return new Date(ms).toLocaleDateString("pt-BR", {
     month: "short",
     day: "numeric",
   });

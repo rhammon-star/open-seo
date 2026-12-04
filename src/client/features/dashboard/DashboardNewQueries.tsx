@@ -34,7 +34,10 @@ export function DashboardNewQueries({
   });
   if (!connected) return null;
   return (
-    <QueryState query={query} errorFallback="Could not load new keywords">
+    <QueryState
+      query={query}
+      errorFallback="Não foi possível carregar as novas palavras-chave"
+    >
       {(data) =>
         !data.value.connected ? (
           <GoogleConnectionCard
@@ -44,13 +47,15 @@ export function DashboardNewQueries({
           />
         ) : (
           <CardShell
-            title="New keywords"
+            title="Novas palavras-chave"
             titleInfo={
-              <DashboardInfo label="About new keywords">
-                <p>Searches where your website recently appeared on Google.</p>
+              <DashboardInfo label="Sobre novas palavras-chave">
+                <p>
+                  Buscas em que seu site apareceu recentemente no Google.
+                </p>
                 <p className="mt-2">
-                  We saw these in the latest week of Search Console data, but
-                  not in the previous four weeks.
+                  Encontramos estas buscas na última semana de dados do Search
+                  Console, mas não nas quatro semanas anteriores.
                 </p>
               </DashboardInfo>
             }
@@ -61,7 +66,7 @@ export function DashboardNewQueries({
                 search={{ tab: "keywords" }}
                 className={moreDetailsClass}
               >
-                View all →
+                Ver todas →
               </Link>
             }
           >
@@ -70,16 +75,18 @@ export function DashboardNewQueries({
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Keyword</TableHead>
-                    <TableHead>Impressions</TableHead>
-                    <TableHead>Clicks</TableHead>
+                    <TableHead>Palavra-chave</TableHead>
+                    <TableHead>Impressões</TableHead>
+                    <TableHead>Cliques</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {data.value.rows.slice(0, 5).map((row) => (
                     <TableRow key={row.query}>
                       <TableCell className="font-medium">{row.query}</TableCell>
-                      <TableCell>{row.impressions.toLocaleString()}</TableCell>
+                      <TableCell>
+                        {row.impressions.toLocaleString("pt-BR")}
+                      </TableCell>
                       <TableCell>{row.clicks}</TableCell>
                     </TableRow>
                   ))}
@@ -90,20 +97,20 @@ export function DashboardNewQueries({
                 <Search className="size-7 text-muted-foreground" />
                 <h3 className="font-medium">
                   {data.value.hasSearchData
-                    ? "No new keywords this week"
-                    : "No search data yet"}
+                    ? "Nenhuma palavra-chave nova nesta semana"
+                    : "Sem dados de busca ainda"}
                 </h3>
                 <p className="max-w-sm text-sm text-muted-foreground">
                   {data.value.hasSearchData
-                    ? "Your existing queries can still be gaining clicks. See how they're performing."
-                    : "Google hasn't reported searches for your website yet. Check your connected property in Search Console."}
+                    ? "Suas consultas existentes ainda podem estar ganhando cliques. Veja como elas estão desempenhando."
+                    : "O Google ainda não registrou buscas para o seu site. Verifique a propriedade conectada no Search Console."}
                 </p>
                 <Link
                   to="/p/$projectId/search-performance"
                   params={{ projectId }}
                   className="text-sm text-primary hover:underline"
                 >
-                  View full GSC insights →
+                  Ver insights completos do GSC →
                 </Link>
               </div>
             )}

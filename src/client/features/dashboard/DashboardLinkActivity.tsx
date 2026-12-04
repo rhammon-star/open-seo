@@ -28,18 +28,19 @@ export function DashboardLinkActivity({
     retry: false,
   });
   return (
-    <QueryState query={query} errorFallback="Could not load new links">
+    <QueryState query={query} errorFallback="Não foi possível carregar os novos links">
       {(data) => (
         <CardShell
-          title="New backlinks"
+          title="Novos backlinks"
           titleInfo={
-            <DashboardInfo label="About new links">
+            <DashboardInfo label="Sobre novos links">
               <p>
-                Links to your website found in the past week. We show new
-                linking sites first.
+                Links para o seu site encontrados na última semana. Mostramos os
+                novos sites de origem primeiro.
               </p>
               <p className="mt-2">
-                A link may be older than the date it was found.
+                Um link pode ser mais antigo do que a data em que foi
+                encontrado.
               </p>
             </DashboardInfo>
           }
@@ -50,7 +51,7 @@ export function DashboardLinkActivity({
               search={{ tab: "backlinks" }}
               className={moreDetailsClass}
             >
-              View all →
+              Ver todos →
             </Link>
           }
         >
@@ -59,7 +60,7 @@ export function DashboardLinkActivity({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Referring domain</TableHead>
+                  <TableHead>Domínio de referência</TableHead>
                   <TableHead className="text-right">Backlinks</TableHead>
                 </TableRow>
               </TableHeader>
@@ -73,7 +74,7 @@ export function DashboardLinkActivity({
                       />
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
-                      {row.backlinks?.toLocaleString() ?? "—"}
+                      {row.backlinks?.toLocaleString("pt-BR") ?? "—"}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -83,8 +84,8 @@ export function DashboardLinkActivity({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Referring page</TableHead>
-                  <TableHead>Anchor</TableHead>
+                  <TableHead>Página de referência</TableHead>
+                  <TableHead>Âncora</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -106,9 +107,9 @@ export function DashboardLinkActivity({
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 py-8 text-center">
               <Link2 className="size-7 text-muted-foreground" />
-              <h3 className="font-medium">No new links this week</h3>
+              <h3 className="font-medium">Nenhum novo link nesta semana</h3>
               <p className="text-sm text-muted-foreground">
-                Explore the sites already linking to you.
+                Explore os sites que já apontam para você.
               </p>
               <Link
                 to="/p/$projectId"
@@ -116,7 +117,7 @@ export function DashboardLinkActivity({
                 search={{ tab: "backlinks" }}
                 className="text-sm text-primary hover:underline"
               >
-                View backlinks →
+                Ver backlinks →
               </Link>
             </div>
           )}

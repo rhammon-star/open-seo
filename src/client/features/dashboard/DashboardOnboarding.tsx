@@ -63,14 +63,14 @@ export function DashboardOnboarding({
 
   return (
     <section
-      aria-label="Onboarding checklist"
+      aria-label="Lista de primeiros passos"
       className="overflow-hidden rounded-xl border border-border bg-card"
     >
       <header className="border-b border-border px-5 py-5 sm:px-6">
-        <h2 className="text-lg font-semibold">Get started</h2>
+        <h2 className="text-lg font-semibold">Primeiros passos</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Research competitors and keywords, audit your site, and connect your
-          tools.
+          Pesquise concorrentes e palavras-chave, audite seu site e conecte suas
+          ferramentas.
         </p>
       </header>
       <Accordion
@@ -125,7 +125,8 @@ export function DashboardOnboarding({
         <Collapsible className="border-t border-border">
           <CollapsibleTrigger className="group flex w-full items-center gap-2 px-5 py-4 text-left text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset sm:px-6">
             <ChevronRight className="size-4 transition-transform group-data-panel-open:rotate-90" />
-            {deferred.length} saved for later
+            {deferred.length}{" "}
+            {deferred.length === 1 ? "salva para depois" : "salvas para depois"}
           </CollapsibleTrigger>
           <CollapsibleContent>
             <ul className="space-y-1 px-5 pb-4 sm:px-6">
@@ -137,13 +138,13 @@ export function DashboardOnboarding({
                   <span className="text-sm">{item.label}</span>
                   <Button
                     variant="ghost"
-                    aria-label={`Restore ${item.label}`}
+                    aria-label={`Restaurar ${item.label}`}
                     disabled={dismiss.isPending}
                     onClick={() =>
                       dismiss.mutate({ step: item.id, dismissed: false })
                     }
                   >
-                    <RotateCcw data-icon="inline-start" /> Restore
+                    <RotateCcw data-icon="inline-start" /> Restaurar
                   </Button>
                 </li>
               ))}
@@ -155,7 +156,8 @@ export function DashboardOnboarding({
         <Collapsible className="border-t border-border">
           <CollapsibleTrigger className="group flex w-full items-center gap-2 px-5 py-4 text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset sm:px-6">
             <Check className="size-4 text-success" />
-            {completed.length} completed
+            {completed.length}{" "}
+            {completed.length === 1 ? "concluída" : "concluídas"}
             <ChevronRight className="ml-auto size-4 text-muted-foreground transition-transform group-data-panel-open:rotate-90" />
           </CollapsibleTrigger>
           <CollapsibleContent>

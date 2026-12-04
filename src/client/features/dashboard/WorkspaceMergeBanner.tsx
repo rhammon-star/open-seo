@@ -25,7 +25,7 @@ export function WorkspaceMergeBanner() {
     mutationFn: () => mergeLegacyWorkspaces(),
     onSuccess: ({ mergedWorkspaces }) => {
       toast.success(
-        `Migrated ${mergedWorkspaces} organization${mergedWorkspaces === 1 ? "" : "s"} into the shared organization.`,
+        `${mergedWorkspaces === 1 ? "1 organização migrada" : `${mergedWorkspaces} organizações migradas`} para a organização compartilhada.`,
       );
       // The merge changes projects, connections, and the banner's own status —
       // refetch everything rather than enumerating keys.
@@ -40,10 +40,11 @@ export function WorkspaceMergeBanner() {
   return (
     <Alert variant="warning" className="p-5">
       <AlertDescription className="max-w-3xl text-foreground">
-        When self-hosting on Cloudflare, there was a bug where each user had
-        their own workspace. It was intended for all users to be in one
-        workspace. Clicking the button below will migrate everyone&apos;s
-        previous work into this shared workspace.
+        Ao fazer self-hosting na Cloudflare, havia um bug em que cada usuário
+        tinha seu próprio espaço de trabalho. A intenção era que todos os
+        usuários ficassem no mesmo espaço de trabalho. Clicar no botão abaixo
+        migrará o trabalho anterior de todos para este espaço de trabalho
+        compartilhado.
       </AlertDescription>
       <Button
         size="sm"
@@ -51,7 +52,7 @@ export function WorkspaceMergeBanner() {
         pending={mergeMutation.isPending}
         onClick={() => mergeMutation.mutate()}
       >
-        {mergeMutation.isPending ? "Migrating…" : "Migrate organizations"}
+        {mergeMutation.isPending ? "Migrando…" : "Migrar organizações"}
       </Button>
     </Alert>
   );

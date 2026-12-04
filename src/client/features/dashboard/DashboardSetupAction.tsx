@@ -25,10 +25,10 @@ import { hasOrgPermission } from "@/lib/org-permissions";
 import type { DashboardSetupStep } from "@/types/schemas/dashboard";
 import { parseResearchTarget } from "@/shared/researchScope";
 
-const projectPrompt = `Use OpenSEO to set up a separate project for each website below. List my existing projects first and reuse matches so you don’t create duplicates. Set the country and language for each site, and ask me about anything missing.
+const projectPrompt = `Use o OpenSEO para configurar um projeto separado para cada site abaixo. Liste primeiro meus projetos existentes e reutilize os correspondentes para não criar duplicatas. Defina o país e o idioma de cada site e me pergunte se faltar alguma informação.
 
-Replace this list with my websites:
-- Project name — website — country — language`;
+Substitua esta lista pelos meus sites:
+- Nome do projeto — site — país — idioma`;
 
 export function DashboardSetupAction({
   step,
@@ -50,10 +50,10 @@ export function DashboardSetupAction({
   if (step === "competitor")
     return (
       <StepInputForm
-        description="Explore a competitor’s domain to discover the topics they rank for and the websites linking to them."
-        label="Competitor website"
-        placeholder="competitor.com"
-        submitLabel="Explore competitor"
+        description="Explore o domínio de um concorrente para descobrir os tópicos em que ele ranqueia e os sites que apontam para ele."
+        label="Site do concorrente"
+        placeholder="concorrente.com.br"
+        submitLabel="Explorar concorrente"
         validate={validateDomain}
         onSubmit={(value) => {
           onComplete();
@@ -68,12 +68,12 @@ export function DashboardSetupAction({
   if (step === "keywords")
     return (
       <StepInputForm
-        description="Start from one keyword that describes what you offer. You’ll get related searches with volume and difficulty."
-        label="Seed keyword"
-        placeholder="e.g. running shoes"
-        submitLabel="Get keyword ideas"
+        description="Comece por uma palavra-chave que descreva o que você oferece. Você receberá buscas relacionadas com volume e dificuldade."
+        label="Palavra-chave inicial"
+        placeholder="ex.: tênis de corrida"
+        submitLabel="Obter ideias de palavras-chave"
         validate={(value) =>
-          value.trim() ? undefined : "Enter a keyword to start from"
+          value.trim() ? undefined : "Insira uma palavra-chave para começar"
         }
         onSubmit={(value) => {
           onComplete();
@@ -88,11 +88,11 @@ export function DashboardSetupAction({
   if (step === "audit")
     return (
       <StepInputForm
-        description="Crawl your site to find broken links, missing tags, and pages search engines can’t index. You can adjust the crawl size before it starts."
-        label="Site URL"
-        placeholder="https://example.com"
+        description="Rastreie seu site para encontrar links quebrados, tags ausentes e páginas que os mecanismos de busca não conseguem indexar. Você pode ajustar o tamanho do rastreamento antes de iniciar."
+        label="URL do site"
+        placeholder="https://exemplo.com.br"
         defaultValue={domain ? `https://${domain}` : ""}
-        submitLabel="Set up audit"
+        submitLabel="Configurar auditoria"
         validate={validateDomain}
         onSubmit={(value) => {
           onComplete();
@@ -134,29 +134,29 @@ export function DashboardSetupAction({
   if (!canManage)
     return org.isPending ? (
       <p className="text-sm text-muted-foreground">
-        Checking workspace permissions…
+        Verificando permissões do espaço de trabalho…
       </p>
     ) : org.isError ? (
       <p className="text-sm text-muted-foreground">
         {getStandardErrorMessage(org.error)}
       </p>
     ) : (
-      <PermissionHint action="help with this step" />
+      <PermissionHint action="ajudar com esta etapa" />
     );
   if (step === "project")
     return (
       <div className="space-y-4">
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Keep each website’s research, rankings, and connections in its own
-          project. Use the project switcher in the sidebar → New project
-          anytime.
+          Mantenha a pesquisa, as posições e as conexões de cada site em seu
+          próprio projeto. Use o seletor de projetos na barra lateral → Novo
+          projeto a qualquer momento.
         </p>
         <Button onClick={() => setShowModal(true)}>
-          Create another project
+          Criar outro projeto
         </Button>
         <Collapsible className="rounded-lg border border-border p-4">
           <CollapsibleTrigger className="cursor-pointer text-sm font-medium">
-            Have a list of websites? Let your agent set them up.
+            Tem uma lista de sites? Deixe seu agente configurá-los.
           </CollapsibleTrigger>
           <CollapsibleContent className="mt-3 space-y-3">
             <p className="text-sm text-muted-foreground">
@@ -164,17 +164,17 @@ export function DashboardSetupAction({
                 to="/ai"
                 className="text-primary underline-offset-4 hover:underline"
               >
-                Connect your agent
+                Conecte seu agente
               </Link>
-              , then paste this prompt with your list of websites.
+              , depois cole este prompt com a sua lista de sites.
             </p>
             <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-muted-foreground">
               {projectPrompt}
             </pre>
             <CopyButton
               value={projectPrompt}
-              label="Copy project prompt"
-              successMessage="Project prompt copied"
+              label="Copiar prompt de projetos"
+              successMessage="Prompt de projetos copiado"
             />
           </CollapsibleContent>
         </Collapsible>
@@ -186,10 +186,12 @@ export function DashboardSetupAction({
   return (
     <div className="space-y-4">
       <p className="text-sm leading-relaxed text-muted-foreground">
-        Bring a teammate into your workspace to share projects, research, and
-        results.
+        Traga um colega de equipe para o seu espaço de trabalho para
+        compartilhar projetos, pesquisas e resultados.
       </p>
-      <Button onClick={() => setShowModal(true)}>Invite a teammate</Button>
+      <Button onClick={() => setShowModal(true)}>
+        Convidar colega de equipe
+      </Button>
       {showModal && (
         <InviteTeammateModal
           onClose={() => setShowModal(false)}

@@ -40,11 +40,11 @@ export function CompetitorsSection({
 
   return (
     <EditableListSection
-      title="Competitors"
-      hint="The sites you measure yourself against."
-      addLabel="Add competitor"
-      emptyTitle="No competitors yet"
-      emptyDescription="Add the sites you compete with, or ask your agent to find them from your rankings and save them here."
+      title="Concorrentes"
+      hint="Os sites com os quais você se compara."
+      addLabel="Adicionar concorrente"
+      emptyTitle="Nenhum concorrente ainda"
+      emptyDescription="Adicione os sites com os quais você concorre ou peça ao seu agente para encontrá-los a partir dos seus rankings e salvá-los aqui."
       items={competitors}
       getId={(item) => item.id}
       getLabel={(item) => item.domain}
@@ -111,24 +111,24 @@ function CompetitorForm({
           onChange={(event) =>
             setDraft({ ...draft, domain: event.target.value })
           }
-          placeholder="competitor.com"
+          placeholder="concorrente.com.br"
           maxLength={255}
-          aria-label="Competitor domain"
+          aria-label="Domínio do concorrente"
         />
         <Input
           value={draft.name}
           onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-          placeholder="Name (optional)"
+          placeholder="Nome (opcional)"
           maxLength={120}
-          aria-label="Competitor name"
+          aria-label="Nome do concorrente"
         />
       </div>
       <Input
         value={draft.notes}
         onChange={(event) => setDraft({ ...draft, notes: event.target.value })}
-        placeholder="Why they matter — e.g. wins every comparison keyword (optional)"
+        placeholder="Por que são relevantes — ex.: vencem em todas as palavras-chave de comparação (opcional)"
         maxLength={500}
-        aria-label="Competitor notes"
+        aria-label="Notas sobre o concorrente"
       />
       <FormActions
         pending={pending}
