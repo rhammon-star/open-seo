@@ -88,7 +88,7 @@ test.describe("Domain Overview filters", () => {
     );
     await applyFilters(page);
 
-    await ensureFiltersOpen(page, "Include Terms");
+    await ensureFiltersOpen(page, "Incluir termos");
     await typeIntoDraftInput(
       page,
       page.getByPlaceholder("Max").nth(1),
@@ -96,7 +96,7 @@ test.describe("Domain Overview filters", () => {
       "Volume max",
     );
 
-    await expect(page.getByText("unapplied")).toBeVisible();
+    await expect(page.getByText("não aplicado")).toBeVisible();
     await expectPageResponsive(page, "after editing Volume max");
   });
 
@@ -114,7 +114,7 @@ test.describe("Domain Overview filters", () => {
     );
     await applyFilters(page, "pMinTraffic", "10");
 
-    await ensureFiltersOpen(page, "Include Page Terms");
+    await ensureFiltersOpen(page, "Incluir termos da página");
     await typeIntoDraftInput(
       page,
       page.getByPlaceholder("Max").nth(1),
@@ -122,7 +122,7 @@ test.describe("Domain Overview filters", () => {
       "Keywords max",
     );
 
-    await expect(page.getByText("unapplied")).toBeVisible();
+    await expect(page.getByText("não aplicado")).toBeVisible();
     await expectPageResponsive(page, "after editing Keywords max");
   });
 
@@ -150,7 +150,7 @@ test.describe("Domain Overview filters", () => {
     );
     await applyFilters(page, "pMinTraffic", "20");
 
-    await ensureFiltersOpen(page, "Include Page Terms");
+    await ensureFiltersOpen(page, "Incluir termos da página");
     await page.getByRole("button", { name: "Clear all" }).click();
     await expect
       .poll(() => new URL(page.url()).searchParams.get("pMinTraffic"))
@@ -163,7 +163,7 @@ test.describe("Domain Overview filters", () => {
     const keywordUrl = new URL(page.url());
     keywordUrl.searchParams.delete("tab");
     await page.goto(keywordUrl.toString());
-    await ensureFiltersOpen(page, "Include Terms");
+    await ensureFiltersOpen(page, "Incluir termos");
     await expect(page.getByPlaceholder("Min").nth(0)).toHaveValue("10");
   });
 
@@ -181,7 +181,7 @@ test.describe("Domain Overview filters", () => {
     );
     await applyFilters(page, "pMinTraffic", "20");
 
-    const domainInput = page.getByPlaceholder("Enter a domain").first();
+    const domainInput = page.getByPlaceholder("Insira um domínio").first();
     await domainInput.click();
     await domainInput.press(
       process.platform === "darwin" ? "Meta+A" : "Control+A",
@@ -196,7 +196,7 @@ test.describe("Domain Overview filters", () => {
     await expect
       .poll(() => new URL(page.url()).searchParams.get("pMinTraffic"))
       .toBe(null);
-    await ensureFiltersOpen(page, "Include Page Terms");
+    await ensureFiltersOpen(page, "Incluir termos da página");
     await expect(page.getByPlaceholder("Min").nth(0)).toHaveValue("");
     await expectPageResponsive(page, "after submitting a new domain");
   });
@@ -218,14 +218,14 @@ test.describe("Domain Overview filters", () => {
     const urlWithoutPageFilters = new URL(page.url());
     urlWithoutPageFilters.searchParams.delete("pMinTraffic");
     await page.goto(urlWithoutPageFilters.toString());
-    await ensureFiltersOpen(page, "Include Page Terms");
+    await ensureFiltersOpen(page, "Incluir termos da página");
     await expect(page.getByPlaceholder("Min").nth(0)).toHaveValue("20");
     expect(new URL(page.url()).searchParams.get("pMinTraffic")).toBe(null);
 
     const urlWithExplicitPageFilters = new URL(page.url());
     urlWithExplicitPageFilters.searchParams.set("pMinTraffic", "30");
     await page.goto(urlWithExplicitPageFilters.toString());
-    await ensureFiltersOpen(page, "Include Page Terms");
+    await ensureFiltersOpen(page, "Incluir termos da página");
     await expect(page.getByPlaceholder("Min").nth(0)).toHaveValue("30");
   });
 });

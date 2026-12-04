@@ -7,7 +7,7 @@ import {
 it("preserves seven saved conditions and offers recovery before a filtered request", () => {
   const values = { ...EMPTY_BACKLINKS_FILTERS, exclude: "a,b,c,d,e,f,g" };
   expect(backlinksFilterBudgetError(values, "subdomains", true)).toContain(
-    "choose All links (spammy included) from Best links",
+    "selecione Todos os links (incluindo spam) em Melhores links",
   );
   expect(backlinksFilterBudgetError(values, "subdomains", false)).toBeNull();
 });
@@ -21,5 +21,5 @@ it("accounts for subfolder conditions and accepts the exact remaining budget", (
       "subfolder",
       true,
     ),
-  ).toContain("2-condition limit");
+  ).toContain("limite de 2 condições");
 });

@@ -132,7 +132,7 @@ export function backlinksFilterBudgetError(
 ): string | null {
   const limit = backlinksFilterConditionLimit(scope, hideSpam);
   if (countFilterConditions(values) <= limit) return null;
-  return `These filters exceed the ${limit}-condition limit for this view. Remove conditions in Filters${hideSpam ? " or choose All links (spammy included) from Best links" : ""}. Your filters have been kept.`;
+  return `Estes filtros excedem o limite de ${limit} condições para esta visualização. Remova condições em Filtros${hideSpam ? " ou selecione Todos os links (incluindo spam) em Melhores links" : ""}. Seus filtros foram mantidos.`;
 }
 
 /**
