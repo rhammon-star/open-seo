@@ -11,13 +11,14 @@ export function FreePlanAlert({ visible }: { visible: boolean }) {
       <AlertTriangle />
       <AlertDescription className="text-foreground">
         <p>
-          We only start to track keyword positions once you{" "}
+          Só começamos a monitorar as posições das palavras-chave depois que
+          você{" "}
           <Link
             to={SUBSCRIBE_ROUTE}
             search={{ upgrade: true }}
             className="font-medium underline underline-offset-3"
           >
-            upgrade to the paid plan
+            fizer upgrade para o plano pago
           </Link>
           .
         </p>

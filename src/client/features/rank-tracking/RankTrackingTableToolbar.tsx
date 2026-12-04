@@ -66,12 +66,12 @@ export function RankTrackingTableToolbar({
             {
               value: "table" as const,
               icon: <Table className="size-3.5" />,
-              label: "Latest",
+              label: "Atual",
             },
             {
               value: "history" as const,
               icon: <CalendarDays className="size-3.5" />,
-              label: "History",
+              label: "Histórico",
             },
           ]}
           value={viewMode}
@@ -85,10 +85,10 @@ export function RankTrackingTableToolbar({
         aria-pressed={showFilters}
         className="aria-pressed:bg-muted aria-pressed:text-foreground"
         onClick={onToggleFilters}
-        title="Toggle table filters"
+        title="Alternar filtros da tabela"
       >
         <SlidersHorizontal data-icon="inline-start" />
-        Filters
+        Filtros
         {activeFilterCount > 0 && <Badge size="sm">{activeFilterCount}</Badge>}
       </Button>
 
@@ -97,20 +97,21 @@ export function RankTrackingTableToolbar({
           <Spinner className="size-3.5 text-primary" />
           {isDoubleChecking ? (
             <span>
-              Double-checking some results. This can take up to 3 hours.
+              Verificando novamente alguns resultados. Isso pode levar até 3
+              horas.
             </span>
           ) : (
             <>
               <span>
                 {latestRun.status === "pending"
-                  ? "Preparing..."
-                  : `Getting rankings for ${latestRun.keywordsTotal || "?"} keyword${latestRun.keywordsTotal !== 1 ? "s" : ""}...`}{" "}
+                  ? "Preparando..."
+                  : `Obtendo posições para ${latestRun.keywordsTotal || "?"} palavra${latestRun.keywordsTotal !== 1 ? "s" : ""}-chave...`}{" "}
                 {latestRun.keywordsChecked}/{latestRun.keywordsTotal || "?"}
               </span>
               {latestRun.keywordsTotal > 0 && (
                 <Progress
                   className="w-24"
-                  aria-label="Rank check progress"
+                  aria-label="Progresso da verificação de posições"
                   value={latestRun.keywordsChecked}
                   max={latestRun.keywordsTotal}
                 />
@@ -120,7 +121,7 @@ export function RankTrackingTableToolbar({
         </div>
       ) : (
         <span className="text-sm text-muted-foreground">
-          {keywordCount} keywords
+          {keywordCount} palavra{keywordCount !== 1 ? "s" : ""}-chave
         </span>
       )}
 
@@ -128,7 +129,7 @@ export function RankTrackingTableToolbar({
 
       <ExportMenu
         actions={["sheets", "csv", "copy-list"]}
-        copyListLabel="Copy keywords"
+        copyListLabel="Copiar palavras-chave"
         onExport={onExport}
         disabled={!hasData}
       />

@@ -48,8 +48,8 @@ export function MoreMenu({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label="More actions"
-              title="More actions"
+              aria-label="Mais ações"
+              title="Mais ações"
             />
           }
         >
@@ -59,8 +59,8 @@ export function MoreMenu({
           <DropdownMenuItem onClick={onCheckNow} disabled={checkBusy}>
             <Play />
             <ItemText
-              label={checkBusy ? "Running..." : "Check rankings"}
-              description="Fetch current Google positions"
+              label={checkBusy ? "Em execução..." : "Verificar posições"}
+              description="Buscar posições atuais no Google"
             />
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -70,27 +70,30 @@ export function MoreMenu({
             <RefreshCw className={metricsRefreshing ? "animate-spin" : ""} />
             <ItemText
               label={
-                metricsRefreshing ? "Refreshing..." : "Update keyword stats"
+                metricsRefreshing
+                  ? "Atualizando..."
+                  : "Atualizar métricas das palavras-chave"
               }
-              description="Volume, difficulty & CPC — not rankings"
+              description="Volume, dificuldade e CPC — sem atualizar posições"
             />
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       {confirmingRefresh ? (
         <ConfirmDialog
-          title="Update keyword stats?"
-          confirmLabel="Update stats"
+          title="Atualizar métricas das palavras-chave?"
+          confirmLabel="Atualizar métricas"
           onConfirm={() => {
             setConfirmingRefresh(false);
             onRefreshMetrics();
           }}
           onClose={() => setConfirmingRefresh(false)}
         >
-          This fetches new volume, difficulty, and CPC for all{" "}
-          {trackedKeywordCount} tracked keyword
-          {trackedKeywordCount !== 1 ? "s" : ""}. Each keyword uses credits.
-          Rankings do not change.
+          Isso busca novos dados de volume, dificuldade e CPC para{" "}
+          {trackedKeywordCount === 1
+            ? "a palavra-chave monitorada"
+            : `todas as ${trackedKeywordCount} palavras-chave monitoradas`}
+          . Cada palavra-chave consome créditos. As posições não são alteradas.
         </ConfirmDialog>
       ) : null}
     </>

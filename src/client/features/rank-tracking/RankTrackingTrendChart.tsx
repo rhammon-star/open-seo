@@ -53,9 +53,9 @@ export function RankTrendChart({
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-        <span>Google position (1 = best)</span>
+        <span>Posição no Google (1 = melhor)</span>
         <span className="inline-flex items-center gap-1">
-          Better <span aria-hidden>↑</span>
+          Melhor <span aria-hidden>↑</span>
         </span>
       </div>
       <ChartContainer config={config} className="h-56">
@@ -119,16 +119,16 @@ export const TIME_AXIS = {
 } as const;
 
 function formatDateTick(value: number): string {
-  return new Date(value).toLocaleDateString("en-US", {
+  return new Date(value).toLocaleDateString("pt-BR", {
     month: "short",
     day: "numeric",
   });
 }
 
-/** Tooltip label for a `checkedAt` timestamp: "Sep 28, 2026". */
+/** Tooltip label for a `checkedAt` timestamp: "28 de set. de 2026". */
 export function formatDateLabel(label: unknown): string {
   return typeof label === "number"
-    ? new Date(label).toLocaleDateString("en-US", {
+    ? new Date(label).toLocaleDateString("pt-BR", {
         month: "short",
         day: "numeric",
         year: "numeric",
@@ -136,11 +136,11 @@ export function formatDateLabel(label: unknown): string {
     : "";
 }
 
-/** 30d / 90d / All range toggle shared by the modal and overview charts. */
+/** 30d / 90d / Tudo range toggle shared by the modal and overview charts. */
 const TREND_RANGES = [
   { value: "30", icon: null, label: "30d" },
   { value: "90", icon: null, label: "90d" },
-  { value: "730", icon: null, label: "All" },
+  { value: "730", icon: null, label: "Tudo" },
 ];
 
 export function TrendRangeToggle({
@@ -166,11 +166,11 @@ export function TrendEmptyState({ checks }: { checks: number }) {
     <EmptyState
       icon={TrendingUp}
       size="sm"
-      title={checks === 0 ? "No history yet" : "Only 1 check so far"}
+      title={checks === 0 ? "Nenhum histórico ainda" : "Apenas 1 verificação até agora"}
       description={
         checks === 0
-          ? "Run a check to start tracking positions over time."
-          : "The trend fills in after the next check."
+          ? "Execute uma verificação para começar a monitorar as posições ao longo do tempo."
+          : "A tendência será preenchida após a próxima verificação."
       }
     />
   );

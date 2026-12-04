@@ -5,13 +5,13 @@ import type {
 } from "@/types/schemas/rank-tracking";
 
 export const WEEKDAYS = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
+  "Domingo",
+  "Segunda-feira",
+  "Terça-feira",
+  "Quarta-feira",
+  "Quinta-feira",
+  "Sexta-feira",
+  "Sábado",
 ];
 
 /** A weekday and time as the user picks it, in the browser's timezone. */
@@ -74,11 +74,11 @@ export function describeSchedule(
   time: LocalScheduleTime,
 ): string {
   const date = nextLocalOccurrence(time);
-  const localTime = date.toLocaleTimeString([], {
-    hour: "numeric",
+  const localTime = date.toLocaleTimeString("pt-BR", {
+    hour: "2-digit",
     minute: "2-digit",
   });
-  const utcTime = date.toLocaleTimeString("en-GB", {
+  const utcTime = date.toLocaleTimeString("pt-BR", {
     timeZone: "UTC",
     hour: "2-digit",
     minute: "2-digit",
@@ -87,21 +87,25 @@ export function describeSchedule(
     interval === "weekly" && date.getUTCDay() !== date.getDay()
       ? `${WEEKDAYS[date.getUTCDay()].slice(0, 3)} `
       : "";
+  const weekdayPlural =
+    time.weekday === 0 || time.weekday === 6
+      ? `aos ${WEEKDAYS[time.weekday].toLowerCase()}s`
+      : `às ${WEEKDAYS[time.weekday].toLowerCase().replace("-feira", "s-feiras")}`;
   const when =
     interval === "daily"
-      ? "daily"
+      ? "todos os dias"
       : interval === "weekly"
-        ? `weekly on ${WEEKDAYS[time.weekday]}s`
-        : "on the last day of each month";
-  return `Runs ${when} at ${localTime} (${utcWeekday}${utcTime} UTC)`;
+        ? `semanalmente ${weekdayPlural}`
+        : "no último dia de cada mês";
+  return `Executa ${when} às ${localTime} (${utcWeekday}${utcTime} UTC)`;
 }
 
 export function formatNextCheck(nextCheckAt: string): string {
-  return parseDbTimestamp(nextCheckAt).toLocaleString([], {
+  return parseDbTimestamp(nextCheckAt).toLocaleString("pt-BR", {
     weekday: "short",
     month: "short",
     day: "numeric",
-    hour: "numeric",
+    hour: "2-digit",
     minute: "2-digit",
   });
 }

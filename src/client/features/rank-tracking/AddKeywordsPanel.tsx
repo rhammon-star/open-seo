@@ -44,14 +44,14 @@ export function AddKeywordsPanel({
           rows={3}
           // The field grows with its text; a long line must wrap, not widen the card.
           className="min-w-0"
-          aria-label="Keywords to add"
-          placeholder="Enter keywords, one per line"
+          aria-label="Palavras-chave para adicionar"
+          placeholder="Insira as palavras-chave, uma por linha"
           value={keywordInput}
           onChange={(e) => setKeywordInput(e.target.value)}
         />
         <div
           className="flex w-fit items-center gap-2"
-          title="Track these keywords exactly as typed instead of lowercasing them. Google can return different results for a capitalized brand name."
+          title="Monitorar estas palavras-chave exatamente como digitadas, em vez de converter para minúsculas. O Google pode retornar resultados diferentes para um nome de marca com maiúsculas."
         >
           <Checkbox
             id={matchCaseId}
@@ -59,7 +59,7 @@ export function AddKeywordsPanel({
             onCheckedChange={(checked) => setMatchCase(checked)}
           />
           <Label htmlFor={matchCaseId} className="text-xs font-normal">
-            Match case
+            Diferenciar maiúsculas e minúsculas
           </Label>
         </div>
       </div>
@@ -74,7 +74,7 @@ export function AddKeywordsPanel({
               .filter(Boolean);
             if (lines.some((l) => l.length > MAX_TRACKED_KEYWORD_LENGTH)) {
               toast.error(
-                `Keywords must be ${MAX_TRACKED_KEYWORD_LENGTH} characters or fewer.`,
+                `As palavras-chave devem ter no máximo ${MAX_TRACKED_KEYWORD_LENGTH} caracteres.`,
               );
               return;
             }
@@ -82,10 +82,10 @@ export function AddKeywordsPanel({
           }}
           disabled={!keywordInput.trim()}
         >
-          Add
+          Adicionar
         </Button>
         <Button variant="ghost" size="sm" onClick={onCancel}>
-          Cancel
+          Cancelar
         </Button>
       </div>
     </div>

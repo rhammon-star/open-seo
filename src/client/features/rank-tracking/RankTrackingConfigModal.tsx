@@ -60,26 +60,26 @@ const LANGUAGE_ITEMS = SERP_LANGUAGE_OPTIONS.map((language) => ({
 
 const DEVICE_ITEMS: { value: SaveConfigInput["devices"]; label: string }[] = [
   { value: "both", label: "Desktop + Mobile" },
-  { value: "desktop", label: "Desktop only" },
-  { value: "mobile", label: "Mobile only" },
+  { value: "desktop", label: "Apenas Desktop" },
+  { value: "mobile", label: "Apenas Mobile" },
 ];
 
 const DEPTH_ITEMS = Array.from({ length: 10 }, (_, i) => i + 1).map(
   (pages) => ({
     value: pagesToDepth(pages),
-    label: `${pages} ${pages === 1 ? "page" : "pages"} (top ${pages * 10} results)`,
+    label: `${pages} ${pages === 1 ? "página" : "páginas"} (top ${pages * 10} resultados)`,
   }),
 );
 
 function validateConfig(values: ConfigFormValues) {
   const fields: Partial<Record<keyof ConfigFormValues, string>> = {};
   if (!values.domain.trim()) {
-    fields.domain = "Enter a domain";
+    fields.domain = "Insira um domínio";
   } else if (!domainField.safeParse(values.domain).success) {
-    fields.domain = "Enter a valid domain, like example.com";
+    fields.domain = "Insira um domínio válido, como exemplo.com";
   }
   if (values.targetingMode === "local" && !values.locationName) {
-    fields.locationName = "Select a city or region for local targeting";
+    fields.locationName = "Selecione uma cidade ou região para segmentação local";
   }
   return Object.keys(fields).length > 0 ? { fields } : undefined;
 }
@@ -110,7 +110,7 @@ export function RankTrackingConfigModal({
       >
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle className="sr-only">Add Domain</DialogTitle>
+            <DialogTitle className="sr-only">Adicionar domínio</DialogTitle>
           </DialogHeader>
           <div className="flex min-h-40 items-center justify-center">
             {projectsQuery.isPending ? (
@@ -118,7 +118,7 @@ export function RankTrackingConfigModal({
             ) : (
               <QueryError
                 error={projectsQuery.error}
-                fallback="Failed to load the project."
+                fallback="Falha ao carregar o projeto."
                 onRetry={() => void projectsQuery.refetch()}
                 isRetrying={projectsQuery.isFetching}
               />
@@ -241,7 +241,9 @@ function RankTrackingConfigModalContent({
             <form.Form className="flex flex-col gap-4">
               <DialogHeader>
                 <DialogTitle>
-                  {isEdit ? "Edit Domain Config" : "Add Domain"}
+                  {isEdit
+                    ? "Editar configuração do domínio"
+                    : "Adicionar domínio"}
                 </DialogTitle>
               </DialogHeader>
 
@@ -261,14 +263,14 @@ function RankTrackingConfigModalContent({
               >
                 {(field) => (
                   <field.TextField
-                    label="Target Domain"
-                    placeholder="example.com"
+                    label="Domínio de destino"
+                    placeholder="exemplo.com"
                   />
                 )}
               </form.AppField>
 
               <Field>
-                <FieldLabel htmlFor={countryId}>Country</FieldLabel>
+                <FieldLabel htmlFor={countryId}>País</FieldLabel>
                 <CountryCombobox
                   id={countryId}
                   value={values.locationCode}
@@ -302,9 +304,9 @@ function RankTrackingConfigModalContent({
               <form.AppField name="languageCode">
                 {(field) => (
                   <field.SelectField
-                    label="Language"
+                    label="Idioma"
                     items={LANGUAGE_ITEMS}
-                    description="Defaults to the country's language. Any language can be tracked in any country — pick the one your customers search in."
+                    description="Usa o idioma do país por padrão. Qualquer idioma pode ser monitorado em qualquer país — escolha o idioma em que seus clientes pesquisam."
                   />
                 )}
               </form.AppField>
@@ -313,16 +315,17 @@ function RankTrackingConfigModalContent({
                 <form.AppField name="devices">
                   {(field) => (
                     <field.SelectField
-                      label="Devices"
+                      label="Dispositivos"
                       items={DEVICE_ITEMS}
-                      description="Most Google searches come from mobile, but select this based on your customer."
+                      description="A maioria das buscas no Google vem de dispositivos móveis, mas escolha conforme o perfil do seu cliente."
                     />
                   )}
                 </form.AppField>
                 {values.devices === "both" && (
                   <p className="flex items-start gap-1.5 text-xs text-info">
                     <Info className="mt-0.5 size-3.5 shrink-0" />
-                    Tracking both devices uses 2x credits per keyword check
+                    Monitorar ambos os dispositivos usa 2x créditos por
+                    verificação de palavra-chave
                   </p>
                 )}
               </div>
@@ -342,9 +345,9 @@ function RankTrackingConfigModalContent({
               <form.AppField name="serpDepth">
                 {(field) => (
                   <field.SelectField
-                    label="Search Depth"
+                    label="Profundidade da busca"
                     items={DEPTH_ITEMS}
-                    description="10 pages is ~8x more expensive than 1 page"
+                    description="10 páginas custam ~8x mais do que 1 página"
                   />
                 )}
               </form.AppField>
@@ -362,10 +365,10 @@ function RankTrackingConfigModalContent({
                   onClick={onClose}
                   disabled={isSubmitting}
                 >
-                  Cancel
+                  Cancelar
                 </Button>
                 <form.SubmitButton>
-                  {isEdit ? "Save Changes" : "Add Domain"}
+                  {isEdit ? "Salvar alterações" : "Adicionar domínio"}
                 </form.SubmitButton>
               </DialogFooter>
             </form.Form>
@@ -395,17 +398,17 @@ function CostEstimate({
     <div className="space-y-0.5 rounded-lg bg-muted px-3 py-2.5 text-xs text-muted-foreground">
       <div>
         <span className="font-mono font-semibold text-foreground">
-          up to ${costPerKeyword.toFixed(4)}
+          até ${costPerKeyword.toFixed(4)}
         </span>{" "}
-        per keyword per check
+        por palavra-chave por verificação
       </div>
       {schedule !== "manual" && (
         <div>
-          50 keywords would cost up to{" "}
+          50 palavras-chave custariam até{" "}
           <span className="font-mono font-semibold text-foreground">
             ${(costPerKeyword * 50 * checksPerMonth).toFixed(2)}
           </span>
-          /month
+          /mês
         </div>
       )}
     </div>

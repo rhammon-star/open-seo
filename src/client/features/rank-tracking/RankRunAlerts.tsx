@@ -12,7 +12,7 @@ function ReadWhatChangedLink() {
       rel="noopener noreferrer"
       className="font-medium underline underline-offset-4"
     >
-      Read what changed
+      Leia o que mudou
     </a>
   );
 }
@@ -30,14 +30,17 @@ export function RankRunAlerts({
       <Alert variant="warning">
         <AlertTriangle />
         <AlertDescription className="text-foreground">
-          This check stopped responding. You can start a new one to replace it.
+          Esta verificação parou de responder. Você pode iniciar uma nova para
+          substituí-la.
         </AlertDescription>
       </Alert>
     );
   }
 
   if (run.status === "failed" && isOutOfCreditsRunError(run.errorMessage)) {
-    return <InsufficientCreditsError title="Your last rank check didn't run" />;
+    return (
+      <InsufficientCreditsError title="Sua última verificação de posição não foi executada" />
+    );
   }
 
   if (run.status === "failed") {
@@ -47,10 +50,11 @@ export function RankRunAlerts({
         <AlertDescription className="text-foreground">
           <p>
             <span className="font-medium">
-              We couldn't finish your last check.
+              Não foi possível concluir sua última verificação.
             </span>{" "}
-            Google's results have been unreliable for all rank trackers lately.
-            Please try again later. <ReadWhatChangedLink />
+            Os resultados do Google têm estado instáveis para todos os monitores
+            de posição ultimamente. Tente novamente mais tarde.{" "}
+            <ReadWhatChangedLink />
           </p>
         </AlertDescription>
       </Alert>
@@ -65,10 +69,11 @@ export function RankRunAlerts({
         <AlertDescription className="text-foreground">
           <p>
             <span className="font-medium">
-              Some keywords couldn't be checked.
+              Algumas palavras-chave não puderam ser verificadas.
             </span>{" "}
-            Google's results have been unreliable for all rank trackers lately,
-            so these show their last known position. <ReadWhatChangedLink />
+            Os resultados do Google têm estado instáveis para todos os monitores
+            de posição ultimamente, por isso estas exibem sua última posição
+            conhecida. <ReadWhatChangedLink />
           </p>
         </AlertDescription>
       </Alert>
