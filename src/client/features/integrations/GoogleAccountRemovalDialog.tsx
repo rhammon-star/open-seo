@@ -61,7 +61,7 @@ export function GoogleAccountRemovalDialog({
       await Promise.all(
         keys.map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
       );
-      toast.success("Google account removed");
+      toast.success("Conta do Google removida");
       onRemoved();
     },
   });
@@ -75,38 +75,38 @@ export function GoogleAccountRemovalDialog({
     >
       <DialogContent className="sm:max-w-md" showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle>Remove Google account?</DialogTitle>
+          <DialogTitle>Remover conta do Google?</DialogTitle>
           <DialogDescription>
-            This removes the account’s {name} connection from OpenSEO. You can
-            reconnect it anytime.
+            Isso remove a conexão do {name} desta conta no OpenSEO. Você pode
+            reconectá-la a qualquer momento.
           </DialogDescription>
         </DialogHeader>
         <p className="break-all text-sm font-medium">{label}</p>
         {impact.isPending ? (
           <p role="status" className="text-sm text-muted-foreground">
-            Checking connected projects…
+            Verificando projetos conectados…
           </p>
         ) : impact.isError ? (
           <div role="alert" className="text-sm">
             <p className="text-destructive">
-              Couldn't check connected projects.
+              Não foi possível verificar os projetos conectados.
             </p>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => void impact.refetch()}
             >
-              Try again
+              Tentar novamente
             </Button>
           </div>
         ) : impact.data.projectCount > 0 ? (
           <p className="text-sm font-medium">
-            This will also disconnect {name} from {impact.data.projectCount}{" "}
-            project{impact.data.projectCount === 1 ? "" : "s"}.
+            Isso também desconectará o {name} de {impact.data.projectCount}{" "}
+            {impact.data.projectCount === 1 ? "projeto" : "projetos"}.
           </p>
         ) : (
           <p className="text-sm text-muted-foreground">
-            No projects will be affected.
+            Nenhum projeto será afetado.
           </p>
         )}
         {removal.isError ? (
@@ -121,7 +121,7 @@ export function GoogleAccountRemovalDialog({
             disabled={removal.isPending}
             onClick={onClose}
           >
-            Cancel
+            Cancelar
           </Button>
           <Button
             variant="destructive"
@@ -131,7 +131,7 @@ export function GoogleAccountRemovalDialog({
             }
             onClick={() => removal.mutate()}
           >
-            {removal.isPending ? "Removing…" : "Remove account"}
+            {removal.isPending ? "Removendo…" : "Remover conta"}
           </Button>
         </DialogFooter>
       </DialogContent>

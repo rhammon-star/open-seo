@@ -23,25 +23,25 @@ export function GoogleOAuthSetupWarning({
     return (
       <Alert variant="info">
         <Info className="size-4" />
-        <AlertTitle>Add Google to Every App first</AlertTitle>
+        <AlertTitle>Adicione o Google ao Every App primeiro</AlertTitle>
         <AlertDescription>
           <p>
-            An owner or admin does this once: create a Google OAuth client with
-            the redirect URI{" "}
+            Um proprietário ou administrador faz isso uma única vez: crie um
+            cliente OAuth do Google com a URI de redirecionamento{" "}
             <code>
-              https://&lt;your gateway&gt;/connect/google-workspace/callback
+              https://&lt;seu-gateway&gt;/connect/google-workspace/callback
             </code>
-            , then paste its client ID and secret in Every App under Manage
-            workspace → Providers, or run{" "}
+            , depois cole o ID e o segredo do cliente no Every App em Manage
+            workspace → Providers, ou execute{" "}
             <code>
               pnpm everyapp secret set GOOGLE_WORKSPACE_CLIENT_ID
               GOOGLE_WORKSPACE_CLIENT_SECRET
             </code>
-            . Then connect {integrationName} here.
+            . Em seguida, conecte o {integrationName} aqui.
           </p>
           <SafeExternalLink
             url={EVERY_APP_GOOGLE_SETUP_URL}
-            label="How to add a provider"
+            label="Como adicionar um provedor"
             className="inline-flex items-center gap-1 font-medium underline underline-offset-2"
           />
         </AlertDescription>
@@ -51,15 +51,15 @@ export function GoogleOAuthSetupWarning({
   return (
     <Alert variant="warning">
       <AlertTriangle className="size-4" />
-      <AlertTitle>Google OAuth client not configured</AlertTitle>
+      <AlertTitle>Cliente OAuth do Google não configurado</AlertTitle>
       <AlertDescription>
         <p>
-          Add your Google client ID and secret to this OpenSEO deployment before
-          connecting {integrationName}.
+          Adicione seu ID e segredo do cliente do Google a esta implantação do
+          OpenSEO antes de conectar o {integrationName}.
         </p>
         <SafeExternalLink
           url={docsUrl}
-          label="Open setup guide"
+          label="Abrir guia de configuração"
           className="inline-flex items-center gap-1 font-medium underline underline-offset-2"
         />
       </AlertDescription>

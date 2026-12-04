@@ -21,16 +21,16 @@ export function SearchConsoleConnection({
       <div>
         <h1 className="text-xl font-semibold">
           {setupUrl
-            ? "Set up Google Search Console"
+            ? "Configurar o Google Search Console"
             : connection
-              ? "Connect Google Search Console"
-              : "Couldn’t load Search Console data"}
+              ? "Conectar o Google Search Console"
+              : "Não foi possível carregar os dados do Search Console"}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {setupUrl
-            ? "This self-hosted OpenSEO instance needs Google OAuth configuration before you can connect a property."
+            ? "Esta instância self-hosted do OpenSEO precisa de configuração do OAuth do Google antes que você possa conectar uma propriedade."
             : connection
-              ? "Connect Google and choose a Search Console property in OpenSEO. Then return here and check the connection. Your Google sign-in stays in OpenSEO."
+              ? "Conecte o Google e escolha uma propriedade do Search Console no OpenSEO. Depois, volte aqui e verifique a conexão. Seu login do Google permanece no OpenSEO."
               : host.snapshot?.text}
         </p>
       </div>
@@ -41,10 +41,10 @@ export function SearchConsoleConnection({
             onClick={() => host.open((setupUrl ?? connectUrl)!)}
           >
             {setupUrl
-              ? "Setup instructions"
+              ? "Instruções de configuração"
               : connection
-                ? "Connect in OpenSEO"
-                : "Check connection in OpenSEO"}
+                ? "Conectar no OpenSEO"
+                : "Verificar conexão no OpenSEO"}
             <ExternalLink />
           </Button>
         )}
@@ -54,7 +54,7 @@ export function SearchConsoleConnection({
           onClick={() => host.call(host.snapshot!.context)}
         >
           <RefreshCw />
-          {connection ? "Check connection" : "Try again"}
+          {connection ? "Verificar conexão" : "Tentar novamente"}
         </Button>
       </div>
       <div className="border-t border-border pt-4">
@@ -63,13 +63,13 @@ export function SearchConsoleConnection({
           disabled={busy}
           onClick={() =>
             host.ask(
-              "Help me research Google search results for this OpenSEO project. Ask me which keyword and market to use first.",
+              "Ajude-me a pesquisar resultados de busca do Google para este projeto do OpenSEO. Pergunte-me primeiro qual palavra-chave e mercado usar.",
               { projectId: input.projectId },
             )
           }
         >
           <MessageSquare />
-          Research a keyword instead
+          Pesquisar uma palavra-chave em vez disso
         </Button>
       </div>
     </section>

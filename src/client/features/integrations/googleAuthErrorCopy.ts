@@ -14,43 +14,49 @@ export function googleAuthErrorCopy(
   code: string,
   providerLabel?: string,
 ): { title: string; description: string } {
-  const what = providerLabel ? `${providerLabel} connection` : "Google sign-in";
+  const unfinishedTitle = providerLabel
+    ? `A conexão com o ${providerLabel} não foi concluída`
+    : "O login com o Google não foi concluído";
 
   switch (code) {
     case ACCOUNT_DELETION_SCHEDULED_ERROR:
       return {
-        title: "This account is being deleted",
+        title: "Esta conta está sendo excluída",
         description:
-          "You asked us to delete this account, so it can't be signed in to. To keep it, email support@openseo.so before the deletion date.",
+          "Você solicitou a exclusão desta conta, portanto não é possível entrar nela. Para mantê-la, envie um e-mail para support@openseo.so antes da data de exclusão.",
       };
     case "state_mismatch":
       return {
-        title: `${what} didn't finish`,
+        title: unfinishedTitle,
         description:
-          "The attempt expired or was interrupted. Try again in a single browser tab and finish the Google steps within 10 minutes. If it keeps happening, make sure your browser allows cookies for this site.",
+          "A tentativa expirou ou foi interrompida. Tente novamente em uma única aba do navegador e conclua as etapas do Google em até 10 minutos. Se continuar acontecendo, verifique se o navegador permite cookies para este site.",
       };
     case "access_denied":
       return {
-        title: `${what} was canceled`,
+        title: providerLabel
+          ? `A conexão com o ${providerLabel} foi cancelada`
+          : "O login com o Google foi cancelado",
         description:
-          "Google's permission screen was closed or declined. Try again whenever you're ready.",
+          "A tela de permissão do Google foi fechada ou recusada. Tente novamente quando quiser.",
       };
     case "scope_not_granted":
       return {
-        title: `${what} is missing a permission`,
-        description: `OpenSEO didn't get access to your ${providerLabel ?? "Google"} data because a box on Google's permission screen wasn't checked. Try again and check every box before you continue.`,
+        title: providerLabel
+          ? `Falta uma permissão na conexão com o ${providerLabel}`
+          : "Falta uma permissão no login com o Google",
+        description: `O OpenSEO não recebeu acesso aos seus dados do ${providerLabel ?? "Google"} porque uma caixa na tela de permissão do Google não foi marcada. Tente novamente e marque todas as caixas antes de continuar.`,
       };
     case "connection_save_failed":
       return {
-        title: `${what} didn't finish`,
+        title: unfinishedTitle,
         description:
-          "We couldn't save the connection. Please try again — if it keeps failing, contact support.",
+          "Não foi possível salvar a conexão. Tente novamente — se o erro persistir, entre em contato com o suporte.",
       };
     default:
       return {
-        title: `${what} didn't finish`,
+        title: unfinishedTitle,
         description:
-          "Something went wrong while talking to Google. Please try again — if it keeps failing, contact support.",
+          "Algo deu errado ao se comunicar com o Google. Tente novamente — se o erro persistir, entre em contato com o suporte.",
       };
   }
 }

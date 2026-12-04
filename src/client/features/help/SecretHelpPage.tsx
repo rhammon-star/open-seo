@@ -22,8 +22,8 @@ export function CommandBlock({ command }: { command: string }) {
       </pre>
       <CopyButton
         value={command}
-        successMessage="Command copied"
-        label="Copy command"
+        successMessage="Comando copiado"
+        label="Copiar comando"
         variant="ghost"
         size="icon-xs"
       />
@@ -69,7 +69,7 @@ export function SecretHelpPage({
         <Card>
           <CardHeader>
             <CardTitle>
-              <h2>Steps</h2>
+              <h2>Etapas</h2>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -81,27 +81,27 @@ export function SecretHelpPage({
 
         {everyApp ? (
           <p className="text-sm text-muted-foreground">
-            Not an owner or admin? Send this page to one.
+            Não é proprietário ou administrador? Envie esta página para um.
           </p>
         ) : (
           <Card>
             <CardHeader>
               <CardTitle>
-                <h2>Cloudflare Workers (Dashboard UI)</h2>
+                <h2>Cloudflare Workers (interface do painel)</h2>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <ol className="list-decimal space-y-2 pl-5">
                 <li>
-                  In Cloudflare, go to <code>Compute</code> -&gt;{" "}
-                  <code>Workers &amp; Pages</code> and open your OpenSEO Worker.
+                  No Cloudflare, acesse <code>Compute</code> -&gt;{" "}
+                  <code>Workers &amp; Pages</code> e abra seu Worker do OpenSEO.
                 </li>
                 <li>
-                  Open <code>Settings</code>.
+                  Abra <code>Settings</code>.
                 </li>
                 <li>
-                  Go to <code>Variables &amp; Secrets</code> and add a new
-                  secret named <code>{secretName}</code>.
+                  Acesse <code>Variables &amp; Secrets</code> e adicione um novo
+                  segredo chamado <code>{secretName}</code>.
                 </li>
                 <li>{dashboardPasteStep}</li>
               </ol>
@@ -109,7 +109,7 @@ export function SecretHelpPage({
               <Separator />
 
               <div>
-                <p>Or set the same secret from your terminal with:</p>
+                <p>Ou defina o mesmo segredo pelo terminal com:</p>
                 <CommandBlock
                   command={`npx wrangler secret put ${secretName}`}
                 />
