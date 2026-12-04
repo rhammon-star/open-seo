@@ -5,7 +5,13 @@ import { exportRows } from "@/client/lib/exportRows";
 
 type AuditExportFormat = "csv" | "json" | "sheets";
 
-const ISSUES_HEADERS = ["Severity", "Issue", "URL", "Details", "How To Fix"];
+const ISSUES_HEADERS = [
+  "Severidade",
+  "Problema",
+  "URL",
+  "Detalhes",
+  "Como corrigir",
+];
 
 function issuesRows(issues: AuditResultsData["issues"]): CsvValue[][] {
   return issues.map((issue) => {
@@ -52,12 +58,12 @@ export function exportIssues(
 const PAGES_HEADERS = [
   "URL",
   "Status",
-  "Title",
+  "Título",
   "H1",
-  "Words",
-  "Images",
-  "Missing Alt",
-  "Response Time (ms)",
+  "Palavras",
+  "Imagens",
+  "Alt ausente",
+  "Tempo de resposta (ms)",
 ];
 
 function pagesRows(pages: AuditResultsData["pages"]): CsvValue[][] {
@@ -75,9 +81,9 @@ function pagesRows(pages: AuditResultsData["pages"]): CsvValue[][] {
 
 const PERFORMANCE_HEADERS = [
   "URL",
-  "Device",
-  "Performance",
-  "Accessibility",
+  "Dispositivo",
+  "Desempenho",
+  "Acessibilidade",
   "SEO",
   "LCP (ms)",
   "CLS",

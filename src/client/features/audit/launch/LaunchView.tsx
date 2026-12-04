@@ -34,7 +34,7 @@ export function LaunchView({
   return (
     <div className="px-4 py-4 md:px-6 md:py-6 pb-24 md:pb-8 overflow-auto">
       <div className="mx-auto max-w-7xl space-y-4">
-        <PageHeader title="Site Audit" />
+        <PageHeader title="Auditoria do site" />
 
         <LaunchFormCard
           launchForm={controller.launchForm}
@@ -74,28 +74,30 @@ function LargeCrawlDialog({
   onConfirm: () => void;
   onClose: () => void;
 }) {
-  const pageCount = pages.toLocaleString();
+  const pageCount = pages.toLocaleString("pt-BR");
   // Only hosted plans pay for rendering, so only they see a price.
   const priced = renderJavaScript && isHostedClientAuthMode();
   return (
     <ConfirmDialog
       title={
-        priced ? `Render up to ${pageCount} pages?` : "Start a large audit?"
+        priced
+          ? `Renderizar até ${pageCount} páginas?`
+          : "Iniciar uma auditoria grande?"
       }
-      confirmLabel={priced ? "Start audit" : "Continue"}
+      confirmLabel={priced ? "Iniciar auditoria" : "Continuar"}
       onConfirm={onConfirm}
       onClose={onClose}
     >
       {priced ? (
         <>
-          {RENDERING_COST_NOTE} Rendered audits can take longer than regular
-          audits.
+          {RENDERING_COST_NOTE} Auditorias renderizadas podem levar mais tempo
+          que auditorias comuns.
           <span className="mt-3 block font-semibold text-foreground">
             {renderingCostText(pages)}
           </span>
         </>
       ) : (
-        `You are about to crawl ${pageCount} pages. This is okay, but it may take a while. Continue?`
+        `Você está prestes a rastrear ${pageCount} páginas. Tudo bem, mas isso pode levar algum tempo. Continuar?`
       )}
     </ConfirmDialog>
   );

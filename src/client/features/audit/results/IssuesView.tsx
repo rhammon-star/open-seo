@@ -21,8 +21,8 @@ const SEVERITY_RULE: Record<IssueSeverity, string> = {
 };
 
 const SEVERITY_LABEL: Record<IssueSeverity, string> = {
-  critical: "Critical",
-  warning: "Warning",
+  critical: "Crítico",
+  warning: "Aviso",
   info: "Info",
 };
 
@@ -99,8 +99,8 @@ export function IssuesView({
       {issues.length === 0 ? (
         <EmptyState
           variant="plain"
-          title="No issues found."
-          description="Every crawled page passed the issue checks."
+          title="Nenhum problema encontrado."
+          description="Todas as páginas rastreadas passaram nas verificações de problemas."
         />
       ) : (
         <div>
@@ -161,7 +161,7 @@ function IssueRow({ group }: { group: IssueGroup }) {
           {group.title}
         </span>
         <span className="text-xs tabular-nums text-muted-foreground shrink-0">
-          {group.issues.length} {group.issues.length === 1 ? "page" : "pages"}
+          {group.issues.length} {group.issues.length === 1 ? "página" : "páginas"}
         </span>
         <ChevronRight
           className={`size-4 shrink-0 text-muted-foreground transition-transform ${
@@ -179,7 +179,7 @@ function IssueRow({ group }: { group: IssueGroup }) {
           )}
           {group.howToFix && (
             <p className="text-sm max-w-prose">
-              <span className="font-medium">How to fix: </span>
+              <span className="font-medium">Como corrigir: </span>
               <span className="text-foreground/80">{group.howToFix}</span>
             </p>
           )}
@@ -215,7 +215,8 @@ function AffectedUrlList({ issues }: { issues: AuditIssueRow[] }) {
       ))}
       {remaining > 0 && (
         <div className="px-3 py-2 text-xs text-muted-foreground">
-          …and {remaining} more — export the issues CSV for the full list.
+          …e mais {remaining} — exporte o CSV de problemas para ver a lista
+          completa.
         </div>
       )}
     </div>

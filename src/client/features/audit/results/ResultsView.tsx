@@ -105,8 +105,8 @@ export function ResultsView({
         <Alert variant="warning">
           <ShieldAlert />
           <AlertTitle>
-            Bot protection blocked our crawler on {blockedCount}{" "}
-            {blockedCount === 1 ? "page" : "pages"}.
+            A proteção contra bots bloqueou nosso rastreador em {blockedCount}{" "}
+            {blockedCount === 1 ? "página" : "páginas"}.
           </AlertTitle>
           <AlertDescription>
             <BotProtectionAdvice
@@ -122,22 +122,22 @@ export function ResultsView({
           <ShieldAlert />
           <AlertTitle>
             {crawlStopped
-              ? "The crawl stopped early because of the site’s rate limit."
-              : `The site rate limited us on ${rateLimitedCount} ${rateLimitedCount === 1 ? "page" : "pages"}.`}
+              ? "O rastreamento foi interrompido antes do fim devido ao limite de taxa do site."
+              : `O site aplicou limite de taxa em ${rateLimitedCount} ${rateLimitedCount === 1 ? "página" : "páginas"}.`}
           </AlertTitle>
           <AlertDescription>
             {crawlStopped
-              ? "The site kept refusing pages, so some URLs were left unvisited. This report is incomplete. "
-              : "Pages that returned 429 Too Many Requests could not be audited. "}
-            Re-run the audit after the rate limit resets, or ask the site owner
-            to allow the{" "}
+              ? "O site continuou recusando páginas, então algumas URLs não foram visitadas. Este relatório está incompleto. "
+              : "Páginas que retornaram 429 Too Many Requests não puderam ser auditadas. "}
+            Execute a auditoria novamente após o limite de taxa ser redefinido
+            ou peça ao proprietário do site para liberar o{" "}
             <a
               className="underline underline-offset-4"
               href="https://openseo.so/docs/crawler"
               target="_blank"
               rel="noreferrer"
             >
-              OpenSEO-Audit crawler
+              rastreador OpenSEO-Audit
             </a>
             .
           </AlertDescription>
@@ -238,13 +238,13 @@ function ResultsHeader({
   onExport: (format: "csv" | "json" | "sheets") => void;
 }) {
   const tabs: Array<{ tab: ResultsTab; label: string }> = [
-    { tab: "issues", label: `Issues (${issueCount})` },
-    { tab: "pages", label: `Pages (${pageCount})` },
+    { tab: "issues", label: `Problemas (${issueCount})` },
+    { tab: "pages", label: `Páginas (${pageCount})` },
     ...(hasPerformanceTab
       ? [
           {
             tab: "performance" as const,
-            label: `Performance (${lighthouseCount})`,
+            label: `Desempenho (${lighthouseCount})`,
           },
         ]
       : []),
@@ -304,9 +304,9 @@ function StatsStrip({
   }, [issues]);
 
   const items: StatItem[] = [
-    { label: "Pages crawled", value: String(pagesCrawled) },
+    { label: "Páginas rastreadas", value: String(pagesCrawled) },
     {
-      label: "Issues found",
+      label: "Problemas encontrados",
       value: String(issues.length),
       valueClass: issues.length === 0 ? "text-success" : "",
       sub: issues.length > 0 && (
@@ -316,12 +316,18 @@ function StatsStrip({
               <SeverityBadge
                 key={severity}
                 severity={severity}
-                title={severity}
+                title={
+                  severity === "critical"
+                    ? "Crítico"
+                    : severity === "warning"
+                      ? "Aviso"
+                      : "Info"
+                }
               >
                 {severity === "critical"
-                  ? "Critical"
+                  ? "Crítico"
                   : severity === "warning"
-                    ? "Warning"
+                    ? "Aviso"
                     : "Info"}{" "}
                 {severityCounts[severity]}
               </SeverityBadge>
@@ -330,14 +336,14 @@ function StatsStrip({
         </span>
       ),
     },
-    { label: "Average response time", value: `${averageResponseMs}ms` },
+    { label: "Tempo médio de resposta", value: `${averageResponseMs}ms` },
   ];
 
   if (totalLighthouse > 0) {
     items.push(
-      { label: "Lighthouse tests", value: String(totalLighthouse) },
+      { label: "Testes do Lighthouse", value: String(totalLighthouse) },
       {
-        label: "Lighthouse performance",
+        label: "Desempenho no Lighthouse",
         value:
           lighthouseSummary.avgPerformance == null
             ? "-"
@@ -345,7 +351,7 @@ function StatsStrip({
         valueClass: scoreClass(lighthouseSummary.avgPerformance),
       },
       {
-        label: "Lighthouse SEO",
+        label: "SEO no Lighthouse",
         value:
           lighthouseSummary.avgSeo == null
             ? "-"
@@ -353,7 +359,7 @@ function StatsStrip({
         valueClass: scoreClass(lighthouseSummary.avgSeo),
       },
       {
-        label: "Lighthouse accessibility",
+        label: "Acessibilidade no Lighthouse",
         value:
           lighthouseSummary.avgAccessibility == null
             ? "-"
@@ -361,7 +367,7 @@ function StatsStrip({
         valueClass: scoreClass(lighthouseSummary.avgAccessibility),
       },
       {
-        label: "Lighthouse failures",
+        label: "Falhas do Lighthouse",
         value: String(lighthouseSummary.failed),
         valueClass:
           lighthouseSummary.failed > 0 ? "text-destructive" : "text-success",
