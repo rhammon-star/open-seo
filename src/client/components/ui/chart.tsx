@@ -268,7 +268,9 @@ function ChartTooltipContent({
 }
 
 function formatTooltipValue(value: TooltipValueType) {
-  return typeof value === "number" ? value.toLocaleString() : String(value);
+  return typeof value === "number"
+    ? value.toLocaleString("pt-BR")
+    : String(value);
 }
 
 const ChartLegend = RechartsPrimitive.Legend;
