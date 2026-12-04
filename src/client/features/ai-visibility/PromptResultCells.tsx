@@ -1,12 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "cn";
 import { sort } from "remeda";
-import {
-  AI_ENGINE_LABELS,
-  aiNoAnswerLabel,
-  type AiEngine,
-  type AiObservationRow,
-} from "@/shared/ai-visibility";
+import { type AiEngine, type AiObservationRow } from "@/shared/ai-visibility";
 import { summarizeAiBrands } from "@/shared/ai-visibility-results";
 import { Skeleton } from "@/client/components/ui/skeleton";
 import {
@@ -16,7 +11,7 @@ import {
 } from "@/client/components/ui/tooltip";
 import { DomainFavicon } from "./DomainFavicon";
 import { EngineIcon } from "./EngineIcon";
-import { aiRate } from "./shared";
+import { aiEngineLabelPt, aiNoAnswerPt, aiRate } from "./shared";
 
 const MAX_COMPETITOR_FAVICONS = 4;
 
@@ -44,14 +39,14 @@ export function PromptRate({
       className="flex flex-col text-sm tabular-nums"
       title={
         rows
-          ? `${count} of ${eligible.length} eligible answers`
-          : "No results available"
+          ? `${count} de ${eligible.length} respostas elegíveis`
+          : "Nenhum resultado disponível"
       }
     >
       {aiRate(count, eligible.length)}
       {eligible.length > 0 && (
         <span className="text-xs text-muted-foreground">
-          {count} of {eligible.length}
+          {count} de {eligible.length}
         </span>
       )}
     </span>
@@ -86,14 +81,14 @@ function ResultList({
 }
 
 function engineResult(engine: AiEngine, row: AiObservationRow | undefined) {
-  if (!row) return "No result available";
-  if (row.status === "failed") return "Failed";
-  if (row.status === "pending") return "Running";
-  if (row.answerStatus === "no_answer") return aiNoAnswerLabel(engine);
-  if (row.answerStatus !== "answered") return "Answer unavailable";
+  if (!row) return "Nenhum resultado disponível";
+  if (row.status === "failed") return "Falhou";
+  if (row.status === "pending") return "Em execução";
+  if (row.answerStatus === "no_answer") return aiNoAnswerPt(engine);
+  if (row.answerStatus !== "answered") return "Resposta indisponível";
   return row.brands.find((brand) => brand.own)?.mentioned
-    ? "Mentioned"
-    : "Not mentioned";
+    ? "Mencionada"
+    : "Não mencionada";
 }
 
 /** Each engine's logo, colored by its result, with one hover list for them all. */
@@ -106,7 +101,7 @@ export function EngineResults({
 }) {
   const results = engines.map((engine) => ({
     engine,
-    label: AI_ENGINE_LABELS[engine],
+    label: aiEngineLabelPt(engine),
     result: engineResult(
       engine,
       rows?.find((row) => row.engine === engine),
@@ -128,9 +123,9 @@ export function EngineResults({
             aria-hidden="true"
             className={cn(
               "size-4",
-              result === "Mentioned"
+              result === "Mencionada"
                 ? "text-success"
-                : result === "Failed"
+                : result === "Falhou"
                   ? "text-destructive"
                   : "text-muted-foreground/60",
             )}
@@ -179,7 +174,7 @@ export function CompetitorStack({
     <Tooltip>
       <TooltipTrigger
         delay={100}
-        aria-label={`Competitors named: ${named
+        aria-label={`Concorrentes mencionados: ${named
           .map((brand) => brand.name)
           .join(", ")}`}
         className="flex items-center"
@@ -204,7 +199,7 @@ export function CompetitorStack({
             key: brand.domain,
             icon: <DomainFavicon domain={brand.domain} />,
             label: brand.name,
-            value: `${brand.mentions} of ${brand.answers}`,
+            value: `${brand.mentions} de ${brand.answers}`,
             strong: brand.own,
           }))}
         />

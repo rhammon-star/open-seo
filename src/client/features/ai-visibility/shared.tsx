@@ -15,7 +15,14 @@ import {
   getAiVisibilityResults,
   listAiResearchKeywords,
 } from "@/serverFunctions/ai-visibility";
-import type { AiRun, AiTrackerState } from "@/shared/ai-visibility";
+import {
+  AI_ENGINE_LABELS,
+  type AiEngine,
+  type AiObservationStatus,
+  type AiRun,
+  type AiScheduleInterval,
+  type AiTrackerState,
+} from "@/shared/ai-visibility";
 
 export const aiVisibilityKey = (projectId: string) => [
   "aiVisibility",
@@ -170,7 +177,7 @@ export function AiQueryError({
   return (
     <QueryError
       error={error}
-      fallback="Could not load AI visibility. Please try again."
+      fallback="Não foi possível carregar a visibilidade em IA. Tente novamente."
       onRetry={retry}
     />
   );
@@ -179,7 +186,7 @@ export function AiQueryError({
 export function AiLoading() {
   return (
     <div className="flex justify-center py-12">
-      <Spinner size="sm" label="Loading AI visibility…" />
+      <Spinner size="sm" label="Carregando visibilidade em IA…" />
     </div>
   );
 }
@@ -193,15 +200,47 @@ export function AiMatchBadge({
 }) {
   return (
     <Badge variant={value ? "success" : "secondary"}>
-      {value ? positive : positive === "Cited" ? "Not cited" : "Not mentioned"}
+      {value
+        ? positive === "Cited"
+          ? "Citada"
+          : "Mencionada"
+        : positive === "Cited"
+          ? "Não citada"
+          : "Não mencionada"}
     </Badge>
   );
+}
+
+export function aiEngineLabelPt(engine: AiEngine): string {
+  return engine === "google_ai_overview"
+    ? "Visão geral de IA do Google"
+    : AI_ENGINE_LABELS[engine];
+}
+
+export function aiObservationStatusPt(status: AiObservationStatus): string {
+  if (status === "pending") return "Em andamento";
+  if (status === "completed") return "Concluída";
+  return "Falhou";
+}
+
+export function aiNoAnswerPt(engine: AiEngine): string {
+  return engine === "google_ai_overview"
+    ? "Sem Visão geral de IA"
+    : "Sem resposta substancial";
+}
+
+export function aiSchedulePt(interval: AiScheduleInterval): string {
+  if (interval === "daily") return "Diário";
+  if (interval === "weekly") return "Semanal";
+  return "Mensal";
 }
 
 export function aiDate(value: string | null) {
   if (!value) return "—";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "Unavailable" : date.toLocaleString();
+  return Number.isNaN(date.getTime())
+    ? "Indisponível"
+    : date.toLocaleString("pt-BR");
 }
 
 export function aiRate(count: number, eligible: number) {
@@ -209,13 +248,21 @@ export function aiRate(count: number, eligible: number) {
 }
 
 export function aiMoney(value: number) {
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("pt-BR", {
     style: "currency",
     currency: "USD",
     minimumFractionDigits: 2,
     maximumFractionDigits: value > 0 && value < 1 ? 4 : 2,
   }).format(value);
 }
+
+const AI_RUN_STATUS_LABELS: Record<AiRun["status"], string> = {
+  queued: "Na fila",
+  running: "Em execução",
+  completed: "Concluída",
+  partial: "Parcial",
+  failed: "Falhou",
+};
 
 export function AiRunStatus({ run }: { run: AiRun }) {
   const pending = run.status === "running" || run.status === "queued";
@@ -228,11 +275,11 @@ export function AiRunStatus({ run }: { run: AiRun }) {
         <span className="flex items-center gap-2 font-medium">
           {pending && <Loader2 className="size-4 animate-spin" />}
           {run.trigger === "manual"
-            ? "One-off run"
+            ? "Execução avulsa"
             : run.trigger === "baseline"
-              ? "First scheduled run"
-              : "Scheduled run"}
-          <Badge variant="secondary">{run.status}</Badge>
+              ? "Primeira execução agendada"
+              : "Execução agendada"}
+          <Badge variant="secondary">{AI_RUN_STATUS_LABELS[run.status]}</Badge>
         </span>
         <span className="text-xs text-muted-foreground">
           {aiDate(run.createdAt)}
@@ -240,11 +287,17 @@ export function AiRunStatus({ run }: { run: AiRun }) {
       </div>
       <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
         <span>
-          {run.completed} of {run.expected} answers collected
+          {run.completed} de {run.expected} respostas coletadas
         </span>
-        {run.pending > 0 && <span>{run.pending} pending</span>}
+        {run.pending > 0 && (
+          <span>
+            {run.pending} {run.pending === 1 ? "pendente" : "pendentes"}
+          </span>
+        )}
         {run.failed > 0 && (
-          <span className="text-destructive">{run.failed} failed</span>
+          <span className="text-destructive">
+            {run.failed} {run.failed === 1 ? "falhou" : "falharam"}
+          </span>
         )}
       </div>
       {pending && (
@@ -267,7 +320,7 @@ export function PromptTrackingWithoutUpgradeButton({
       nativeButton={false}
       render={<Link to="/p/$projectId/ai-visibility" params={{ projectId }} />}
     >
-      Use Prompt Tracking without upgrading
+      Usar o Monitoramento de prompts sem fazer upgrade
     </Button>
   );
 }

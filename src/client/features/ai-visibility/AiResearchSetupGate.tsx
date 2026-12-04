@@ -154,7 +154,7 @@ export function AiResearchSetupGate({
         <WebsiteResearchProgress
           missingOverview={setup.data.missingOverview}
           missingCompetitors={setup.data.missingCompetitors}
-          note="You can leave this page; setup keeps running."
+          note="Você pode sair desta página; a configuração continua em execução."
         />
       </div>
     );
@@ -170,24 +170,24 @@ export function AiResearchSetupGate({
               <Sparkles className="size-5" />
             </div>
             <h1 className="text-2xl font-semibold tracking-tight">
-              Set up AI visibility
+              Configurar visibilidade em IA
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              We’ll research your brand and find the most relevant topics to
-              monitor.
+              Vamos pesquisar sua marca e encontrar os tópicos mais relevantes
+              para monitorar.
             </p>
           </div>
           {getErrorCode(start.error) === "INSUFFICIENT_CREDITS" ? (
-            <InsufficientCreditsError title="We couldn’t set up AI visibility" />
+            <InsufficientCreditsError title="Não foi possível configurar a visibilidade em IA" />
           ) : (
             failed && (
               <Alert variant="destructive">
                 <AlertDescription>
                   {unreadable
-                    ? "We couldn’t read this website. Its bot protection may be blocking us. Describe your business below and try again, or check the URL in project settings."
+                    ? "Não foi possível ler este site. A proteção contra bots pode estar bloqueando o acesso. Descreva seu negócio abaixo e tente novamente, ou verifique a URL nas configurações do projeto."
                     : isEveryAppClientAuthMode()
-                      ? "We couldn’t finish setting up AI visibility. It needs DataForSEO and OpenRouter on your Every App gateway: if they aren’t set up yet, an owner or admin runs pnpm everyapp secret set DATAFORSEO_API_KEY OPENROUTER_API_KEY. Then try again."
-                      : "We couldn’t finish setting up AI visibility. Try again."}
+                      ? "Não foi possível concluir a configuração da visibilidade em IA. Ela precisa do DataForSEO e do OpenRouter no seu gateway do Every App: se ainda não estiverem configurados, um proprietário ou administrador deve executar pnpm everyapp secret set DATAFORSEO_API_KEY OPENROUTER_API_KEY. Depois, tente novamente."
+                      : "Não foi possível concluir a configuração da visibilidade em IA. Tente novamente."}
                 </AlertDescription>
               </Alert>
             )
@@ -195,7 +195,7 @@ export function AiResearchSetupGate({
           {unreadable && (
             <Field>
               <FieldLabel htmlFor="business-overview">
-                What you sell, who buys it, and where
+                O que você vende, quem compra e onde
               </FieldLabel>
               <Textarea
                 id="business-overview"
@@ -206,7 +206,7 @@ export function AiResearchSetupGate({
               />
               {saveOverview.isError && (
                 <p className="text-sm text-destructive">
-                  We couldn’t save your description. Try again.
+                  Não foi possível salvar sua descrição. Tente novamente.
                 </p>
               )}
             </Field>
@@ -220,12 +220,12 @@ export function AiResearchSetupGate({
                 overview.trim() ? saveOverview.mutate() : start.mutate()
               }
             >
-              {failed ? "Try again" : "Start research"}
+              {failed ? "Tentar novamente" : "Iniciar pesquisa"}
             </Button>
             <p className="text-xs leading-relaxed text-muted-foreground">
               {isEveryAppClientAuthMode()
-                ? "Research and a first run of your prompts use the DataForSEO and OpenRouter keys on your Every App gateway."
-                : "Research and a first run of your prompts use a small amount of usage credits."}
+                ? "A pesquisa e a primeira execução dos seus prompts usam as chaves do DataForSEO e do OpenRouter no seu gateway do Every App."
+                : "A pesquisa e a primeira execução dos seus prompts consomem uma pequena quantidade de créditos de uso."}
             </p>
           </div>
         </CardContent>

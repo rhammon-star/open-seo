@@ -1,12 +1,8 @@
 import type { ReactNode } from "react";
-import {
-  AI_ENGINE_LABELS,
-  aiObservationStatusLabel,
-  type AiObservationRow,
-  type AiPrompt,
-} from "@/shared/ai-visibility";
+import { type AiObservationRow, type AiPrompt } from "@/shared/ai-visibility";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { AnswerContent } from "./AnswerContent";
+import { aiEngineLabelPt, aiObservationStatusPt } from "./shared";
 
 export function PromptAnswers({
   projectId,
@@ -23,10 +19,10 @@ export function PromptAnswers({
   return (
     <section
       className="overflow-hidden rounded-lg border bg-card border-border"
-      aria-label="Selected execution answer"
+      aria-label="Resposta da execução selecionada"
     >
       <div className="flex flex-wrap items-center gap-3 border-b px-5 py-3 border-border">
-        <h2 className="mr-auto text-sm font-semibold">Answer</h2>
+        <h2 className="mr-auto text-sm font-semibold">Resposta</h2>
         {controls}
       </div>
       {prompt && observation.prompt !== prompt.text && (
@@ -34,7 +30,7 @@ export function PromptAnswers({
           className="border-b px-5 py-3 text-xs text-muted-foreground border-border"
           data-ph-mask
         >
-          Collected prompt: {observation.prompt}
+          Prompt coletado: {observation.prompt}
         </p>
       )}
       {observation.status === "completed" ? (
@@ -46,16 +42,16 @@ export function PromptAnswers({
       ) : (
         <div className="space-y-2 p-6">
           <p className="text-sm font-medium">
-            {AI_ENGINE_LABELS[observation.engine]} ·{" "}
-            {aiObservationStatusLabel(observation.status)}
+            {aiEngineLabelPt(observation.engine)} ·{" "}
+            {aiObservationStatusPt(observation.status)}
           </p>
           <p className="text-sm text-muted-foreground">
             {observation.error
               ? getStandardErrorMessage(new Error(observation.error))
-              : "An answer is not available for this collection yet."}
+              : "Ainda não há uma resposta disponível para esta coleta."}
           </p>
           <p className="text-xs text-muted-foreground">
-            This collection is excluded from visibility rates.
+            Esta coleta é excluída das taxas de visibilidade.
           </p>
         </div>
       )}

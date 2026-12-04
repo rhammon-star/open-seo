@@ -137,7 +137,7 @@ export function TrackerEditor({
         return;
       }
       if (adding && !parsed.data.prompts?.length) {
-        setValidationError(new Error("Add at least one prompt."));
+        setValidationError(new Error("Adicione pelo menos um prompt."));
         return;
       }
       prepare.mutate(parsed.data);
@@ -153,13 +153,13 @@ export function TrackerEditor({
       <DialogContent className="sm:max-w-xl" showCloseButton={false}>
         <DialogHeader className="flex-row items-center justify-between gap-3">
           <DialogTitle className="text-lg">
-            {adding ? "Add prompts" : "Tracking settings"}
+            {adding ? "Adicionar prompts" : "Configurações de monitoramento"}
           </DialogTitle>
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label="Close setup"
+            aria-label="Fechar configuração"
             disabled={save.isPending || generating}
             onClick={onClose}
           >
@@ -168,13 +168,13 @@ export function TrackerEditor({
         </DialogHeader>
         {!adding && !review && (
           <p className="text-sm text-muted-foreground">
-            Brand details and competitors come from{" "}
+            Os detalhes da marca e os concorrentes vêm do{" "}
             <Link
               to="/p/$projectId/context"
               params={{ projectId }}
               className="text-foreground underline underline-offset-4"
             >
-              project context
+              contexto do projeto
             </Link>
             .
           </p>
@@ -182,8 +182,8 @@ export function TrackerEditor({
         {!adding && !review && schedule}
         {!state.providerConfigured && (
           <p className="rounded-lg bg-muted px-4 py-3 text-sm">
-            An administrator needs to configure the DataForSEO API key before we
-            can collect data.
+            Um administrador precisa configurar a chave da API do DataForSEO
+            antes que possamos coletar dados.
           </p>
         )}
         {review ? (
@@ -237,13 +237,13 @@ export function TrackerEditor({
                           onGeneratingChange={setGenerating}
                         />
                         <p className="text-xs text-muted-foreground">
-                          Manage the active AI engines and country in{" "}
+                          Gerencie os mecanismos de IA ativos e o país nas{" "}
                           <button
                             type="button"
                             className="text-foreground underline underline-offset-4"
                             onClick={onManageTracking}
                           >
-                            Tracking settings
+                            Configurações de monitoramento
                           </button>
                           .
                         </p>
@@ -269,7 +269,7 @@ export function TrackerEditor({
                 {prepare.isPending && (
                   <Loader2 className="size-4 animate-spin" />
                 )}
-                {adding ? "Review prompts" : "Review changes"}
+                {adding ? "Revisar prompts" : "Revisar alterações"}
               </Button>
             </DialogFooter>
           </form>

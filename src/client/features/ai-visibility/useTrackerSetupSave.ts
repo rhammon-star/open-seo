@@ -47,7 +47,7 @@ export function useTrackerSetupSave({
       onSaved(result.state, result.run);
       if (result.scheduleError)
         toast.error(
-          `${result.state.tracker?.enabled ? "Weekly tracking is on, but the first check couldn't start." : "Prompts saved. We couldn't start weekly tracking."} ${getStandardErrorMessage(result.scheduleError)}`,
+          `${result.state.tracker?.enabled ? "O monitoramento semanal está ativo, mas não foi possível iniciar a primeira verificação." : "Prompts salvos. Não foi possível iniciar o monitoramento semanal."} ${getStandardErrorMessage(result.scheduleError)}`,
         );
     },
   });

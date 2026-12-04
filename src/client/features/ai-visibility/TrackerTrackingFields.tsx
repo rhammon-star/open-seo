@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import { Info, TriangleAlert } from "lucide-react";
 import { EngineLabel } from "./EngineLabel";
+import { aiEngineLabelPt } from "./shared";
 import { Checkbox } from "@/client/components/ui/checkbox";
 import {
   Tooltip,
@@ -51,7 +52,7 @@ export function TrackerTrackingFields({
             render={
               <button
                 type="button"
-                aria-label={`About ${title.toLowerCase()}`}
+                aria-label={`Sobre ${title.toLowerCase()}`}
                 className="text-muted-foreground"
               />
             }
@@ -97,7 +98,7 @@ export function TrackerTrackingFields({
                 <span className="text-sm font-medium">
                   <EngineLabel
                     engine={capability.engine}
-                    label={capability.label}
+                    label={aiEngineLabelPt(capability.engine)}
                   />
                 </span>
                 {unavailable && (
@@ -105,7 +106,8 @@ export function TrackerTrackingFields({
                 )}
               </TooltipTrigger>
               <TooltipContent>
-                {capability.label} can't collect answers in {country}.
+                {aiEngineLabelPt(capability.engine)} não pode coletar respostas
+                em {country}.
               </TooltipContent>
             </Tooltip>
           );
@@ -116,13 +118,13 @@ export function TrackerTrackingFields({
   return (
     <section className="space-y-5">
       {engineGroup(
-        "Scraped responses",
-        "Answers as users see them in each AI app.",
+        "Respostas da interface",
+        "Respostas como os usuários as veem em cada aplicativo de IA.",
         state.capabilities.filter((capability) => !capability.modelApi),
       )}
       {engineGroup(
-        "API responses",
-        "Answers from each model's API, with web search.",
+        "Respostas via API",
+        "Respostas da API de cada modelo, com busca na web.",
         state.capabilities.filter((capability) => capability.modelApi),
       )}
       <ProjectMarketFields
