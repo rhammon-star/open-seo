@@ -45,7 +45,7 @@ export function AuthErrorCard({
 
   const message = getStandardErrorMessage(
     error,
-    "Something went wrong. Please try again.",
+    "Algo deu errado. Tente novamente.",
   );
   return (
     <div className="flex h-full min-w-0 flex-1 items-center justify-center p-4">
@@ -68,7 +68,7 @@ function AuthConfigErrorCard({ message, onRetry }: CardProps) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <ShieldAlert className="size-5 text-destructive" />
-          Authentication setup required
+          Configuração de autenticação necessária
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -78,32 +78,32 @@ function AuthConfigErrorCard({ message, onRetry }: CardProps) {
 
         {clientAuthMode === "hosted" ? (
           <p className="text-muted-foreground">
-            Hosted mode requires{" "}
+            O modo hospedado requer{" "}
             <code className="mx-1">BETTER_AUTH_SECRET</code>
-            (32+ characters), <code className="mx-1">BETTER_AUTH_URL</code>, and
-            Google OAuth credentials on the deployment.
+            (32+ caracteres), <code className="mx-1">BETTER_AUTH_URL</code> e
+            credenciais do Google OAuth na implantação.
           </p>
         ) : null}
         {clientAuthMode === "everyapp" ? (
           <p className="text-muted-foreground">
-            OpenSEO runs behind an Every App gateway, which signs people in.
-            Install it with <code className="mx-1">pnpm everyapp install</code>{" "}
-            so it gets the gateway&apos;s identity keys, and open it through the
-            gateway.
+            O OpenSEO roda atrás de um gateway do Every App, que realiza a
+            autenticação. Instale-o com{" "}
+            <code className="mx-1">pnpm everyapp install</code> para obter as
+            chaves de identidade do gateway e abra-o através do gateway.
           </p>
         ) : null}
         {clientAuthMode === "cloudflare_access" ? (
           <p className="text-muted-foreground">
-            Cloudflare Access mode requires
-            <code className="mx-1">TEAM_DOMAIN</code> (a full https URL) and
-            <code className="mx-1">POLICY_AUD</code> set on the deployment, with
-            an Access application protecting this hostname.
+            O modo Cloudflare Access requer
+            <code className="mx-1">TEAM_DOMAIN</code> (uma URL https completa)
+            e <code className="mx-1">POLICY_AUD</code> configurados na
+            implantação, com um aplicativo Access protegendo este hostname.
           </p>
         ) : null}
       </CardContent>
       <CardFooter className="justify-end gap-2">
         <Button variant="ghost" onClick={onRetry}>
-          Try Again
+          Tentar novamente
         </Button>
         <Button
           nativeButton={false}
@@ -115,7 +115,7 @@ function AuthConfigErrorCard({ message, onRetry }: CardProps) {
             />
           }
         >
-          Open Setup Guide
+          Abrir guia de configuração
         </Button>
       </CardFooter>
     </Card>
@@ -145,17 +145,17 @@ function UnauthenticatedErrorCard({ message, onRetry }: CardProps) {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle>Authentication required</CardTitle>
+        <CardTitle>Autenticação necessária</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4 text-muted-foreground">
         <p>{message}</p>
         <p>
-          This deployment uses external authentication. Refresh your access
-          session, then try again.
+          Esta implantação usa autenticação externa. Atualize sua sessão de
+          acesso e tente novamente.
         </p>
       </CardContent>
       <CardFooter className="justify-end">
-        <Button onClick={onRetry}>Try Again</Button>
+        <Button onClick={onRetry}>Tentar novamente</Button>
       </CardFooter>
     </Card>
   );
