@@ -1,9 +1,10 @@
-import { AI_ENGINE_LABELS, type AiEngine } from "@/shared/ai-visibility";
+import { type AiEngine } from "@/shared/ai-visibility";
 import { EngineIcon } from "./EngineIcon";
+import { aiEngineLabelPt } from "./shared";
 
 export function EngineLabel({
   engine,
-  label = AI_ENGINE_LABELS[engine],
+  label = aiEngineLabelPt(engine),
 }: {
   engine: AiEngine;
   label?: string;

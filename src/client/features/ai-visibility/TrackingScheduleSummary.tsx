@@ -1,8 +1,7 @@
 import { CalendarClock, Pause } from "lucide-react";
 import { Button } from "@/client/components/ui/button";
 import type { AiTracker } from "@/shared/ai-visibility";
-import { scheduleLabel } from "@/shared/rank-tracking";
-import { aiDate } from "./shared";
+import { aiDate, aiSchedulePt } from "./shared";
 
 /** The schedule section of Tracking settings. Changes go through a cost review. */
 export function TrackingScheduleSummary({
@@ -20,14 +19,14 @@ export function TrackingScheduleSummary({
 }) {
   return (
     <section className="space-y-3">
-      <h3 className="text-sm font-semibold">Schedule</h3>
+      <h3 className="text-sm font-semibold">Agendamento</h3>
       {tracker.enabled ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
           <p className="text-sm">
-            {scheduleLabel(tracker.scheduleInterval)}
+            {aiSchedulePt(tracker.scheduleInterval)}
             <span className="text-muted-foreground">
               {" "}
-              · Next run {aiDate(tracker.nextCheckAt)}
+              · Próxima execução em {aiDate(tracker.nextCheckAt)}
             </span>
           </p>
           <div className="flex flex-wrap gap-2">
@@ -39,7 +38,7 @@ export function TrackingScheduleSummary({
               onClick={onPause}
             >
               <Pause />
-              Pause
+              Pausar
             </Button>
             <Button
               type="button"
@@ -49,7 +48,7 @@ export function TrackingScheduleSummary({
               onClick={onSchedule}
             >
               <CalendarClock />
-              Change schedule
+              Alterar agendamento
             </Button>
           </div>
         </div>
@@ -61,7 +60,7 @@ export function TrackingScheduleSummary({
           onClick={onSchedule}
         >
           <CalendarClock />
-          Schedule tracking
+          Agendar monitoramento
         </Button>
       )}
     </section>

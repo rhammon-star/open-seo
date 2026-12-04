@@ -26,7 +26,7 @@ export function OpenRouterKeyGate({
     return (
       <QueryError
         error={access.error}
-        fallback="Could not check the OpenRouter API key."
+        fallback="Não foi possível verificar a chave da API do OpenRouter."
         onRetry={access.onRetry}
         isRetrying={access.isRetrying}
       />
@@ -37,26 +37,27 @@ export function OpenRouterKeyGate({
         className="max-w-2xl"
         icon={KeyRound}
         tone="warning"
-        title="Add an OpenRouter API key"
+        title="Adicione uma chave de API do OpenRouter"
         description={
           <>
             <p>
-              AI visibility uses OpenRouter to research your brand and suggest
-              the prompts worth tracking, so you don&apos;t have to write them
-              yourself. The tracking results, what ChatGPT and other AI engines
-              actually answer, come from your DataForSEO account.
+              A visibilidade em IA usa o OpenRouter para pesquisar sua marca e
+              sugerir os prompts que vale a pena monitorar, para que você não
+              precise escrevê-los manualmente. Os resultados do monitoramento —
+              o que o ChatGPT e outros mecanismos de IA realmente respondem — vêm
+              da sua conta do DataForSEO.
             </p>
             <p>
-              Create a key on OpenRouter, set it as{" "}
-              <code>OPENROUTER_API_KEY</code>, restart OpenSEO, then confirm
-              here. The{" "}
+              Crie uma chave no OpenRouter, defina-a como{" "}
+              <code>OPENROUTER_API_KEY</code>, reinicie o OpenSEO e confirme
+              aqui. O{" "}
               <Link
                 className="underline underline-offset-2 hover:text-foreground"
                 to="/help/openrouter-api-key"
               >
-                OpenRouter API key setup guide
+                guia de configuração da chave de API do OpenRouter
               </Link>{" "}
-              has the steps for each deployment.
+              traz as etapas para cada tipo de implantação.
             </p>
           </>
         }
@@ -67,7 +68,7 @@ export function OpenRouterKeyGate({
               pending={access.isRefetching}
               onClick={access.onRetry}
             >
-              Confirm API Key
+              Confirmar chave de API
             </Button>
             <Button
               size="lg"
@@ -81,7 +82,7 @@ export function OpenRouterKeyGate({
                 />
               }
             >
-              Open OpenRouter Keys
+              Abrir chaves do OpenRouter
             </Button>
           </>
         }

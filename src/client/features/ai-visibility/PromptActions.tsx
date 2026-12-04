@@ -28,7 +28,7 @@ export function PromptActionsMenu({
       {onEdit && (
         <DropdownMenuItem onClick={onEdit}>
           <Pencil />
-          {kind === "topic" ? "Rename topic" : "Edit prompt"}
+          {kind === "topic" ? "Renomear tópico" : "Editar prompt"}
         </DropdownMenuItem>
       )}
       <DropdownMenuItem
@@ -36,7 +36,13 @@ export function PromptActionsMenu({
         onClick={onTogglePause}
       >
         {paused ? <Play /> : <Pause />}
-        {paused ? `Resume ${kind}` : `Pause ${kind}`}
+        {kind === "topic"
+          ? paused
+            ? "Retomar tópico"
+            : "Pausar tópico"
+          : paused
+            ? "Retomar prompt"
+            : "Pausar prompt"}
       </DropdownMenuItem>
       <DropdownMenuItem
         variant="destructive"
@@ -44,7 +50,7 @@ export function PromptActionsMenu({
         onClick={onArchive}
       >
         <Archive />
-        Archive {kind}
+        {kind === "topic" ? "Arquivar tópico" : "Arquivar prompt"}
       </DropdownMenuItem>
     </RowActionsMenu>
   );
