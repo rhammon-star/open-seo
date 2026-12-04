@@ -37,14 +37,14 @@ export function BrandLookupShareOfVoice({
         <div className="flex items-center gap-2">
           <h3 className="text-sm font-medium">Share of Voice</h3>
           {isDomainLevel ? (
-            <DomainLevelBadge tooltip="Share of Voice compares whole domains — it is not narrowed to the page or folder you searched." />
+            <DomainLevelBadge tooltip="O Share of Voice compara domínios inteiros — ele não é restringido à página ou pasta que você pesquisou." />
           ) : null}
         </div>
         {target ? (
           <span className="text-xs text-muted-foreground">
             <span className="font-medium text-foreground">{target.label}</span>{" "}
             {target.sharePct == null
-              ? "· no comparable data"
+              ? "· sem dados comparáveis"
               : `· ${Math.round(target.sharePct)}%`}
           </span>
         ) : null}
@@ -64,8 +64,8 @@ export function BrandLookupShareOfVoice({
       {/* Captions only the platforms actually summed — when one platform's
           cross_aggregated call failed, the leaderboard must not claim both. */}
       <p className="border-t border-border px-4 py-2 text-[11px] text-muted-foreground">
-        Share of mentions on{" "}
-        {shareOfVoice.platforms.map(formatPlatformLabel).join(" and ")}
+        Participação nas menções em{" "}
+        {shareOfVoice.platforms.map(formatPlatformLabel).join(" e ")}
       </p>
     </div>
   );
@@ -95,7 +95,7 @@ function LeaderboardRow({
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <span className="truncate text-sm">{entry.label}</span>
-          {entry.isTarget ? <Badge size="sm">You</Badge> : null}
+          {entry.isTarget ? <Badge size="sm">Você</Badge> : null}
           <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
             {/* Null mentions = "no data"; render a dash, not zero. */}
             {entry.mentions == null ? "—" : formatCount(entry.mentions)}
@@ -103,7 +103,7 @@ function LeaderboardRow({
         </div>
         <Progress
           value={barWidth}
-          aria-label={`${entry.label} share of the leader`}
+          aria-label={`Participação de ${entry.label} em relação ao líder`}
           className={cn(
             "mt-1.5 **:data-[slot=progress-track]:h-1.5",
             !entry.isTarget &&

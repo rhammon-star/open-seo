@@ -66,7 +66,7 @@ const COUNTRY_ITEMS: Array<{
   value: WebSearchCountrySelection;
   label: string;
 }> = [
-  { value: "default", label: "No country preference" },
+  { value: "default", label: "Sem preferência de país" },
   ...sortBy(
     WEB_SEARCH_COUNTRY_CODES.map((code) => ({
       value: code,
@@ -132,7 +132,7 @@ export function PromptExplorerForm({
               autoFocus
             />
             <FieldDescription className="flex items-center justify-between">
-              <span>What your customers might ask AI.</span>
+              <span>O que seus clientes podem perguntar à IA.</span>
               <span
                 className={cn(
                   "tabular-nums",
@@ -147,7 +147,7 @@ export function PromptExplorerForm({
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <Field>
               <FieldLabel htmlFor="prompt-explorer-brand">
-                Highlight brand (optional)
+                Destacar marca (opcional)
               </FieldLabel>
               <Input
                 id="prompt-explorer-brand"
@@ -157,12 +157,12 @@ export function PromptExplorerForm({
                 spellCheck={false}
               />
               <FieldDescription>
-                We&apos;ll flag whether each model mentions this brand.
+                Vamos sinalizar se cada modelo menciona esta marca.
               </FieldDescription>
             </Field>
 
             <Field>
-              <FieldTitle>Models</FieldTitle>
+              <FieldTitle>Modelos</FieldTitle>
               <div className="flex flex-wrap items-start gap-x-5 gap-y-2 pt-1.5">
                 {PROMPT_EXPLORER_MODELS.map((model) => (
                   <div key={model} className="flex items-center gap-1.5">
@@ -176,7 +176,7 @@ export function PromptExplorerForm({
                         {unsupportedModels.includes(model) &&
                         form.webSearchCountryCode !== "default" ? (
                           <span className="block text-xs text-muted-foreground">
-                            Skipped for{" "}
+                            Ignorado para{" "}
                             {formatCountryLabel(form.webSearchCountryCode)}
                           </span>
                         ) : null}
@@ -190,7 +190,7 @@ export function PromptExplorerForm({
                           render={
                             <button
                               type="button"
-                              aria-label={`About ${formatModelLabel(model)} and country targeting`}
+                              aria-label={`Sobre ${formatModelLabel(model)} e segmentação por país`}
                               className="text-muted-foreground"
                             />
                           }
@@ -198,7 +198,8 @@ export function PromptExplorerForm({
                           <Info className="size-3.5" />
                         </TooltipTrigger>
                         <TooltipContent>
-                          {formatModelLabel(model)} can’t specify a country.
+                          {formatModelLabel(model)} não permite especificar um
+                          país.
                         </TooltipContent>
                       </Tooltip>
                     ) : null}
@@ -215,7 +216,7 @@ export function PromptExplorerForm({
                   checked={form.webSearch}
                   onCheckedChange={onWebSearchChange}
                 />
-                Allow web search
+                Permitir busca na web
               </Label>
               <Combobox
                 items={countryItems}
@@ -232,12 +233,12 @@ export function PromptExplorerForm({
                 disabled={!form.webSearch}
               >
                 <ComboboxInput
-                  aria-label="Web search country"
-                  placeholder="Search countries"
+                  aria-label="País da busca na web"
+                  placeholder="Buscar países"
                   className="w-full sm:w-80"
                 />
                 <ComboboxContent>
-                  <ComboboxEmpty>No supported countries match.</ComboboxEmpty>
+                  <ComboboxEmpty>Nenhum país compatível encontrado.</ComboboxEmpty>
                   <ComboboxList>
                     {(item: (typeof COUNTRY_ITEMS)[number]) => (
                       <ComboboxItem key={item.value} value={item}>
@@ -252,7 +253,7 @@ export function PromptExplorerForm({
                   render={
                     <button
                       type="button"
-                      aria-label="About country targeting"
+                      aria-label="Sobre a segmentação por país"
                       className="text-muted-foreground"
                     />
                   }
@@ -260,9 +261,9 @@ export function PromptExplorerForm({
                   <Info className="size-4" />
                 </TooltipTrigger>
                 <TooltipContent>
-                  A country guides web search when a model supports it. Models
-                  may answer without searching. Leave it unset to run all
-                  selected models.
+                  Um país orienta a busca na web quando o modelo oferece suporte.
+                  Os modelos podem responder sem pesquisar. Deixe sem seleção
+                  para executar todos os modelos selecionados.
                 </TooltipContent>
               </Tooltip>
             </div>
@@ -271,8 +272,8 @@ export function PromptExplorerForm({
               className="px-6"
               disabled={supportedModels.length === 0}
             >
-              Run {supportedModels.length}{" "}
-              {supportedModels.length === 1 ? "model" : "models"}
+              Executar {supportedModels.length}{" "}
+              {supportedModels.length === 1 ? "modelo" : "modelos"}
             </Button>
           </div>
 

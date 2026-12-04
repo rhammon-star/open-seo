@@ -2,7 +2,7 @@ import type { PromptExplorerModel } from "@/types/schemas/ai-search";
 
 const MENTION_PLATFORM_LABELS: Record<"chat_gpt" | "google", string> = {
   chat_gpt: "ChatGPT",
-  google: "Google AI Overview",
+  google: "Visão geral de IA do Google",
 };
 
 /**
@@ -53,7 +53,7 @@ export function getModelAccent(model: PromptExplorerModel): ModelAccent {
   return MODEL_ACCENTS[model];
 }
 
-const NUMBER_FORMATTER = new Intl.NumberFormat("en-US");
+const NUMBER_FORMATTER = new Intl.NumberFormat("pt-BR");
 
 /** Render a count for display. Null/undefined renders as an em-dash. */
 export function formatCount(value: number | null | undefined): string {
