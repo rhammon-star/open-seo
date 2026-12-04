@@ -8,17 +8,17 @@ export function RankTrackingChangesAlert() {
       <AlertDescription className="text-foreground">
         <p>
           <span className="font-medium">
-            Rank tracking now retries some results.
+            O monitoramento de posições agora tenta novamente alguns resultados.
           </span>{" "}
-          Since September, Google has been serving incomplete results to all
-          rank trackers.{" "}
+          Desde setembro, o Google tem retornado resultados incompletos para
+          todos os monitores de posição.{" "}
           <a
             href="https://openseo.so/blogs/rank-tracking-changes"
             target="_blank"
             rel="noopener noreferrer"
             className="font-medium underline underline-offset-4"
           >
-            Read what changed
+            Leia o que mudou
           </a>
         </p>
       </AlertDescription>

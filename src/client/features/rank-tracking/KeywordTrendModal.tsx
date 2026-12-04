@@ -150,7 +150,7 @@ export function KeywordTrendModal({
     void navigator.clipboard.writeText(
       buildCsv(HISTORY_HEADERS, historyRows.map(historyExportRow)),
     );
-    toast.success("Copied to clipboard");
+    toast.success("Copiado para a área de transferência");
     captureClientEvent("rank_tracking:keyword_trend_copy");
   };
 
@@ -181,7 +181,7 @@ export function KeywordTrendModal({
               {locationName
                 ? formatLocationLabel(locationName, 2)
                 : (LOCATIONS[locationCode] ?? "US")}{" "}
-              &middot; Position over time
+              &middot; Posição ao longo do tempo
             </DialogDescription>
           </div>
           <div className="flex items-center gap-2">
@@ -189,7 +189,7 @@ export function KeywordTrendModal({
               variant="outline"
               size="sm"
               nativeButton={false}
-              title="Search this keyword on Google with the tracked language, country, and city"
+              title="Buscar esta palavra-chave no Google com o idioma, país e cidade monitorados"
               render={
                 <a
                   href={googleSerpUrl(target.keyword, {
@@ -203,7 +203,7 @@ export function KeywordTrendModal({
               }
             >
               <ExternalLink data-icon="inline-start" />
-              Open on Google
+              Abrir no Google
             </Button>
             <TrendRangeToggle value={sinceDays} onChange={setSinceDays} />
           </div>
@@ -211,7 +211,7 @@ export function KeywordTrendModal({
 
         <QueryState
           query={historyQuery}
-          errorFallback="Failed to load keyword history"
+          errorFallback="Falha ao carregar o histórico da palavra-chave"
           loading={<Skeleton className="h-56 w-full" />}
         >
           {() =>
@@ -237,7 +237,7 @@ export function KeywordTrendModal({
                       typeof item.dataKey === "string" &&
                       bottomBandKeys.has(`${checkedAt}:${item.dataKey}`) ? (
                       <span className="font-normal text-muted-foreground">
-                        Not found
+                        Não encontrado
                       </span>
                     ) : (
                       String(value)
@@ -248,11 +248,11 @@ export function KeywordTrendModal({
                 <div className="flex items-center justify-end gap-2">
                   <Button variant="ghost" size="xs" onClick={handleCopy}>
                     <Copy data-icon="inline-start" />
-                    Copy
+                    Copiar
                   </Button>
                   <Button variant="ghost" size="xs" onClick={handleExport}>
                     <Download data-icon="inline-start" />
-                    Export CSV
+                    Exportar CSV
                   </Button>
                 </div>
 
@@ -260,10 +260,12 @@ export function KeywordTrendModal({
                   <Table containerClassName="max-h-64">
                     <TableHeader className="sticky top-0 z-10 bg-popover">
                       <TableRow>
-                        <TableHead>Date</TableHead>
-                        {devices.length > 1 && <TableHead>Device</TableHead>}
-                        <TableHead>Position</TableHead>
-                        <TableHead>Δ vs previous check</TableHead>
+                        <TableHead>Data</TableHead>
+                        {devices.length > 1 && (
+                          <TableHead>Dispositivo</TableHead>
+                        )}
+                        <TableHead>Posição</TableHead>
+                        <TableHead>Δ vs verificação anterior</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -279,7 +281,7 @@ export function KeywordTrendModal({
                             <TableCell className="text-xs whitespace-nowrap">
                               {parseDbTimestamp(
                                 r.checkedAt,
-                              ).toLocaleDateString()}
+                              ).toLocaleDateString("pt-BR")}
                             </TableCell>
                             {devices.length > 1 && (
                               <TableCell className="text-xs">
@@ -295,10 +297,10 @@ export function KeywordTrendModal({
                                       <span className="cursor-help text-xs text-muted-foreground underline decoration-dotted underline-offset-2" />
                                     }
                                   >
-                                    Not found
+                                    Não encontrado
                                   </TooltipTrigger>
                                   <TooltipContent>
-                                    Not ranking, or incomplete results
+                                    Sem posicionamento ou resultados incompletos
                                   </TooltipContent>
                                 </Tooltip>
                               ) : (
@@ -424,10 +426,10 @@ function slugify(value: string): string {
 }
 
 const HISTORY_HEADERS = [
-  "Date (UTC)",
-  "Device",
-  "Position",
-  "Change vs previous",
+  "Data (UTC)",
+  "Dispositivo",
+  "Posição",
+  "Variação vs anterior",
 ];
 
 function historyExportRow(row: HistoryRow): CsvValue[] {

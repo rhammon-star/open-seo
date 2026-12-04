@@ -35,7 +35,7 @@ export function SearchTargetingField({
   return (
     <FieldSet className="gap-2" data-invalid={error ? true : undefined}>
       <FieldLegend variant="label" className="mb-0">
-        Search Targeting
+        Segmentação da busca
       </FieldLegend>
       <RadioGroup
         value={mode}
@@ -51,7 +51,7 @@ export function SearchTargetingField({
         <Field orientation="horizontal" className="w-auto">
           <RadioGroupItem value="national" id={`${id}-national`} />
           <FieldLabel htmlFor={`${id}-national`} className="font-normal">
-            National
+            Nacional
           </FieldLabel>
         </Field>
         <Field orientation="horizontal" className="w-auto">
@@ -64,26 +64,28 @@ export function SearchTargetingField({
       <FieldDescription>
         {mode === "local" ? (
           <>
-            <span className="font-medium text-success">Best for:</span> "near
-            me" queries, city/county keywords, service-area pages.
+            <span className="font-medium text-success">Ideal para:</span>{" "}
+            buscas &ldquo;perto de mim&rdquo;, palavras-chave de cidade/região,
+            páginas de área de atendimento.
           </>
         ) : (
           <>
-            Local targeting can understate rankings for non-geo-modified terms.
+            A segmentação local pode subestimar posições para termos sem
+            modificador geográfico.
           </>
         )}
       </FieldDescription>
       {mode === "local" && (
         <>
           <FieldLabel htmlFor={`${id}-city`} className="sr-only">
-            City or region
+            Cidade ou região
           </FieldLabel>
           <SerpLocationCombobox
             id={`${id}-city`}
             value={locationName}
             onChange={onLocationNameChange}
             countryCode={countryCode}
-            placeholder="Search cities..."
+            placeholder="Buscar cidades..."
             invalid={Boolean(error)}
           />
         </>

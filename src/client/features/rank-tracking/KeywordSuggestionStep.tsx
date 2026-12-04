@@ -48,8 +48,8 @@ const baseColumns: ColumnDef<SuggestedKeyword>[] = [
     header: ({ column }) => (
       <SortableHeader
         column={column}
-        label="Keyword"
-        title="The search term this domain ranks for"
+        label="Palavra-chave"
+        title="O termo de busca para o qual este domínio se posiciona"
         className={RANK_TRACKING_HEADER_CLASS}
       />
     ),
@@ -64,8 +64,8 @@ const baseColumns: ColumnDef<SuggestedKeyword>[] = [
     header: ({ column }) => (
       <SortableHeader
         column={column}
-        label="Position"
-        title="Current Google ranking position"
+        label="Posição"
+        title="Posição atual de ranking no Google"
         className={RANK_TRACKING_HEADER_CLASS}
       />
     ),
@@ -90,14 +90,14 @@ const baseColumns: ColumnDef<SuggestedKeyword>[] = [
       <SortableHeader
         column={column}
         label="Volume"
-        title="Monthly search volume"
+        title="Volume de busca mensal"
         className={RANK_TRACKING_HEADER_CLASS}
       />
     ),
     cell: ({ getValue }) => {
       const vol = getValue<number | null>();
       return vol != null ? (
-        vol.toLocaleString()
+        vol.toLocaleString("pt-BR")
       ) : (
         <span className="text-muted-foreground">—</span>
       );
@@ -114,15 +114,15 @@ const baseColumns: ColumnDef<SuggestedKeyword>[] = [
     header: ({ column }) => (
       <SortableHeader
         column={column}
-        label="Traffic"
-        title="Estimated monthly organic traffic"
+        label="Tráfego"
+        title="Tráfego orgânico mensal estimado"
         className={RANK_TRACKING_HEADER_CLASS}
       />
     ),
     cell: ({ getValue }) => {
       const traffic = getValue<number | null>();
       return traffic != null ? (
-        Math.round(traffic).toLocaleString()
+        Math.round(traffic).toLocaleString("pt-BR")
       ) : (
         <span className="text-muted-foreground">—</span>
       );
@@ -229,7 +229,9 @@ export function KeywordSuggestionStep({
       captureClientEvent("rank_tracking:keyword_suggestions_save", {
         outcome: "success",
       });
-      toast.success(`Added ${result.added} keywords for tracking`);
+      toast.success(
+        `${result.added} palavra${result.added !== 1 ? "s" : ""}-chave adicionada${result.added !== 1 ? "s" : ""} para monitoramento`,
+      );
       onDone(configId);
     },
   });
@@ -247,11 +249,11 @@ export function KeywordSuggestionStep({
     return (
       <>
         <StepHeader
-          title="Add keywords manually"
-          description="Ranked-keyword suggestions aren't available for this country. Continue and add the keywords you want to track manually."
+          title="Adicionar palavras-chave manualmente"
+          description="Sugestões de palavras-chave ranqueadas não estão disponíveis para este país. Continue e adicione manualmente as palavras-chave que deseja monitorar."
         />
         <DialogFooter>
-          <Button onClick={onClose}>Continue</Button>
+          <Button onClick={onClose}>Continuar</Button>
         </DialogFooter>
       </>
     );
@@ -260,9 +262,9 @@ export function KeywordSuggestionStep({
   if (suggestionsQuery.isLoading) {
     return (
       <>
-        <StepHeader title="Finding your top keywords..." />
+        <StepHeader title="Buscando suas principais palavras-chave..." />
         <div className="flex flex-col items-center justify-center py-16">
-          <Spinner label="This usually takes a few seconds" />
+          <Spinner label="Isso geralmente leva alguns segundos" />
         </div>
       </>
     );
@@ -272,11 +274,11 @@ export function KeywordSuggestionStep({
     return (
       <>
         <StepHeader
-          title="Couldn't fetch keywords"
-          description="You can skip this step and add keywords manually later."
+          title="Não foi possível buscar as palavras-chave"
+          description="Você pode pular esta etapa e adicionar palavras-chave manualmente depois."
         />
         <DialogFooter>
-          <Button onClick={onClose}>Skip</Button>
+          <Button onClick={onClose}>Pular</Button>
         </DialogFooter>
       </>
     );
@@ -286,11 +288,11 @@ export function KeywordSuggestionStep({
     return (
       <>
         <StepHeader
-          title="No rankings found"
-          description={`We couldn't find any keywords ${domain} currently ranks for. You can add keywords manually.`}
+          title="Nenhum ranking encontrado"
+          description={`Não encontramos nenhuma palavra-chave para a qual ${domain} se posiciona no momento. Você pode adicionar palavras-chave manualmente.`}
         />
         <DialogFooter>
-          <Button onClick={onClose}>Skip</Button>
+          <Button onClick={onClose}>Pular</Button>
         </DialogFooter>
       </>
     );
@@ -299,13 +301,13 @@ export function KeywordSuggestionStep({
   return (
     <>
       <StepHeader
-        title="Choose keywords to track"
-        description={`We found ${data.length} keywords ${domain} ranks for.`}
+        title="Escolha as palavras-chave para monitorar"
+        description={`Encontramos ${data.length} palavra${data.length !== 1 ? "s" : ""}-chave para as quais ${domain} se posiciona.`}
       />
 
       <DataTable
         table={table}
-        empty={{ title: "No keywords" }}
+        empty={{ title: "Nenhuma palavra-chave" }}
         scrollClassName="max-h-[400px]"
         onRowClick={(row, event) => {
           if (applyShiftRangeSelection(event, row, table, selectAnchorRef)) {
@@ -319,25 +321,26 @@ export function KeywordSuggestionStep({
         <QueryError
           variant="inline"
           error={addMutation.error}
-          fallback="Couldn't save these keywords."
+          fallback="Não foi possível salvar estas palavras-chave."
           onRetry={handleAdd}
         />
       ) : null}
 
       <DialogFooter className="items-center sm:justify-between">
         <p className="text-xs text-muted-foreground">
-          {selectedCount} of {data.length} selected
+          {selectedCount} de {data.length} selecionada
+          {selectedCount !== 1 ? "s" : ""}
         </p>
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={onClose}>
-            Skip
+            Pular
           </Button>
           <Button
             onClick={handleAdd}
             pending={addMutation.isPending}
             disabled={selectedCount === 0}
           >
-            Save Keyword{selectedCount !== 1 ? "s" : ""}
+            Salvar palavra{selectedCount !== 1 ? "s" : ""}-chave
           </Button>
         </div>
       </DialogFooter>

@@ -32,18 +32,20 @@ export function CheckConfirmModal({
 
   return (
     <ConfirmDialog
-      title={`Check ${keywordCount} keyword${keywordCount !== 1 ? "s" : ""}?`}
-      confirmLabel="Run now"
+      title={`Verificar ${keywordCount} palavra${keywordCount !== 1 ? "s" : ""}-chave?`}
+      confirmLabel="Executar agora"
       pending={isPending}
       onConfirm={onRunNow}
       onClose={onCancel}
     >
-      {keywordCount} keywords &times; {dc} device{dc !== 1 ? "s" : ""} ={" "}
-      {totalChecks} SERP checks. First results in ~{eta}.
+      {keywordCount} palavra{keywordCount !== 1 ? "s" : ""}-chave &times; {dc}{" "}
+      dispositivo{dc !== 1 ? "s" : ""} = {totalChecks} verificaç
+      {totalChecks !== 1 ? "ões" : "ão"} de SERP. Primeiros resultados em ~{eta}
+      .
       {costUsd != null ? (
         <>
           {" "}
-          Costs up to{" "}
+          Custa até{" "}
           <span className="font-mono font-semibold text-foreground">
             ${costUsd.toFixed(2)}
           </span>

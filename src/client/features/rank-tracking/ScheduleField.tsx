@@ -25,10 +25,10 @@ import {
 type Schedule = RankTrackingConfig["scheduleInterval"];
 
 const SCHEDULE_ITEMS: { value: Schedule; label: string }[] = [
-  { value: "daily", label: "Daily" },
-  { value: "weekly", label: "Weekly" },
-  { value: "monthly", label: "Monthly (end of month)" },
-  { value: "manual", label: "Manual only" },
+  { value: "daily", label: "Diário" },
+  { value: "weekly", label: "Semanal" },
+  { value: "monthly", label: "Mensal (fim do mês)" },
+  { value: "manual", label: "Apenas manual" },
 ];
 
 const WEEKDAY_ITEMS = WEEKDAYS.map((day, index) => ({
@@ -60,7 +60,7 @@ export function ScheduleField({
 
   return (
     <Field>
-      <FieldLabel htmlFor={id}>Schedule</FieldLabel>
+      <FieldLabel htmlFor={id}>Agendamento</FieldLabel>
       <Select
         items={items}
         value={schedule}
@@ -92,7 +92,7 @@ export function ScheduleField({
                 className="h-auto p-0 text-xs"
                 onClick={() => setShowScheduleTime(true)}
               >
-                change
+                alterar
               </Button>
             </>
           )}
@@ -111,7 +111,7 @@ export function ScheduleField({
                   }
                 }}
               >
-                <SelectTrigger aria-label="Day of week">
+                <SelectTrigger aria-label="Dia da semana">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -126,7 +126,7 @@ export function ScheduleField({
             <Input
               type="time"
               className="w-auto"
-              aria-label="Time of day"
+              aria-label="Horário do dia"
               value={`${String(scheduleTime.hour).padStart(2, "0")}:${String(scheduleTime.minute).padStart(2, "0")}`}
               onChange={(e) => {
                 const [hour, minute] = e.target.value.split(":").map(Number);
@@ -137,14 +137,14 @@ export function ScheduleField({
             />
           </div>
           <FieldDescription>
-            In your local timezone: {browserTimeZoneLabel()}
+            No seu fuso horário local: {browserTimeZoneLabel()}
           </FieldDescription>
         </>
       )}
       {schedule === "daily" && (
         <p className="flex items-start gap-1.5 text-xs text-warning">
           <Info className="mt-0.5 size-3.5 shrink-0" />
-          Daily checks use 7x more credits than weekly
+          Verificações diárias usam 7x mais créditos do que semanais
         </p>
       )}
     </Field>

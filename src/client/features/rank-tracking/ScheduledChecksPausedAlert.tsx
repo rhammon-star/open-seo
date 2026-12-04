@@ -27,9 +27,12 @@ export function ScheduledChecksPausedAlert({
       <AlertTriangle />
       <AlertDescription className="text-foreground">
         <p>
-          <span className="font-medium">Scheduled checks are paused</span> while
-          our rankings data provider recovers from an outage. They'll catch up
-          automatically once it's back.
+          <span className="font-medium">
+            As verificações agendadas estão pausadas
+          </span>{" "}
+          enquanto nosso provedor de dados de posicionamento se recupera de uma
+          instabilidade. Elas serão retomadas automaticamente assim que o
+          serviço voltar.
         </p>
       </AlertDescription>
     </Alert>

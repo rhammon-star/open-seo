@@ -165,16 +165,18 @@ export function RankTrackingDomainDetail({
     setShowAddKeywords(false);
     captureClientEvent("rank_tracking:keywords_add");
     toast.success(
-      `${result.added} keyword${result.added !== 1 ? "s" : ""} added`,
+      `${result.added} palavra${result.added !== 1 ? "s" : ""}-chave adicionada${result.added !== 1 ? "s" : ""}`,
     );
     if (result.checkScheduledSoon) {
-      toast.info("The scheduled check within the hour covers these keywords");
+      toast.info(
+        "A verificação agendada dentro desta hora já inclui estas palavras-chave",
+      );
     } else if (
       !result.checkTriggered &&
       result.added > 0 &&
       planStatus === "paid"
     ) {
-      toast.info("Use 'Check rankings' to check these keywords");
+      toast.info("Use 'Verificar posições' para verificar estas palavras-chave");
     }
   };
 
@@ -302,7 +304,7 @@ export function RankTrackingDomainDetail({
             void navigator.clipboard.writeText(
               filtered.map((r) => r.keyword).join("\n"),
             );
-            toast.success("Keywords copied to clipboard");
+            toast.success("Palavras-chave copiadas para a área de transferência");
           }}
           onCheckNow={() => {
             if (trackedKeywordCount > 0) requestCheck(trackedKeywordCount);
@@ -339,7 +341,7 @@ export function RankTrackingDomainDetail({
           ) : (
             <QueryState
               query={resultsQuery}
-              errorFallback="Failed to load rank data"
+              errorFallback="Falha ao carregar os dados de posicionamento"
               loading={<SkeletonCard />}
             >
               {(results) => (

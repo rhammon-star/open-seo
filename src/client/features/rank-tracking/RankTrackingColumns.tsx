@@ -21,16 +21,16 @@ export const RANK_TRACKING_HEADER_CLASS =
   "text-xs uppercase tracking-wide text-muted-foreground";
 
 const HEADER_TOOLTIPS: Record<string, string> = {
-  keyword: "The search term being tracked in Google",
-  volume: "Estimated monthly search volume from Google",
-  kd: "Keyword difficulty score (0-100) — higher means harder to rank",
-  cpc: "Average cost per click in Google Ads (USD)",
+  keyword: "O termo de busca monitorado no Google",
+  volume: "Volume mensal estimado de buscas no Google",
+  kd: "Pontuação de dificuldade da palavra-chave (0–100) — quanto maior, mais difícil ranquear",
+  cpc: "Custo médio por clique no Google Ads (USD)",
   desktopPosition:
-    "Current Google ranking position, showing change from the comparison period",
+    "Posição atual de ranking no Google, mostrando a variação em relação ao período de comparação",
   mobilePosition:
-    "Current Google ranking position, showing change from the comparison period",
-  url: "The page on your site that ranks for this keyword",
-  serp: "Special result features appearing on the search results page (e.g. AI Overview, People Also Ask)",
+    "Posição atual de ranking no Google, mostrando a variação em relação ao período de comparação",
+  url: "A página do seu site que ranqueia para esta palavra-chave",
+  serp: "Recursos especiais exibidos na página de resultados de busca (ex.: Visão geral de IA, As pessoas também perguntam)",
 };
 
 // Local configs fetch volume scoped to the tracked city, so the header must
@@ -43,10 +43,10 @@ function makeVolumeColumn(locationLabel?: string): ColumnDef<RankTrackingRow> {
     header: ({ column }) => (
       <SortableHeader
         column={column}
-        label={locationLabel ? "Local volume" : "Volume"}
+        label={locationLabel ? "Volume local" : "Volume"}
         title={
           locationLabel
-            ? `Estimated monthly searches in ${locationLabel} from Google Ads`
+            ? `Buscas mensais estimadas em ${locationLabel} pelo Google Ads`
             : HEADER_TOOLTIPS.volume
         }
         className={RANK_TRACKING_HEADER_CLASS}
@@ -115,7 +115,7 @@ function makeKeywordColumn(
     header: ({ column }) => (
       <SortableHeader
         column={column}
-        label="Keyword"
+        label="Palavra-chave"
         title={HEADER_TOOLTIPS.keyword}
         className={RANK_TRACKING_HEADER_CLASS}
       />
@@ -135,7 +135,7 @@ function makeKeywordColumn(
           type="button"
           className="text-left font-medium decoration-dotted underline-offset-2 hover:underline"
           onClick={() => onKeywordClick(row.original)}
-          title="View position history"
+          title="Ver histórico de posições"
         >
           {row.original.keyword}
         </button>
@@ -144,7 +144,7 @@ function makeKeywordColumn(
             variant="secondary"
             size="sm"
             className="cursor-help"
-            title="Tracked exactly as typed, not lowercased"
+            title="Monitorada exatamente como digitada, sem converter para minúsculas"
           >
             Aa
           </Badge>
@@ -162,7 +162,7 @@ function PinButton({
   pinned: boolean;
   onClick: () => void;
 }) {
-  const label = pinned ? "Unpin keyword" : "Pin keyword to top";
+  const label = pinned ? "Desafixar palavra-chave" : "Fixar palavra-chave no topo";
   return (
     <Button
       variant="ghost"
@@ -190,7 +190,7 @@ function makeDeviceColumn(
     header: ({ column }) => (
       <SortableHeader
         column={column}
-        label="Position"
+        label="Posição"
         title={HEADER_TOOLTIPS[id]}
         className={RANK_TRACKING_HEADER_CLASS}
       />
@@ -235,7 +235,7 @@ function makeSerpColumn(
         className="cursor-help text-xs font-medium tracking-wide uppercase text-muted-foreground"
         title={HEADER_TOOLTIPS.serp}
       >
-        SERP Features
+        Recursos da SERP
       </span>
     ),
     cell: ({ row }) => {

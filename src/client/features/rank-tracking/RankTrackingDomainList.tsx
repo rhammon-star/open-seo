@@ -144,7 +144,7 @@ export function RankTrackingDomainList({
       void queryClient.invalidateQueries({
         queryKey: ["rankTrackingConfigs", projectId],
       });
-      toast.success("Domain archived");
+      toast.success("Domínio arquivado");
     },
   });
 
@@ -158,12 +158,12 @@ export function RankTrackingDomainList({
       <Card className="gap-0 py-0">
         <CardHeader className="px-5 pt-4 pb-3">
           <CardTitle>
-            <h2 className="text-sm font-semibold">Tracked Domains</h2>
+            <h2 className="text-sm font-semibold">Domínios monitorados</h2>
           </CardTitle>
           <CardAction className="self-center">
             <Button size="sm" onClick={onAddDomain}>
               <Plus data-icon="inline-start" />
-              Add Domain
+              Adicionar domínio
             </Button>
           </CardAction>
         </CardHeader>
@@ -182,7 +182,7 @@ export function RankTrackingDomainList({
             <div className="px-5 py-4">
               <QueryError
                 error={summariesQuery.error}
-                fallback="Failed to load tracked domains"
+                fallback="Falha ao carregar os domínios monitorados"
                 onRetry={() => void summariesQuery.refetch()}
                 isRetrying={summariesQuery.isFetching}
               />
@@ -201,18 +201,18 @@ export function RankTrackingDomainList({
             <EmptyState
               variant="plain"
               icon={Globe}
-              title="No tracked domains yet"
-              description="Add a domain to start monitoring keyword rankings over time."
+              title="Nenhum domínio monitorado ainda"
+              description="Adicione um domínio para começar a monitorar as posições das palavras-chave ao longo do tempo."
             />
           ) : filteredSummaries.length === 0 ? (
             <EmptyState
               variant="plain"
               kind="filtered"
-              title="No matching tracked domains"
-              description="Try clearing search or adjusting filters."
+              title="Nenhum domínio monitorado correspondente"
+              description="Tente limpar a busca ou ajustar os filtros."
               action={
                 <Button variant="outline" size="sm" onClick={clearFilters}>
-                  Clear filters
+                  Limpar filtros
                 </Button>
               }
             />
@@ -238,15 +238,15 @@ export function RankTrackingDomainList({
 
         {archiveTarget && (
           <ConfirmDialog
-            title={`Archive ${archiveTarget.domain}?`}
-            confirmLabel="Archive"
+            title={`Arquivar ${archiveTarget.domain}?`}
+            confirmLabel="Arquivar"
             destructive
             pending={archiveMutation.isPending}
             onConfirm={() => archiveMutation.mutate(archiveTarget.id)}
             onClose={() => setArchiveTarget(null)}
           >
-            Scheduled checks will stop and this domain will be hidden from the
-            list. Ranking history is preserved.
+            As verificações agendadas serão interrompidas e este domínio será
+            ocultado da lista. O histórico de posições é preservado.
           </ConfirmDialog>
         )}
       </Card>
@@ -271,7 +271,7 @@ function DomainRow({
         to="/p/$projectId/rank-tracking/$configId"
         params={{ projectId, configId: summary.id }}
         className="absolute inset-0 z-0"
-        aria-label={`Open ${summary.domain}`}
+        aria-label={`Abrir ${summary.domain}`}
       />
       <div className="min-w-0 flex-1 pointer-events-none">
         <p className="font-medium truncate">{summary.domain}</p>
@@ -290,22 +290,22 @@ function DomainRow({
           &middot; {devicesLabel(summary.devices)} &middot;{" "}
           {scheduleLabel(summary.scheduleInterval)}
           {summary.scheduleInterval !== "manual" && summary.nextCheckAt && (
-            <> &middot; Next: {formatNextCheck(summary.nextCheckAt)}</>
+            <> &middot; Próxima: {formatNextCheck(summary.nextCheckAt)}</>
           )}
           {summary.lastRunCompletedAt && (
             <>
               {" "}
-              &middot; Last:{" "}
+              &middot; Última:{" "}
               {parseDbTimestamp(
                 summary.lastRunCompletedAt,
-              ).toLocaleDateString()}
+              ).toLocaleDateString("pt-BR")}
               {summary.lastRunIncomplete && (
                 <Tooltip>
                   <TooltipTrigger
                     render={
                       // Above the row link, like the archive button.
                       <span
-                        aria-label="Last check incomplete"
+                        aria-label="Última verificação incompleta"
                         className="pointer-events-auto relative z-10 ml-1 inline-flex cursor-help align-text-bottom"
                       />
                     }
@@ -313,7 +313,7 @@ function DomainRow({
                     <Info className="size-3.5" aria-hidden />
                   </TooltipTrigger>
                   <TooltipContent>
-                    Some results from the last check are missing.
+                    Alguns resultados da última verificação estão ausentes.
                   </TooltipContent>
                 </Tooltip>
               )}
@@ -323,7 +323,7 @@ function DomainRow({
         {summary.lastSkipReason === "insufficient_credits" && (
           <div className="mt-1 flex items-center gap-2 text-xs text-destructive">
             <CircleAlert className="size-3" />
-            Scheduled check skipped: out of credits
+            Verificação agendada ignorada: sem créditos
             {/* Above the row link, like the archive button. */}
             <span className="pointer-events-auto relative z-10">
               <GetCreditsButton />
@@ -333,7 +333,7 @@ function DomainRow({
         {summary.lastSkipReason === "plan_required" && (
           <p className="flex items-center gap-1 text-xs text-warning">
             <AlertTriangle className="size-3" />
-            Scheduled check skipped — paid plan required
+            Verificação agendada ignorada — plano pago necessário
           </p>
         )}
       </div>
@@ -341,7 +341,7 @@ function DomainRow({
         {summary.keywordCount > 0 && (
           <div className="text-center">
             <p className="text-xs uppercase tracking-wide text-muted-foreground">
-              Keywords
+              Palavras-chave
             </p>
             <p className="font-mono font-medium">{summary.keywordCount}</p>
           </div>
@@ -351,8 +351,8 @@ function DomainRow({
         variant="ghost"
         size="icon-xs"
         className="relative z-10 text-muted-foreground hover:text-destructive"
-        title="Archive domain"
-        aria-label={`Archive ${summary.domain}`}
+        title="Arquivar domínio"
+        aria-label={`Arquivar ${summary.domain}`}
         onClick={(e) => {
           e.stopPropagation();
           e.preventDefault();
