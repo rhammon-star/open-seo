@@ -53,18 +53,20 @@ type PropertyGroup = {
 };
 
 function accountLabel(account: GooglePickerAccount) {
-  return account.email ?? `Google account · ${account.accountId.slice(-6)}`;
+  return account.email ?? `Conta do Google · ${account.accountId.slice(-6)}`;
 }
 
 function accountStatus(account: GooglePickerAccount, provider: "gsc" | "ga4") {
-  if (account.requiresReconnect) return "Connection expired";
+  if (account.requiresReconnect) return "Conexão expirada";
   if (account.unavailable) {
     return account.apiDisabled
-      ? "Search Console API isn't enabled"
-      : "Couldn't load properties";
+      ? "A API do Search Console não está ativada"
+      : "Não foi possível carregar as propriedades";
   }
   if (account.properties.length === 0) {
-    return provider === "gsc" ? "No websites found" : "No properties found";
+    return provider === "gsc"
+      ? "Nenhum site encontrado"
+      : "Nenhuma propriedade encontrada";
   }
   return null;
 }
@@ -86,7 +88,7 @@ export function GooglePropertyPicker({
   onSelect,
   onSave,
   saving,
-  saveLabel = "Save property",
+  saveLabel = "Salvar propriedade",
   onRetry,
   onReconnect,
   secondaryAction,
@@ -159,15 +161,15 @@ export function GooglePropertyPicker({
       {!emptyGsc || readOnly ? (
         <div className="space-y-4">
           {readOnly ? (
-            <p className="text-sm font-medium">Manage Google accounts</p>
+            <p className="text-sm font-medium">Gerenciar contas do Google</p>
           ) : (
             <div>
-              <p className="mb-2 text-sm font-medium">Choose property</p>
+              <p className="mb-2 text-sm font-medium">Escolher propriedade</p>
               {loading ? (
-                <Spinner size="sm" label="Loading properties…" />
+                <Spinner size="sm" label="Carregando propriedades…" />
               ) : error ? (
                 <QueryError
-                  fallback="Couldn't load properties."
+                  fallback="Não foi possível carregar as propriedades."
                   onRetry={onRetry}
                 />
               ) : (
@@ -192,15 +194,15 @@ export function GooglePropertyPicker({
                 >
                   <ComboboxInput
                     className="w-full"
-                    placeholder="Select a property…"
-                    aria-label="Search properties"
+                    placeholder="Selecione uma propriedade…"
+                    aria-label="Buscar propriedades"
                     disabled={saving}
                   />
                   <ComboboxContent>
                     <ComboboxEmpty>
                       {options.length > 0
-                        ? "No matching properties."
-                        : "No properties available. Check the Google accounts below."}
+                        ? "Nenhuma propriedade correspondente."
+                        : "Nenhuma propriedade disponível. Verifique as contas do Google abaixo."}
                     </ComboboxEmpty>
                     <ComboboxList>
                       {(group: PropertyGroup) => (
@@ -230,8 +232,8 @@ export function GooglePropertyPicker({
                                   {!option.selectable ? (
                                     <span className="block text-xs">
                                       {provider === "gsc"
-                                        ? "Ask the property owner for Full access, or verify ownership in Search Console."
-                                        : "No verified access"}
+                                        ? "Peça acesso total ao proprietário da propriedade ou verifique a propriedade no Search Console."
+                                        : "Sem acesso verificado"}
                                     </span>
                                   ) : null}
                                 </span>
@@ -248,7 +250,7 @@ export function GooglePropertyPicker({
           )}
           <div className="space-y-1">
             <p className="text-xs font-medium text-muted-foreground">
-              Google accounts
+              Contas do Google
             </p>
             {accounts.map((account) => {
               const label = accountLabel(account);
@@ -272,7 +274,7 @@ export function GooglePropertyPicker({
                           rel="noopener noreferrer"
                           className="underline underline-offset-4"
                         >
-                          How to enable it ↗
+                          Como ativar ↗
                         </a>
                       </>
                     ) : null}
@@ -283,20 +285,20 @@ export function GooglePropertyPicker({
                         variant="ghost"
                         size="xs"
                         onClick={onReconnect}
-                        aria-label={`Reconnect ${label}`}
+                        aria-label={`Reconectar ${label}`}
                         disabled={linking}
                         aria-busy={linking}
                       >
-                        {linking ? "Opening Google…" : "Reconnect"}
+                        {linking ? "Abrindo o Google…" : "Reconectar"}
                       </Button>
                     ) : account.unavailable ? (
                       <Button
                         variant="ghost"
                         size="xs"
                         onClick={onRetry}
-                        aria-label={`Retry ${label}`}
+                        aria-label={`Tentar novamente ${label}`}
                       >
-                        Try again
+                        Tentar novamente
                       </Button>
                     ) : null}
                     <Button
@@ -305,9 +307,9 @@ export function GooglePropertyPicker({
                       className="text-destructive"
                       disabled={saving}
                       onClick={() => setRemoving(account)}
-                      aria-label={`Remove ${label}`}
+                      aria-label={`Remover ${label}`}
                     >
-                      Remove
+                      Remover
                     </Button>
                   </span>
                 </div>
@@ -322,7 +324,7 @@ export function GooglePropertyPicker({
               pending={linking}
             >
               {linking ? null : <Plus className="size-4" />}
-              {linking ? "Opening Google…" : "Add Google account"}
+              {linking ? "Abrindo o Google…" : "Adicionar conta do Google"}
             </Button>
             {provider === "gsc" &&
             !loading &&
@@ -331,14 +333,14 @@ export function GooglePropertyPicker({
               (account) => accountStatus(account, provider) !== null,
             ) ? (
               <p className="text-xs text-muted-foreground">
-                Having trouble?{" "}
+                Com problemas?{" "}
                 <a
                   href={GSC_SETUP_GUIDE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline underline-offset-4"
                 >
-                  Setup guide ↗
+                  Guia de configuração ↗
                 </a>
               </p>
             ) : null}
@@ -351,7 +353,7 @@ export function GooglePropertyPicker({
         <div className="flex flex-wrap items-center gap-1">
           {readOnly ? null : (
             <Button size="sm" onClick={onSave} disabled={!canSave || saving}>
-              {saving ? "Saving…" : saveLabel}
+              {saving ? "Salvando…" : saveLabel}
             </Button>
           )}
           {secondaryAction ? (

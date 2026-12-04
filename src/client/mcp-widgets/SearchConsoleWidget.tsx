@@ -150,7 +150,7 @@ export function SearchConsoleWidget({
         throw new Error(
           result.content
             ?.flatMap((item) => (item.type === "text" ? [item.text] : []))
-            .join("\n") || "Could not save keywords.",
+            .join("\n") || "Não foi possível salvar as palavras-chave.",
         );
       setSaved(true);
       setSelected(new Set());
@@ -161,9 +161,9 @@ export function SearchConsoleWidget({
   return (
     <section className="space-y-3">
       <div>
-        <h1 className="text-2xl font-semibold">Search Performance</h1>
+        <h1 className="text-2xl font-semibold">Desempenho de busca</h1>
         <p className="break-all text-sm text-muted-foreground">
-          {data.siteUrl} · {data.startDate} to {data.endDate}
+          {data.siteUrl} · {data.startDate} a {data.endDate}
         </p>
       </div>
       {previous && (
@@ -178,7 +178,7 @@ export function SearchConsoleWidget({
           disabled={busy}
         >
           <ArrowLeft />
-          Back to results
+          Voltar aos resultados
         </Button>
       )}
       <div className="overflow-hidden rounded-xl border border-border bg-card">
@@ -186,13 +186,13 @@ export function SearchConsoleWidget({
           <Tabs value={view} onValueChange={changeView}>
             <TabsList variant="line" className="max-w-full flex-wrap">
               <TabsTrigger value={View.Striking} disabled={busy}>
-                Striking distance
+                Perto do topo
               </TabsTrigger>
               <TabsTrigger value={View.Queries} disabled={busy}>
-                Queries
+                Consultas
               </TabsTrigger>
               <TabsTrigger value={View.Pages} disabled={busy}>
-                Pages
+                Páginas
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -200,13 +200,13 @@ export function SearchConsoleWidget({
         <div className="flex flex-wrap items-center gap-2 border-b border-border p-3">
           <Input
             className="h-8 w-48"
-            aria-label="Filter returned rows"
-            placeholder="Filter returned rows…"
+            aria-label="Filtrar linhas retornadas"
+            placeholder="Filtrar linhas retornadas…"
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
           />
           <span className="text-xs text-muted-foreground">
-            {matching.length} of {rows.length} returned rows
+            {matching.length} de {rows.length} linhas retornadas
           </span>
         </div>
         <SearchConsoleTable
@@ -220,8 +220,8 @@ export function SearchConsoleWidget({
         {!matching.length && (
           <p className="p-5 text-sm text-muted-foreground">
             {rows.length
-              ? "No rows match this filter."
-              : "No Search Console rows in this scope. Try another range or view."}
+              ? "Nenhuma linha corresponde a este filtro."
+              : "Nenhuma linha do Search Console neste escopo. Tente outro período ou visualização."}
           </p>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-3">
@@ -248,7 +248,7 @@ export function SearchConsoleWidget({
                 request({ ...input, startRow: 0 }, () => setPageHistory([]))
               }
             >
-              First page
+              Primeira página
             </Button>
             <Button
               variant="outline"
@@ -261,7 +261,7 @@ export function SearchConsoleWidget({
                 setPageHistory((history) => history.slice(0, -1));
               }}
             >
-              Previous page
+              Página anterior
             </Button>
             <Button
               variant="outline"
@@ -274,20 +274,23 @@ export function SearchConsoleWidget({
                 )
               }
             >
-              Next page
+              Próxima página
             </Button>
           </div>
         </div>
       </div>
       {selection.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3">
-          <span className="mr-auto text-sm">{selection.length} selected</span>
+          <span className="mr-auto text-sm">
+            {selection.length}{" "}
+            {selection.length === 1 ? "selecionada" : "selecionadas"}
+          </span>
           <Button
             variant="ghost"
             disabled={busy}
             onClick={() => setSelected(new Set())}
           >
-            Clear
+            Limpar
           </Button>
           <Button
             variant="outline"
@@ -295,11 +298,11 @@ export function SearchConsoleWidget({
             onClick={() => setConfirmSave(true)}
           >
             <Save />
-            Save keywords
+            Salvar palavras-chave
           </Button>
           {keywords.length > 100 && (
             <p className="w-full text-xs text-muted-foreground">
-              Select at most 100 unique queries to save at once.
+              Selecione no máximo 100 consultas únicas para salvar de uma vez.
             </p>
           )}
         </div>
@@ -307,26 +310,26 @@ export function SearchConsoleWidget({
       {confirmSave && selection.length > 0 && (
         <div className="space-y-3 rounded-xl border border-border bg-card p-4">
           <p className="text-sm">
-            Save these queries to this project’s keywords? No tags or rank
-            tracking will be added.
+            Salvar estas consultas nas palavras-chave deste projeto? Nenhuma tag
+            nem monitoramento de posições será adicionado.
           </p>
           <div className="flex gap-2">
             <Button pending={busy} onClick={save}>
-              Confirm save ({keywords.length})
+              Confirmar salvamento ({keywords.length})
             </Button>
             <Button
               variant="ghost"
               disabled={busy}
               onClick={() => setConfirmSave(false)}
             >
-              Cancel
+              Cancelar
             </Button>
           </div>
         </div>
       )}
       {saved && (
         <p role="status" className="text-sm">
-          Keywords saved to OpenSEO.
+          Palavras-chave salvas no OpenSEO.
         </p>
       )}
       {rows.length > 0 && (
@@ -334,7 +337,7 @@ export function SearchConsoleWidget({
           disabled={busy}
           onClick={() =>
             host.ask(
-              "Use this Search Console selection to recommend which page to improve and a concrete next step. Read the page before proposing edits; do not change the website.",
+              "Use esta seleção do Search Console para recomendar qual página melhorar e um próximo passo concreto. Leia a página antes de propor edições; não altere o site.",
               {
                 projectId: input.projectId,
                 siteUrl: data.siteUrl,
@@ -349,8 +352,8 @@ export function SearchConsoleWidget({
         >
           <MessageSquare />
           {host.clientName
-            ? `Ask ${host.clientName} for a plan`
-            : "Ask for a plan"}
+            ? `Pedir um plano ao ${host.clientName}`
+            : "Pedir um plano"}
         </Button>
       )}
     </section>

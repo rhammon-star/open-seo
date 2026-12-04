@@ -42,7 +42,7 @@ function Widget() {
             disabled={!host.isConnected || host.action.isPending}
             onClick={() => host.open(appUrl)}
           >
-            Open in OpenSEO
+            Abrir no OpenSEO
             <ExternalLink />
           </Button>
         )}
@@ -57,7 +57,7 @@ function Widget() {
       {!snapshot && !host.error ? (
         <div role="status" aria-busy="true" className="space-y-3">
           <span className="text-sm text-muted-foreground">
-            Loading OpenSEO results…
+            Carregando resultados do OpenSEO…
           </span>
           <Skeleton className="h-10" />
           <Skeleton className="h-24" />
@@ -68,8 +68,8 @@ function Widget() {
         <SerpWidget host={host} data={serp.data} />
       ) : snapshot ? (
         <p role="alert">
-          Could not read these results. Ask your assistant to run the OpenSEO
-          tool again.
+          Não foi possível ler estes resultados. Peça ao seu assistente para
+          executar a ferramenta do OpenSEO novamente.
         </p>
       ) : null}
       {host.notice && (

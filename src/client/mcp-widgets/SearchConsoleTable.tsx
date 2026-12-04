@@ -11,6 +11,14 @@ import {
 import { safeHttpUrl } from "@/shared/safe-url";
 import type { SearchConsoleData } from "@/shared/mcp-contracts";
 
+const DIMENSION_LABELS: Record<string, string> = {
+  query: "Consulta",
+  page: "Página",
+  country: "País",
+  device: "Dispositivo",
+  date: "Data",
+};
+
 type Row = NonNullable<SearchConsoleData["rows"]>[number] & { index: number };
 
 export function SearchConsoleTable({
@@ -30,17 +38,20 @@ export function SearchConsoleTable({
 }) {
   const queryIndex = dimensions.indexOf("query");
   const pageIndex = dimensions.indexOf("page");
-  const number = new Intl.NumberFormat("en-US");
+  const number = new Intl.NumberFormat("pt-BR");
   return (
     <Table>
       <TableHeader>
         <TableRow>
           {queryIndex >= 0 && <TableHead className="w-8" />}
-          <TableHead>{dimensions.join(" / ") || "Result"}</TableHead>
-          <TableHead className="text-right">Impressions</TableHead>
-          <TableHead className="text-right">Clicks</TableHead>
+          <TableHead>
+            {dimensions.map((d) => DIMENSION_LABELS[d] ?? d).join(" / ") ||
+              "Resultado"}
+          </TableHead>
+          <TableHead className="text-right">Impressões</TableHead>
+          <TableHead className="text-right">Cliques</TableHead>
           <TableHead className="text-right">CTR</TableHead>
-          <TableHead className="text-right">Position</TableHead>
+          <TableHead className="text-right">Posição</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -53,7 +64,7 @@ export function SearchConsoleTable({
               <TableCell>
                 <Checkbox
                   checked={selected.has(row.index)}
-                  aria-label={`Select ${row.keys?.[queryIndex]}`}
+                  aria-label={`Selecionar ${row.keys?.[queryIndex]}`}
                   onCheckedChange={(checked) =>
                     setSelected((current) => {
                       const next = new Set(current);
