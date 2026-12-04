@@ -26,8 +26,8 @@ type TrackerData = Awaited<ReturnType<typeof getLocalTracker>>;
 function checkDurationLabel(keywords: number, points: number) {
   const seconds = keywords * Math.ceil(points / 6) * 5;
   return seconds < 60
-    ? "under a minute"
-    : `about ${Math.ceil(seconds / 60)} minute${seconds > 60 ? "s" : ""}`;
+    ? "menos de um minuto"
+    : `cerca de ${Math.ceil(seconds / 60)} minuto${seconds > 60 ? "s" : ""}`;
 }
 
 export function LocalTrackerDetail({
@@ -50,7 +50,7 @@ export function LocalTrackerDetail({
         : false,
   });
   return (
-    <QueryState query={query} errorFallback="Failed to load local tracking">
+    <QueryState query={query} errorFallback="Falha ao carregar o monitoramento local">
       {(data) => (
         <TrackerContent
           projectId={projectId}
@@ -124,7 +124,7 @@ function TrackerContent({
             <h2 className="text-lg font-semibold">{tracker.title}</h2>
             <p className="text-xs text-muted-foreground">{tracker.address}</p>
             <p className="text-xs text-muted-foreground">
-              {localAreaLabel(tracker)} · Mobile
+              {localAreaLabel(tracker)} · Celular
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -135,7 +135,7 @@ function TrackerContent({
               onClick={() => setManagingKeywords(true)}
             >
               <Pencil data-icon="inline-start" />
-              Manage keywords
+              Gerenciar palavras-chave
             </Button>
             <Button
               size="sm"
@@ -144,7 +144,7 @@ function TrackerContent({
               onClick={() => setConfirm(crypto.randomUUID())}
             >
               <Play data-icon="inline-start" />
-              {active ? "Checking rankings…" : "Check rankings"}
+              {active ? "Verificando posições…" : "Verificar posições"}
             </Button>
           </div>
         </div>
@@ -152,18 +152,19 @@ function TrackerContent({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border px-4 py-2 text-sm text-muted-foreground">
             <Spinner className="size-3.5 text-primary" />
             <span>
-              Checking {estimate.keywords} keyword
-              {estimate.keywords === 1 ? "" : "s"} across {estimate.points}{" "}
-              points · {searchesDone}/{estimate.searches} searches
+              Verificando {estimate.keywords}{" "}
+              {estimate.keywords === 1 ? "palavra-chave" : "palavras-chave"} em{" "}
+              {estimate.points} pontos · {searchesDone}/{estimate.searches}{" "}
+              buscas
             </span>
             <Progress
               className="w-24"
-              aria-label="Ranking check progress"
+              aria-label="Progresso da verificação de posições"
               value={searchesDone}
               max={estimate.searches}
             />
             <span>
-              Usually takes{" "}
+              Costuma levar{" "}
               {checkDurationLabel(estimate.keywords, estimate.points)}
             </span>
           </div>
@@ -173,7 +174,7 @@ function TrackerContent({
             <QueryError
               fallback={
                 failed.error ??
-                "The last check returned no rankings. Earlier results are shown below."
+                "A última verificação não retornou posições. Os resultados anteriores são exibidos abaixo."
               }
             />
           </div>
@@ -197,12 +198,12 @@ function TrackerContent({
                 {
                   value: "latest",
                   icon: <List className="size-3.5" />,
-                  label: "Latest",
+                  label: "Mais recente",
                 },
                 {
                   value: "history",
                   icon: <CalendarDays className="size-3.5" />,
-                  label: "History",
+                  label: "Histórico",
                 },
               ]}
               value={history ? "history" : "latest"}
@@ -215,11 +216,12 @@ function TrackerContent({
             />
           )}
           <span className="text-sm text-muted-foreground">
-            {keywords.length} keyword{keywords.length === 1 ? "" : "s"}
+            {keywords.length}{" "}
+            {keywords.length === 1 ? "palavra-chave" : "palavras-chave"}
           </span>
           {history && (
             <span className="ml-auto text-xs text-muted-foreground">
-              Average rank where found
+              Posição média onde encontrado
             </span>
           )}
         </div>
@@ -250,16 +252,17 @@ function TrackerContent({
       )}
       {confirm && (
         <ConfirmDialog
-          title={`Check ${estimate.keywords} keyword${estimate.keywords === 1 ? "" : "s"}?`}
-          confirmLabel="Run now"
+          title={`Verificar ${estimate.keywords} ${estimate.keywords === 1 ? "palavra-chave" : "palavras-chave"}?`}
+          confirmLabel="Executar agora"
           pending={start.isPending}
           onConfirm={() => start.mutate(confirm)}
           onClose={() => setConfirm(null)}
         >
-          {estimate.keywords} keyword{estimate.keywords === 1 ? "" : "s"}{" "}
-          &times; {estimate.points} grid points = {estimate.searches} Google
-          Maps searches on mobile, taking{" "}
-          {checkDurationLabel(estimate.keywords, estimate.points)}. Costs up to{" "}
+          {estimate.keywords}{" "}
+          {estimate.keywords === 1 ? "palavra-chave" : "palavras-chave"}{" "}
+          &times; {estimate.points} pontos da grade = {estimate.searches} buscas
+          no Google Maps no celular, levando{" "}
+          {checkDurationLabel(estimate.keywords, estimate.points)}. Custa até{" "}
           <span className="font-mono font-semibold text-foreground">
             {/* Credits are $0.001, so three decimals show the exact maximum. */}
             {estimate.costUsd.toLocaleString("en-US", {

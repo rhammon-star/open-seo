@@ -66,10 +66,12 @@ export function TrackRankingsMenu({
       });
       const skipped = queries.length - result.added;
       toast.success(
-        `Tracking ${result.added} new keyword${result.added === 1 ? "" : "s"}${skipped > 0 ? ` (${skipped} already tracked, too long, or over the limit)` : ""}`,
+        `Monitorando ${result.added} ${result.added === 1 ? "nova palavra-chave" : "novas palavras-chave"}${skipped > 0 ? ` (${skipped} ${skipped === 1 ? "já monitorada, longa demais ou acima do limite" : "já monitoradas, longas demais ou acima do limite"})` : ""}`,
       );
       if (result.checkScheduledSoon) {
-        toast.info("The scheduled check within the hour covers these keywords");
+        toast.info(
+          "A verificação agendada na próxima hora já inclui estas palavras-chave",
+        );
       }
       onAdded();
     },
@@ -81,7 +83,7 @@ export function TrackRankingsMenu({
         render={<Button variant="ghost" size="sm" pending={add.isPending} />}
       >
         {add.isPending ? null : <LineChart data-icon="inline-start" />}
-        Track rankings
+        Monitorar posições
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="end" className="w-72">
         {configs.length === 0 ? (
@@ -92,12 +94,14 @@ export function TrackRankingsMenu({
             }
           >
             {configsQuery.isLoading
-              ? "Loading rank trackers…"
-              : "Set up rank tracking first"}
+              ? "Carregando monitores de posições…"
+              : "Configure o monitoramento de posições primeiro"}
           </DropdownMenuItem>
         ) : (
           <>
-            <DropdownMenuLabel>Add to rank tracker</DropdownMenuLabel>
+            <DropdownMenuLabel>
+              Adicionar ao monitor de posições
+            </DropdownMenuLabel>
             {configs.map((config) => (
               <DropdownMenuItem
                 key={config.id}
