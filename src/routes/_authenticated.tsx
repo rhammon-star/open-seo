@@ -29,8 +29,8 @@ function AuthenticatedShellLayout() {
     return (
       <AuthPageShell>
         <AuthPageCard
-          title="Not available"
-          helperText="This page isn't available right now."
+          title="Não disponível"
+          helperText="Esta página não está disponível no momento."
         >
           <Button
             nativeButton={false}
@@ -38,7 +38,7 @@ function AuthenticatedShellLayout() {
             variant="secondary"
             className="w-full"
           >
-            Back to OpenSEO
+            Voltar para o OpenSEO
           </Button>
         </AuthPageCard>
       </AuthPageShell>

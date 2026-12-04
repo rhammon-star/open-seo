@@ -160,14 +160,14 @@ function SubscribePage() {
         const wanted = TIERS[requestedPlan].offer;
         toast.info(
           paidPlanId === wanted.planId
-            ? `You're already on the ${wanted.name}`
-            : `You're on the ${paidPlanName}`,
+            ? `Você já está no plano ${wanted.name}`
+            : `Você está no plano ${paidPlanName}`,
           {
             id: "subscribe-plan-switch",
             description:
               paidPlanId === wanted.planId
                 ? undefined
-                : `To switch to the ${wanted.name}, email ${SUPPORT_EMAIL}.`,
+                : `Para mudar para o plano ${wanted.name}, envie um e-mail para ${SUPPORT_EMAIL}.`,
             duration: 10_000,
           },
         );
@@ -202,17 +202,17 @@ function SubscribePage() {
       <StatusScreen
         logo
         size="sm"
-        title="Finalizing your subscription…"
+        title="Finalizando sua assinatura…"
         pending
-        description="This usually takes a few seconds."
+        description="Isso geralmente leva alguns segundos."
         footer={
           <>
-            Taking longer?{" "}
+            Demorando mais que o esperado?{" "}
             <a
               className="underline underline-offset-2 hover:text-foreground"
               href={`mailto:${SUPPORT_EMAIL}`}
             >
-              Email {SUPPORT_EMAIL}
+              Envie um e-mail para {SUPPORT_EMAIL}
             </a>
             .
           </>
@@ -223,10 +223,10 @@ function SubscribePage() {
 
   if (subscribeRouteState === "error") {
     return (
-      <StatusScreen logo title="Billing unavailable" size="sm">
+      <StatusScreen logo title="Cobrança indisponível" size="sm">
         <QueryError
           cause={accountQuery.error}
-          fallback="We couldn't verify your billing status right now. Please try again."
+          fallback="Não foi possível verificar o status da sua cobrança agora. Tente novamente."
           onRetry={() => void accountQuery.refetch()}
           isRetrying={accountQuery.isFetching}
         />
@@ -244,7 +244,7 @@ function SubscribePage() {
       setError(
         getStandardErrorMessage(
           err,
-          "We couldn't start the checkout. Please try again.",
+          "Não foi possível iniciar o checkout. Tente novamente.",
         ),
       );
       setAttachingPlan(null);
@@ -274,13 +274,13 @@ function SubscribePage() {
         />
         <h1 className="text-xl font-semibold">
           {isUpgradeFlow
-            ? "Upgrade your plan"
+            ? "Faça upgrade do seu plano"
             : firstName
-              ? `Welcome to OpenSEO, ${firstName}!`
-              : "Welcome to OpenSEO!"}
+              ? `Boas-vindas ao OpenSEO, ${firstName}!`
+              : "Boas-vindas ao OpenSEO!"}
         </h1>
         <p className="text-sm text-muted-foreground">
-          SEO on your terms. All your SEO tools in one place at a fair price.
+          SEO do seu jeito. Todas as suas ferramentas de SEO em um só lugar a um preço justo.
         </p>
       </div>
 
@@ -293,19 +293,19 @@ function SubscribePage() {
           if (next[0]) setYearly(next[0] === "yearly");
         }}
         className="mx-auto"
-        aria-label="Billing period"
+        aria-label="Período de cobrança"
       >
         <ToggleGroupItem
           value="monthly"
           className="px-4 aria-pressed:bg-primary/15 aria-pressed:text-primary"
         >
-          Monthly
+          Mensal
         </ToggleGroupItem>
         <ToggleGroupItem
           value="yearly"
           className="px-4 aria-pressed:bg-primary/15 aria-pressed:text-primary"
         >
-          Yearly (2 months free)
+          Anual (2 meses grátis)
         </ToggleGroupItem>
       </ToggleGroup>
 
@@ -322,7 +322,7 @@ function SubscribePage() {
                 description={description}
                 priceLabel={
                   yearly
-                    ? `$${annualPriceUsd.toLocaleString()}/year`
+                    ? `$${annualPriceUsd.toLocaleString("pt-BR")}/ano`
                     : undefined
                 }
                 features={[...features, monthlyCreditsFeature(offer)]}
@@ -341,7 +341,7 @@ function SubscribePage() {
                         : void handleSubscribe(tier)
                     }
                   >
-                    {attachingPlan === tier ? "Redirecting..." : "Subscribe"}
+                    {attachingPlan === tier ? "Redirecionando..." : "Assinar"}
                   </Button>
                 ) : null}
               </PlanOfferCard>
@@ -357,8 +357,8 @@ function SubscribePage() {
         ) : null}
         {canManageBilling ? null : (
           <p className="text-center text-sm text-muted-foreground">
-            Only the organization owner can subscribe. Ask them to upgrade this
-            organization.
+            Apenas o proprietário da organização pode assinar. Peça a ele para
+            fazer upgrade desta organização.
           </p>
         )}
         <PlanGuarantee />
@@ -372,14 +372,14 @@ function SubscribePage() {
               captureClientEvent("billing:pricing_estimator_click")
             }
           >
-            How far do usage credits go? <span aria-hidden="true">&#8599;</span>
+            Quanto rendem os créditos de uso? <span aria-hidden="true">&#8599;</span>
           </a>
         </p>
       </div>
 
       <div className="mx-auto max-w-sm text-center space-y-2">
         <p className="text-sm text-muted-foreground">
-          Questions? Email{" "}
+          Dúvidas? Envie um e-mail para{" "}
           <a
             className="underline underline-offset-2 hover:text-foreground"
             href={`mailto:${SUPPORT_EMAIL}`}
@@ -395,7 +395,7 @@ function SubscribePage() {
             onClick={() => void navigate({ to: "/", replace: true })}
           >
             <ArrowRight className="size-3.5 rotate-180" />
-            Back to app
+            Voltar para o app
           </Button>
         ) : null}
       </div>

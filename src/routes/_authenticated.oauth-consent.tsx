@@ -31,13 +31,13 @@ export const Route = createFileRoute("/_authenticated/oauth-consent")({
 const SCOPES = [
   {
     icon: Database,
-    label: "Read your OpenSEO data",
-    description: "Projects, keyword reports, and audit results.",
+    label: "Ler seus dados do OpenSEO",
+    description: "Projetos, relatórios de palavras-chave e resultados de auditoria.",
   },
   {
     icon: KeyRound,
-    label: "Act on your behalf via MCP",
-    description: "Run tools and save results in this workspace.",
+    label: "Agir em seu nome via MCP",
+    description: "Executar ferramentas e salvar resultados neste espaço de trabalho.",
   },
 ];
 
@@ -97,7 +97,7 @@ function OAuthConsentPage() {
       } = await response.json();
 
       if (!response.ok) {
-        setError(data.error ?? "Unable to complete authorization.");
+        setError(data.error ?? "Não foi possível concluir a autorização.");
       } else if (data.redirectTo) {
         window.location.assign(data.redirectTo);
         // An app link like claude:// hands off to the desktop app and leaves
@@ -105,10 +105,10 @@ function OAuthConsentPage() {
         if (/^https?:/i.test(data.redirectTo)) return;
         setAppRedirectUrl(data.redirectTo);
       } else {
-        setError("Authorization response did not include a redirect URL.");
+        setError("A resposta de autorização não incluiu uma URL de redirecionamento.");
       }
     } catch {
-      setError("We couldn't reach OpenSEO. Please try again.");
+      setError("Não foi possível conectar ao OpenSEO. Tente novamente.");
     }
     setPendingAction(null);
   }
@@ -122,10 +122,10 @@ function OAuthConsentPage() {
           className="size-10 rounded-lg"
         />
         <CardTitle className="mt-5 text-xl">
-          <h1>Authorize MCP access</h1>
+          <h1>Autorizar acesso MCP</h1>
         </CardTitle>
         <p className="mt-2 text-sm text-muted-foreground">
-          An MCP client is requesting access to your OpenSEO workspace.
+          Um cliente MCP está solicitando acesso ao seu espaço de trabalho no OpenSEO.
         </p>
       </CardHeader>
       <CardContent>
@@ -135,7 +135,7 @@ function OAuthConsentPage() {
             <User className="size-4" />
           </div>
           <div className="flex-1">
-            <div className="text-xs text-muted-foreground">Signed in as</div>
+            <div className="text-xs text-muted-foreground">Conectado como</div>
             <div className="font-medium">{session?.user.email}</div>
           </div>
         </div>
@@ -148,7 +148,7 @@ function OAuthConsentPage() {
               <Building2 className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-xs text-muted-foreground">Workspace</div>
+              <div className="text-xs text-muted-foreground">Espaço de trabalho</div>
               <Select
                 items={organizations.map((organization) => ({
                   value: organization.organizationId,
@@ -167,7 +167,7 @@ function OAuthConsentPage() {
               >
                 <SelectTrigger
                   size="sm"
-                  aria-label="Workspace"
+                  aria-label="Espaço de trabalho"
                   className="mt-0.5 w-full font-medium"
                 >
                   <SelectValue />
@@ -189,7 +189,7 @@ function OAuthConsentPage() {
 
         <div className="mt-6">
           <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            This will allow it to
+            Isso permitirá que ele
           </div>
           <ul className="mt-3 space-y-3">
             {SCOPES.map((scope) => (
@@ -215,14 +215,14 @@ function OAuthConsentPage() {
         {appRedirectUrl ? (
           <div className="mt-8 text-center">
             <p className="text-sm text-muted-foreground">
-              Opening your app... Didn't open?
+              Abrindo seu aplicativo... Não abriu?
             </p>
             <Button
               className="mt-3 w-full"
               nativeButton={false}
               render={<a href={appRedirectUrl} />}
             >
-              Open app
+              Abrir aplicativo
             </Button>
           </div>
         ) : (
@@ -235,7 +235,7 @@ function OAuthConsentPage() {
               disabled={pendingAction !== null}
               onClick={() => void respond(false)}
             >
-              {pendingAction === "cancel" ? "Canceling..." : "Cancel"}
+              {pendingAction === "cancel" ? "Cancelando..." : "Cancelar"}
             </Button>
             <Button
               type="button"
@@ -244,13 +244,13 @@ function OAuthConsentPage() {
               disabled={pendingAction !== null || switchWorkspace.isPending}
               onClick={() => void respond(true)}
             >
-              {pendingAction === "authorize" ? "Authorizing..." : "Authorize"}
+              {pendingAction === "authorize" ? "Autorizando..." : "Autorizar"}
             </Button>
           </div>
         )}
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          You can disconnect it anytime in Settings under Connected agents.
+          Você pode desconectá-lo a qualquer momento em Configurações em Agentes conectados.
         </p>
       </CardContent>
     </Card>

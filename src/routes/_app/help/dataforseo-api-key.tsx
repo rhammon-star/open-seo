@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_app/help/dataforseo-api-key")({
 function DataforseoApiKeyHelpPage() {
   const requestStep = (
     <li>
-      Go to{" "}
+      Acesse{" "}
       <a
         className={helpLinkClassName}
         href={DATAFORSEO_API_ACCESS_URL}
@@ -23,33 +23,33 @@ function DataforseoApiKeyHelpPage() {
       >
         DataForSEO API Access
       </a>{" "}
-      and request API credentials by email.
+      e solicite suas credenciais de API por e-mail.
     </li>
   );
   const encodeStep = (
     <li>
-      Base64 encode your DataForSEO login and API password in this format:
+      Codifique em Base64 seu login e senha de API do DataForSEO neste formato:
       <CommandBlock command="printf '%s' 'YOUR_LOGIN:YOUR_PASSWORD' | base64" />
     </li>
   );
   return (
     <SecretHelpPage
-      title="Set up your DataForSEO API key"
+      title="Configure sua chave de API do DataForSEO"
       intro={
         <>
-          OpenSEO needs the <code>DATAFORSEO_API_KEY</code> secret before
-          keyword, domain, and SEO data workflows can run.
+          O OpenSEO precisa do segredo <code>DATAFORSEO_API_KEY</code> antes de
+          poder executar fluxos de palavras-chave, domínios e dados de SEO.
         </>
       }
-      everyAppIntro="OpenSEO's keyword, domain, backlink and rank data comes from DataForSEO. On Every App the gateway holds the key once, for every app."
+      everyAppIntro="Os dados de palavras-chave, domínio, backlinks e posições do OpenSEO vêm do DataForSEO. No Every App, o gateway armazena a chave uma única vez para todos os aplicativos."
       secretName="DATAFORSEO_API_KEY"
       steps={
         <>
           {requestStep}
           {encodeStep}
           <li>
-            Save the output as the <code>DATAFORSEO_API_KEY</code> secret in
-            your environment.
+            Salve o resultado como o segredo <code>DATAFORSEO_API_KEY</code> no
+            seu ambiente.
           </li>
         </>
       }
@@ -58,17 +58,17 @@ function DataforseoApiKeyHelpPage() {
           {requestStep}
           {encodeStep}
           <li>
-            An owner or admin runs this from the Every App checkout and pastes
-            the value:
+            Um proprietário ou administrador executa isto no checkout do Every
+            App e cola o valor:
             <CommandBlock command="pnpm everyapp secret set DATAFORSEO_API_KEY" />
           </li>
-          <li>Reload OpenSEO: it uses the key on its next request.</li>
+          <li>Recarregue o OpenSEO: ele usará a chave na próxima requisição.</li>
         </>
       }
-      dashboardPasteStep="Paste the base64 value from the terminal command above and save."
+      dashboardPasteStep="Cole o valor em base64 obtido pelo comando de terminal acima e salve."
       terminalPromptHint={
         <>
-          Use the base64 value of <code>login:password</code> when prompted.
+          Use o valor em base64 de <code>login:password</code> quando solicitado.
         </>
       }
     />

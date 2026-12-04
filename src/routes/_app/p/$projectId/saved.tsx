@@ -237,11 +237,11 @@ function SavedKeywordsPage() {
         count: result.deletedCount,
       });
       toast.success(
-        `${result.deletedCount} keyword${result.deletedCount !== 1 ? "s" : ""} removed`,
+        `${result.deletedCount} ${result.deletedCount === 1 ? "palavra-chave removida" : "palavras-chave removidas"}`,
       );
     },
     onError: (error) => {
-      setRemoveError(getStandardErrorMessage(error, "Remove failed."));
+      setRemoveError(getStandardErrorMessage(error, "Falha ao remover."));
     },
   });
 
@@ -264,7 +264,7 @@ function SavedKeywordsPage() {
       setShowTagModal(false);
       void invalidateSavedKeywords();
       toast.success(
-        `Updated tags for ${result.taggedCount} keyword${result.taggedCount !== 1 ? "s" : ""}`,
+        `Tags atualizadas para ${result.taggedCount} ${result.taggedCount === 1 ? "palavra-chave" : "palavras-chave"}`,
       );
     },
   });
@@ -274,7 +274,7 @@ function SavedKeywordsPage() {
     onSuccess: (result) => {
       void invalidateSavedKeywords();
       toast.success(
-        `Updated stats for ${result.updated} keyword${result.updated !== 1 ? "s" : ""}`,
+        `Estatísticas atualizadas para ${result.updated} ${result.updated === 1 ? "palavra-chave" : "palavras-chave"}`,
       );
     },
   });
@@ -327,7 +327,7 @@ function SavedKeywordsPage() {
         {savedKeywordsQuery.isError ? (
           <QueryError
             error={savedKeywordsQuery.error}
-            fallback="Failed to load saved keywords."
+            fallback="Falha ao carregar palavras-chave salvas."
             onRetry={() => void savedKeywordsQuery.refetch()}
             isRetrying={isFetching}
           />
@@ -387,9 +387,9 @@ function SavedKeywordsPage() {
               .then(
                 () =>
                   toast.success(
-                    `${selectedCount} keyword${selectedCount !== 1 ? "s" : ""} copied`,
+                    `${selectedCount} ${selectedCount === 1 ? "palavra-chave copiada" : "palavras-chave copiadas"}`,
                   ),
-                () => toast.error("Could not copy to clipboard"),
+                () => toast.error("Não foi possível copiar para a área de transferência"),
               );
           }}
           onOpenTags={() => setShowTagModal(true)}

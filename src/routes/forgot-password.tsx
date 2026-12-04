@@ -14,7 +14,7 @@ import { getSignInSearch, normalizeAuthRedirect } from "@/lib/auth-redirect";
 import { z } from "zod";
 
 const forgotPasswordSchema = z.object({
-  email: z.string().trim().email("Enter a valid email address."),
+  email: z.string().trim().email("Insira um endereço de e-mail válido."),
 });
 
 export const Route = createFileRoute("/forgot-password")({
@@ -50,7 +50,7 @@ function ForgotPasswordPage() {
         if (result.error) {
           formApi.setErrorMap({
             onSubmit: {
-              form: result.error.message || "We couldn't send the reset email.",
+              form: result.error.message || "Não foi possível enviar o e-mail de redefinição.",
               fields: {},
             },
           });
@@ -59,7 +59,7 @@ function ForgotPasswordPage() {
       } catch {
         formApi.setErrorMap({
           onSubmit: {
-            form: "We couldn't send the reset email right now. Please try again.",
+            form: "Não foi possível enviar o e-mail de redefinição agora. Tente novamente.",
             fields: {},
           },
         });
@@ -82,15 +82,15 @@ function ForgotPasswordPage() {
 
           return (
             <AuthPageCard
-              title={isSuccess ? "Check your email" : "Forgot password"}
+              title={isSuccess ? "Verifique seu e-mail" : "Esqueceu a senha"}
               helperText={
                 isSuccess
                   ? undefined
                   : isHostedMode
-                    ? "Enter your email and we'll send you a password reset link."
+                    ? "Insira seu e-mail e enviaremos um link para redefinir sua senha."
                     : isOperatorReset
-                      ? "Ask your server administrator to reset your password."
-                      : "Password reset isn't available right now."
+                      ? "Peça ao administrador do servidor para redefinir sua senha."
+                      : "A redefinição de senha não está disponível no momento."
               }
               footer={
                 <p className="text-sm">
@@ -99,7 +99,7 @@ function ForgotPasswordPage() {
                     search={getSignInSearch(redirectTo)}
                     className="text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    Back to sign in
+                    Voltar para entrar
                   </Link>
                 </p>
               }
@@ -107,8 +107,8 @@ function ForgotPasswordPage() {
               {isSuccess ? (
                 <Alert variant="success">
                   <AlertDescription>
-                    If an account exists for {submittedEmail}, you'll receive
-                    password reset instructions shortly.
+                    Se existir uma conta para {submittedEmail}, você receberá
+                    instruções para redefinir a senha em breve.
                   </AlertDescription>
                 </Alert>
               ) : (
@@ -117,9 +117,9 @@ function ForgotPasswordPage() {
                     <form.AppField name="email">
                       {(field) => (
                         <field.TextField
-                          label="Email address"
+                          label="Endereço de e-mail"
                           type="email"
-                          placeholder="Email address..."
+                          placeholder="Endereço de e-mail..."
                           autoComplete="email"
                           disabled={!isHostedMode}
                           required
@@ -140,8 +140,8 @@ function ForgotPasswordPage() {
                       disabled={!isHostedMode}
                     >
                       {isSubmitting
-                        ? "Sending reset link..."
-                        : "Send reset link"}
+                        ? "Enviando link de redefinição..."
+                        : "Enviar link de redefinição"}
                     </Button>
                   </form.Form>
                 </form.AppForm>

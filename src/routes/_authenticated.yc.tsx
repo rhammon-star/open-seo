@@ -28,9 +28,9 @@ import { BILLING_ROUTE } from "@/shared/billing";
 import { SUPPORT_EMAIL } from "@/client/lib/support";
 
 const PLAN_FEATURES = [
-  "Keyword research, backlinks, rank tracking, and site audits",
-  "MCP server and agent skills for Claude, Cursor, and ChatGPT",
-  "Google Search Console Integration",
+  "Pesquisa de palavras-chave, backlinks, monitoramento de posições e auditorias do site",
+  "Servidor MCP e habilidades de agente para Claude, Cursor e ChatGPT",
+  "Integração com Google Search Console",
   monthlyCreditsFeature(YC_PLAN_OFFER),
 ];
 
@@ -66,10 +66,10 @@ function YcPlanPage() {
   // A failed refetch keeps the loaded page; only a failed first read stops.
   if (accountQuery.isError && !account) {
     return (
-      <StatusScreen logo title="Billing unavailable" size="sm">
+      <StatusScreen logo title="Cobrança indisponível" size="sm">
         <QueryError
           cause={accountQuery.error}
-          fallback="We couldn't verify your billing status right now. Please try again."
+          fallback="Não foi possível verificar o status da sua cobrança agora. Tente novamente."
           onRetry={() => void accountQuery.refetch()}
           isRetrying={accountQuery.isFetching}
         />
@@ -92,7 +92,7 @@ function YcPlanPage() {
       setError(
         getStandardErrorMessage(
           err,
-          "We couldn't start the checkout. Please try again.",
+          "Não foi possível iniciar o checkout. Tente novamente.",
         ),
       );
       setIsAttaching(false);
@@ -109,10 +109,10 @@ function YcPlanPage() {
           alt="OpenSEO"
           className="mx-auto size-10 rounded-lg"
         />
-        <h1 className="text-xl font-semibold">OpenSEO for YC founders</h1>
+        <h1 className="text-xl font-semibold">OpenSEO para fundadores YC</h1>
         <p className="text-sm text-muted-foreground">
-          A bigger monthly credit pool for teams doing serious SEO work, with
-          your first month free through the YC deal.
+          Um pacote mensal maior de créditos para equipes que levam SEO a sério,
+          com seu primeiro mês grátis pela oferta da YC.
         </p>
       </div>
 
@@ -121,10 +121,10 @@ function YcPlanPage() {
           <Tag className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <p className="text-muted-foreground">
             <span className="font-medium text-foreground">
-              Don&rsquo;t forget your promo code.
+              Não se esqueça do código promocional.
             </span>{" "}
-            Enter the code from the YC deal under &ldquo;Add promotion
-            code&rdquo; on the checkout page to get your first month free.
+            Insira o código da oferta YC em &ldquo;Adicionar código promocional&rdquo;
+            na página de checkout para ganhar seu primeiro mês grátis.
           </p>
         </div>
 
@@ -139,12 +139,12 @@ function YcPlanPage() {
           <Skeleton className="h-9 w-full" />
         ) : isOnYcPlan ? (
           <p className="text-sm text-muted-foreground">
-            You&rsquo;re already on the {YC_PLAN_OFFER.name}.{" "}
+            Você já está no plano {YC_PLAN_OFFER.name}.{" "}
             <Link
               to={BILLING_ROUTE}
               className="underline underline-offset-2 hover:text-foreground"
             >
-              Manage it on Billing
+              Gerenciar em Cobrança
             </Link>
             .
           </p>
@@ -157,21 +157,21 @@ function YcPlanPage() {
               onClick={() => void handleSubscribe()}
             >
               {isAttaching
-                ? "Redirecting..."
+                ? "Redirecionando..."
                 : isPaid
-                  ? `Switch to the ${YC_PLAN_OFFER.name}`
-                  : `Get the ${YC_PLAN_OFFER.name}`}
+                  ? `Mudar para o plano ${YC_PLAN_OFFER.name}`
+                  : `Assinar o plano ${YC_PLAN_OFFER.name}`}
             </Button>
             {isPaid ? (
               <p className="text-center text-xs text-muted-foreground">
-                Replaces your current subscription.
+                Substitui sua assinatura atual.
               </p>
             ) : null}
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Only the organization owner can change the plan. Ask them to switch
-            this organization to the {YC_PLAN_OFFER.name}.
+            Apenas o proprietário da organização pode alterar o plano. Peça a ele
+            para mudar esta organização para o plano {YC_PLAN_OFFER.name}.
           </p>
         )}
 
@@ -180,7 +180,7 @@ function YcPlanPage() {
 
       <div className="text-center space-y-2">
         <p className="text-sm text-muted-foreground">
-          Questions? Email{" "}
+          Dúvidas? Envie um e-mail para{" "}
           <a
             className="underline underline-offset-2 hover:text-foreground"
             href={`mailto:${SUPPORT_EMAIL}`}
@@ -194,7 +194,7 @@ function YcPlanPage() {
           className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowRight className="size-3.5 rotate-180" />
-          Back to app
+          Voltar para o app
         </Link>
       </div>
     </div>

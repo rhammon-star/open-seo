@@ -55,7 +55,7 @@ function RankTrackingConfigRoute() {
     return (
       <QueryError
         error={configsQuery.error}
-        fallback="Failed to load domain configuration"
+        fallback="Falha ao carregar a configuração do domínio"
         onRetry={() => void configsQuery.refetch()}
         isRetrying={configsQuery.isFetching}
       />
@@ -66,11 +66,11 @@ function RankTrackingConfigRoute() {
     return (
       <EmptyState
         kind="no-data"
-        title="Domain configuration not found"
-        description="This domain was archived or does not exist in this project."
+        title="Configuração do domínio não encontrada"
+        description="Este domínio foi arquivado ou não existe neste projeto."
         action={
           <Button variant="outline" size="sm" onClick={handleBack}>
-            Back to domains
+            Voltar para domínios
           </Button>
         }
       />

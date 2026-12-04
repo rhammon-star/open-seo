@@ -56,7 +56,7 @@ function IndexRedirect() {
       return (
         <StatusScreen
           pending
-          description="Redirecting you to billing so you can start a hosted subscription."
+          description="Redirecionando você para a cobrança para iniciar uma assinatura hospedada."
         />
       );
     }
