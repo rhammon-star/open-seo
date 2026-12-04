@@ -80,7 +80,7 @@ export function TablePagination<TSize extends number>({
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         {pageSizes && onPageSizeChange ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="whitespace-nowrap">Rows per page</span>
+            <span className="whitespace-nowrap">Linhas por página</span>
             <Select
               value={pageSize}
               onValueChange={(value) => {
@@ -91,7 +91,7 @@ export function TablePagination<TSize extends number>({
               <SelectTrigger
                 size="sm"
                 className="w-20"
-                aria-label="Rows per page"
+                aria-label="Linhas por página"
               >
                 <SelectValue />
               </SelectTrigger>
@@ -108,14 +108,14 @@ export function TablePagination<TSize extends number>({
 
         <div className="flex items-center gap-2">
           <span className="whitespace-nowrap text-sm tabular-nums text-muted-foreground">
-            Page {currentPage.toLocaleString()}
-            {totalPages != null ? ` of ${totalPages.toLocaleString()}` : ""}
+            Página {currentPage.toLocaleString("pt-BR")}
+            {totalPages != null ? ` de ${totalPages.toLocaleString("pt-BR")}` : ""}
           </span>
           <div className="flex items-center gap-1">
             {renderPageButton({
               page: currentPage - 1,
               disabled: !canGoPrev || isLoading,
-              label: "Previous page",
+              label: "Página anterior",
               children: <ChevronLeft />,
               onPageChange,
             })}
@@ -133,7 +133,7 @@ export function TablePagination<TSize extends number>({
               renderPageButton({
                 page: currentPage + 1,
                 disabled: !canGoNext || isLoading,
-                label: "Next page",
+                label: "Próxima página",
                 children: <ChevronRight />,
                 onPageChange,
               })
@@ -175,8 +175,8 @@ function formatRange(
   const start = pageRange?.start ?? (page - 1) * pageSize + 1;
   const pageEnd = pageRange?.end ?? start + pageSize - 1;
   if (totalCount == null) {
-    return `${start.toLocaleString()}–${pageEnd.toLocaleString()}`;
+    return `${start.toLocaleString("pt-BR")}–${pageEnd.toLocaleString("pt-BR")}`;
   }
   const end = Math.min(totalCount, pageEnd);
-  return `${start.toLocaleString()}–${end.toLocaleString()} of ${totalCount.toLocaleString()}`;
+  return `${start.toLocaleString("pt-BR")}–${end.toLocaleString("pt-BR")} de ${totalCount.toLocaleString("pt-BR")}`;
 }
