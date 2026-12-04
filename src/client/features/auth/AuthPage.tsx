@@ -45,23 +45,23 @@ const termsLinkClassName =
 export function TermsAgreementNotice({ action }: { action: string }) {
   return (
     <p className="text-center text-sm leading-relaxed text-muted-foreground">
-      {action}, you agree to our{" "}
+      {action}, você concorda com nossos{" "}
       <a
         href={TERMS_URL}
         target="_blank"
         rel="noreferrer"
         className={termsLinkClassName}
       >
-        Terms
+        Termos
       </a>{" "}
-      and{" "}
+      e{" "}
       <a
         href={PRIVACY_URL}
         target="_blank"
         rel="noreferrer"
         className={termsLinkClassName}
       >
-        Privacy Policy
+        Política de Privacidade
       </a>
       .
     </p>
@@ -70,7 +70,7 @@ export function TermsAgreementNotice({ action }: { action: string }) {
 
 export function AuthMethodChooser({
   googleLabel,
-  emailLabel = "Continue with email",
+  emailLabel = "Continuar com e-mail",
   isBusy,
   disabled,
   onContinueWithGoogle,
@@ -93,7 +93,7 @@ export function AuthMethodChooser({
         disabled={disabled || isBusy}
       >
         <GoogleLogo />
-        {isBusy ? "Opening Google..." : googleLabel}
+        {isBusy ? "Abrindo o Google..." : googleLabel}
       </Button>
 
       <Button

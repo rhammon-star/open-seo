@@ -8,9 +8,9 @@ import { TableCell, TableRow } from "@/client/components/ui/table";
 import { hasOrgPermission } from "@/lib/org-permissions";
 
 const ROLE_LABELS: Record<string, string> = {
-  owner: "Owner",
-  admin: "Admin",
-  member: "Member",
+  owner: "Proprietário",
+  admin: "Administrador",
+  member: "Membro",
 };
 
 function formatRole(role: string) {
@@ -67,7 +67,7 @@ export function MemberRow({
         <p className="truncate font-medium" data-ph-mask>
           {member.user.name || member.user.email}
           {isSelf ? (
-            <span className="font-normal text-muted-foreground"> (you)</span>
+            <span className="font-normal text-muted-foreground"> (você)</span>
           ) : null}
         </p>
         <p className="truncate text-xs text-muted-foreground" data-ph-mask>
@@ -77,14 +77,14 @@ export function MemberRow({
       <TableCell>
         <Badge variant="secondary">{formatRole(member.role)}</Badge>
       </TableCell>
-      <TableCell className="text-xs text-muted-foreground">Active</TableCell>
+      <TableCell className="text-xs text-muted-foreground">Ativo</TableCell>
       <TableCell>
         {canRemove ? (
-          <RowActionsMenu label={`Actions for ${member.user.email}`}>
+          <RowActionsMenu label={`Ações para ${member.user.email}`}>
             {canTransferOwnership ? (
               <DropdownMenuItem onClick={onTransferOwnership}>
                 <Crown />
-                Transfer ownership
+                Transferir propriedade
               </DropdownMenuItem>
             ) : null}
             <DropdownMenuItem
@@ -93,14 +93,14 @@ export function MemberRow({
               onClick={() => setIsConfirmingRemove(true)}
             >
               <Trash2 />
-              Remove member
+              Remover membro
             </DropdownMenuItem>
           </RowActionsMenu>
         ) : null}
         {isConfirmingRemove ? (
           <ConfirmDialog
-            title={`Remove ${member.user.email} from this organization?`}
-            confirmLabel="Remove member"
+            title={`Remover ${member.user.email} desta organização?`}
+            confirmLabel="Remover membro"
             destructive
             onClose={() => setIsConfirmingRemove(false)}
             onConfirm={() => {
@@ -108,7 +108,7 @@ export function MemberRow({
               onRemove();
             }}
           >
-            They lose access immediately.
+            Ele perderá o acesso imediatamente.
           </ConfirmDialog>
         ) : null}
       </TableCell>
@@ -144,17 +144,17 @@ export function InvitationRow({
         </Badge>
       </TableCell>
       <TableCell className="text-xs text-muted-foreground">
-        Invited &middot; expires{" "}
-        {new Date(invitation.expiresAt).toLocaleDateString()}
+        Convidado &middot; expira em{" "}
+        {new Date(invitation.expiresAt).toLocaleDateString("pt-BR")}
       </TableCell>
       <TableCell>
         {canManageTeam ? (
           <RowActionsMenu
-            label={`Actions for the invitation to ${invitation.email}`}
+            label={`Ações para o convite de ${invitation.email}`}
           >
             <DropdownMenuItem disabled={isResending} onClick={onResend}>
               <Send />
-              Resend invitation
+              Reenviar convite
             </DropdownMenuItem>
             <DropdownMenuItem
               variant="destructive"
@@ -162,7 +162,7 @@ export function InvitationRow({
               onClick={onCancel}
             >
               <Trash2 />
-              Cancel invitation
+              Cancelar convite
             </DropdownMenuItem>
           </RowActionsMenu>
         ) : null}

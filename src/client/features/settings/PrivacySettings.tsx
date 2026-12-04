@@ -17,18 +17,19 @@ export function PrivacySettings() {
     // The session is served from a signed cookie cache, so bypass it to pick
     // up the saved choice.
     onSuccess: () => refetch({ query: { disableCookieCache: true } }),
-    onError: () => toast.error("We couldn't save your email choice."),
+    onError: () =>
+      toast.error("Não foi possível salvar sua preferência de e-mail."),
   });
   if (!choices || !session) return null;
 
   return (
     <section className="space-y-3">
-      <SectionHeader title="Privacy and emails" />
+      <SectionHeader title="Privacidade e e-mails" />
       <div className="flex items-start justify-between gap-6">
         <div>
-          <p className="text-sm">Usage analytics</p>
+          <p className="text-sm">Análise de uso</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Share usage analytics and session replays to help improve OpenSEO.
+            Compartilhe dados de uso e gravações de sessão para ajudar a melhorar o OpenSEO.
           </p>
         </div>
         <Switch
@@ -36,14 +37,14 @@ export function PrivacySettings() {
           onCheckedChange={(analytics) =>
             void updatePrivacyChoices({ ...choices, analytics }, true)
           }
-          aria-label="Share usage analytics"
+          aria-label="Compartilhar dados de uso"
         />
       </div>
       <div className="flex items-start justify-between gap-6">
         <div>
-          <p className="text-sm">Product updates</p>
+          <p className="text-sm">Atualizações do produto</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Occasional emails about new features and tips. Unsubscribe anytime.
+            E-mails ocasionais sobre novos recursos e dicas. Cancele a inscrição quando quiser.
           </p>
         </div>
         <Switch
@@ -54,7 +55,7 @@ export function PrivacySettings() {
           }
           disabled={productUpdates.isPending}
           onCheckedChange={(optIn) => productUpdates.mutate(optIn)}
-          aria-label="Get product update emails"
+          aria-label="Receber e-mails de atualizações do produto"
         />
       </div>
     </section>

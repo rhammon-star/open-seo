@@ -35,29 +35,29 @@ type Status = Awaited<ReturnType<typeof getAccountDeletionStatus>>;
 function blockerText(blocker: Status["blockers"][number]) {
   const others =
     blocker.otherMemberCount === 1
-      ? "1 other member"
-      : `${blocker.otherMemberCount} other members`;
-  return `You own “${blocker.organizationName}”, which has ${others}. Deleting your account would leave them without an owner. Remove them in Organization settings, or email support@openseo.so to hand the workspace to one of them.`;
+      ? "1 outro membro"
+      : `${blocker.otherMemberCount} outros membros`;
+  return `Você é proprietário de “${blocker.organizationName}”, que tem ${others}. Excluir sua conta os deixaria sem um proprietário. Remova-os nas configurações da Organização ou envie um e-mail para support@openseo.so para transferir o espaço de trabalho para um deles.`;
 }
 
 function billingText(charge: Status["billingToStop"][number]) {
   const stops = [
-    charge.renewingPlan ? "cancel its paid plan" : null,
-    charge.autoReload ? "turn off auto-reload" : null,
+    charge.renewingPlan ? "cancelar o plano pago" : null,
+    charge.autoReload ? "desativar a recarga automática" : null,
   ]
     .filter(Boolean)
-    .join(" and ");
-  return `“${charge.organizationName}”: we'll ${stops}.`;
+    .join(" e ");
+  return `“${charge.organizationName}”: vamos ${stops}.`;
 }
 
 function deletionErrorMessage(error: unknown) {
   switch (getErrorCode(error)) {
     case "FORBIDDEN":
-      return "For your security, sign out and sign back in, then try again.";
+      return "Por segurança, saia e entre novamente e tente de novo.";
     case "VALIDATION_ERROR":
-      return "Your account can't be deleted yet. Click Delete account again to see why.";
+      return "Sua conta ainda não pode ser excluída. Clique em Excluir conta novamente para ver o motivo.";
     case "CONFLICT":
-      return "Your account is already scheduled for deletion.";
+      return "Sua conta já está agendada para exclusão.";
     default:
       return getStandardErrorMessage(error);
   }
@@ -75,12 +75,12 @@ export function DeleteAccountSettings() {
 
   return (
     <section className="space-y-3">
-      <SectionHeader title="Delete account" />
+      <SectionHeader title="Excluir conta" />
       <p className="text-sm text-muted-foreground">
-        Permanently delete your account, and every workspace where you are the
-        only member, with all its projects and data. You are signed out right
-        away and the deletion happens{" "}
-        {status ? `${status.deletionDelayDays} days` : "two weeks"} later.
+        Exclua permanentemente sua conta e todos os espaços de trabalho em que
+        você é o único membro, com todos os seus projetos e dados. Você será
+        desconectado imediatamente e a exclusão ocorrerá{" "}
+        {status ? `${status.deletionDelayDays} dias` : "duas semanas"} depois.
       </p>
       <Button
         variant="ghost"
@@ -89,7 +89,7 @@ export function DeleteAccountSettings() {
         disabled={!status}
         onClick={() => setOpen(true)}
       >
-        Delete account
+        Excluir conta
       </Button>
 
       {open && status ? (
@@ -116,7 +116,7 @@ function BlockedDialog({
     <AlertDialog open onOpenChange={(next) => !next && onClose()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>You can't delete your account yet</AlertDialogTitle>
+          <AlertDialogTitle>Você ainda não pode excluir sua conta</AlertDialogTitle>
           <AlertDialogDescription render={<div />}>
             <ul className="list-disc space-y-1 pl-5 text-left">
               {status.blockers.map((blocker) => (
@@ -126,7 +126,7 @@ function BlockedDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Close</AlertDialogCancel>
+          <AlertDialogCancel>Fechar</AlertDialogCancel>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -138,15 +138,14 @@ function SignInAgainDialog({ onClose }: { onClose: () => void }) {
     <AlertDialog open onOpenChange={(next) => !next && onClose()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Sign in again to continue</AlertDialogTitle>
+          <AlertDialogTitle>Entre novamente para continuar</AlertDialogTitle>
           <AlertDialogDescription>
-            For your security, sign out and sign back in before deleting your
-            account.
+            Por segurança, saia e entre novamente antes de excluir sua conta.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <Button onClick={() => signOutAndRedirect()}>Sign out</Button>
+          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <Button onClick={() => signOutAndRedirect()}>Sair</Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -171,7 +170,7 @@ function DeleteAccountDialog({
     mutationFn: () => requestAccountDeletion({ data: { confirmEmail } }),
     onSuccess: ({ deleteAfter }) => {
       toast.success(
-        `Your account will be deleted on ${formatDeletionDate(deleteAfter)}.`,
+        `Sua conta será excluída em ${formatDeletionDate(deleteAfter)}.`,
       );
       signOutAndRedirect();
     },
@@ -195,17 +194,18 @@ function DeleteAccountDialog({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+          <AlertDialogTitle>Excluir sua conta?</AlertDialogTitle>
           <AlertDialogDescription>
-            You'll be signed out now, and any paid plan and auto-reload on the
-            workspaces deleted with your account are canceled. This can't be
-            undone after the deletion date. Type your email to confirm.
+            Você será desconectado agora, e qualquer plano pago e recarga
+            automática nos espaços de trabalho excluídos com sua conta serão
+            cancelados. Isso não pode ser desfeito após a data de exclusão.
+            Digite seu e-mail para confirmar.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {status.billingToStop.length > 0 ? (
           <Alert variant="warning">
             <AlertTriangle />
-            <AlertTitle>Deleting your account stops billing</AlertTitle>
+            <AlertTitle>Excluir sua conta interrompe a cobrança</AlertTitle>
             <AlertDescription>
               <ul className="list-disc space-y-1 pl-5">
                 {status.billingToStop.map((charge) => (
@@ -213,8 +213,8 @@ function DeleteAccountDialog({
                 ))}
               </ul>
               <p className="mt-2">
-                A canceled plan doesn't renew, and you keep its credits until
-                the deletion date.
+                Um plano cancelado não é renovado, e você mantém os créditos dele
+                até a data de exclusão.
               </p>
             </AlertDescription>
           </Alert>
@@ -223,12 +223,12 @@ function DeleteAccountDialog({
           value={confirmEmail}
           onChange={(event) => setConfirmEmail(event.target.value)}
           placeholder={email}
-          aria-label="Your email"
+          aria-label="Seu e-mail"
           autoComplete="off"
         />
         <AlertDialogFooter>
           <AlertDialogCancel disabled={mutation.isPending}>
-            Cancel
+            Cancelar
           </AlertDialogCancel>
           <Button
             variant="destructive"
@@ -236,7 +236,7 @@ function DeleteAccountDialog({
             pending={mutation.isPending}
             onClick={() => mutation.mutate()}
           >
-            Delete account
+            Excluir conta
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -20,7 +20,7 @@ export function TermsUpdateBanner() {
     // The session is served from a signed cookie cache, so bypass it to pick
     // up the new acceptance and hide the banner.
     onSuccess: () => refetch({ query: { disableCookieCache: true } }),
-    onError: () => toast.error("We couldn't record your acceptance."),
+    onError: () => toast.error("Não foi possível registrar sua aceitação."),
   });
 
   if (!session || session.user.termsAcceptedVersion === CURRENT_TERMS_VERSION) {
@@ -31,22 +31,22 @@ export function TermsUpdateBanner() {
     <AppBanner variant="info">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span>
-          We&rsquo;ve updated our{" "}
+          Atualizamos nossos{" "}
           <a href={TERMS_URL} target="_blank" rel="noreferrer">
-            Terms
+            Termos
           </a>{" "}
-          and{" "}
+          e{" "}
           <a href={PRIVACY_URL} target="_blank" rel="noreferrer">
-            Privacy Policy
+            Política de Privacidade
           </a>{" "}
-          (effective {CURRENT_TERMS_EFFECTIVE_DATE}). Please review and accept.
+          (em vigor a partir de {CURRENT_TERMS_EFFECTIVE_DATE}). Revise e aceite.
         </span>
         <Button
           size="sm"
           pending={acceptMutation.isPending}
           onClick={() => acceptMutation.mutate()}
         >
-          Accept
+          Aceitar
         </Button>
       </div>
     </AppBanner>

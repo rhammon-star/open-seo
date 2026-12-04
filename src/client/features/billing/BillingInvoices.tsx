@@ -31,12 +31,20 @@ const dateFormat: Intl.DateTimeFormatOptions = {
   year: "numeric",
 };
 
+const INVOICE_STATUS_LABELS: Record<string, string> = {
+  paid: "Paga",
+  open: "Em aberto",
+  draft: "Rascunho",
+  void: "Anulada",
+  uncollectible: "Incobrável",
+};
+
 function formatDate(epochMs: number) {
-  return new Date(epochMs).toLocaleDateString(undefined, dateFormat);
+  return new Date(epochMs).toLocaleDateString("pt-BR", dateFormat);
 }
 
 function formatAmount(total: number, currency: string) {
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat("pt-BR", {
     style: "currency",
     currency: currency.toUpperCase(),
   }).format(total);
@@ -93,18 +101,18 @@ function InvoiceEmailsToggle({
           onCheckedChange={(enabled) => mutation.mutate(enabled)}
         />
         <FieldLabel htmlFor="billing-invoice-emails">
-          Email me a receipt for each invoice
+          Enviar um recibo por e-mail para cada fatura
         </FieldLabel>
       </div>
       <FieldDescription>
-        Stripe sends the receipt to the billing email on your account after each
-        payment.
+        O Stripe envia o recibo para o e-mail de cobrança da sua conta após cada
+        pagamento.
       </FieldDescription>
       {mutation.isError ? (
         <p role="alert" className="text-sm text-destructive">
           {getStandardErrorMessage(
             mutation.error,
-            "We couldn't save this setting. Please try again.",
+            "Não foi possível salvar esta configuração. Tente novamente.",
           )}
         </p>
       ) : null}
@@ -129,7 +137,7 @@ function InvoiceTable() {
     return (
       <QueryError
         error={invoicesQuery.error}
-        fallback="We couldn't load your invoices. Please try again."
+        fallback="Não foi possível carregar suas faturas. Tente novamente."
         onRetry={() => void invoicesQuery.refetch()}
         isRetrying={invoicesQuery.isFetching}
       />
@@ -139,7 +147,7 @@ function InvoiceTable() {
   const { invoices, hasMore } = invoicesQuery.data;
 
   if (invoices.length === 0) {
-    return <p className="text-sm text-muted-foreground">No invoices yet.</p>;
+    return <p className="text-sm text-muted-foreground">Nenhuma fatura ainda.</p>;
   }
 
   return (
@@ -147,13 +155,13 @@ function InvoiceTable() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Invoice</TableHead>
-            <TableHead>Date</TableHead>
-            <TableHead>Billing period</TableHead>
-            <TableHead>Amount</TableHead>
+            <TableHead>Fatura</TableHead>
+            <TableHead>Data</TableHead>
+            <TableHead>Período de cobrança</TableHead>
+            <TableHead>Valor</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>
-              <span className="sr-only">Download</span>
+              <span className="sr-only">Baixar</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -174,7 +182,10 @@ function InvoiceTable() {
               <TableCell className="tabular-nums">
                 {formatAmount(invoice.total, invoice.currency)}
               </TableCell>
-              <TableCell className="capitalize">{invoice.status}</TableCell>
+              <TableCell>
+                {INVOICE_STATUS_LABELS[invoice.status.toLowerCase()] ??
+                  invoice.status}
+              </TableCell>
               <TableCell className="text-right">
                 {invoice.pdfUrl ? (
                   <a
@@ -185,7 +196,7 @@ function InvoiceTable() {
                       variant: "outline",
                       size: "sm",
                     })}
-                    aria-label={`Download ${invoice.number ?? "invoice"} PDF`}
+                    aria-label={`Baixar PDF de ${invoice.number ?? "fatura"}`}
                   >
                     <Download />
                     PDF
@@ -198,8 +209,8 @@ function InvoiceTable() {
       </Table>
       {hasMore ? (
         <p className="text-xs text-muted-foreground">
-          Showing your newest invoices. Find older invoices under Manage
-          subscription.
+          Exibindo suas faturas mais recentes. Encontre faturas mais antigas em
+          Gerenciar assinatura.
         </p>
       ) : null}
     </div>

@@ -41,7 +41,7 @@ export function McpConnectionsSettings() {
     mutationFn: (grantId: string) => revokeMcpConnection({ data: { grantId } }),
     onSuccess: () => {
       captureClientEvent("mcp:connection_revoked");
-      toast.success("Agent disconnected");
+      toast.success("Agente desconectado");
       setDisconnecting(null);
       void queryClient.invalidateQueries({ queryKey: ["mcpConnections"] });
     },
@@ -49,28 +49,28 @@ export function McpConnectionsSettings() {
 
   return (
     <section className="space-y-3">
-      <SectionHeader title="Connected agents" />
-      <p className="text-sm">AI clients signed in to OpenSEO with OAuth.</p>
+      <SectionHeader title="Agentes conectados" />
+      <p className="text-sm">Clientes de IA conectados ao OpenSEO via OAuth.</p>
 
       <QueryState
         query={connectionsQuery}
-        errorFallback="We couldn't load your connected agents."
+        errorFallback="Não foi possível carregar seus agentes conectados."
       >
         {(connections) =>
           connections.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No agents connected yet.
+              Nenhum agente conectado ainda.
             </p>
           ) : (
             <TableCard>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Client</TableHead>
+                    <TableHead>Cliente</TableHead>
                     {showOrganization ? (
-                      <TableHead>Organization</TableHead>
+                      <TableHead>Organização</TableHead>
                     ) : null}
-                    <TableHead>Connected</TableHead>
+                    <TableHead>Conectado em</TableHead>
                     <TableHead className="w-10" />
                   </TableRow>
                 </TableHeader>
@@ -86,11 +86,13 @@ export function McpConnectionsSettings() {
                         </TableCell>
                       ) : null}
                       <TableCell className="text-xs text-muted-foreground">
-                        {new Date(connection.createdAt).toLocaleDateString()}
+                        {new Date(connection.createdAt).toLocaleDateString(
+                          "pt-BR",
+                        )}
                       </TableCell>
                       <TableCell>
                         <RowActionsMenu
-                          label={`Actions for ${connection.clientName}`}
+                          label={`Ações para ${connection.clientName}`}
                         >
                           <DropdownMenuItem
                             variant="destructive"
@@ -102,7 +104,7 @@ export function McpConnectionsSettings() {
                             }
                           >
                             <Unplug />
-                            Disconnect
+                            Desconectar
                           </DropdownMenuItem>
                         </RowActionsMenu>
                       </TableCell>
@@ -117,14 +119,14 @@ export function McpConnectionsSettings() {
 
       {disconnecting ? (
         <ConfirmDialog
-          title={`Disconnect “${disconnecting.clientName}”?`}
-          confirmLabel="Disconnect"
+          title={`Desconectar “${disconnecting.clientName}”?`}
+          confirmLabel="Desconectar"
           destructive
           pending={disconnectMutation.isPending}
           onClose={() => setDisconnecting(null)}
           onConfirm={() => disconnectMutation.mutate(disconnecting.id)}
         >
-          It will have to sign in to OpenSEO again.
+          Ele precisará entrar no OpenSEO novamente.
         </ConfirmDialog>
       ) : null}
     </section>

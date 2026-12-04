@@ -136,8 +136,9 @@ export function TurnstileWidget({
   if (scriptFailed) {
     return (
       <p role="alert" className="text-sm text-destructive">
-        The security check couldn&rsquo;t load. Allow challenges.cloudflare.com
-        in your browser or ad blocker, then reload the page.
+        Não foi possível carregar a verificação de segurança. Permita
+        challenges.cloudflare.com no seu navegador ou bloqueador de anúncios e
+        recarregue a página.
       </p>
     );
   }

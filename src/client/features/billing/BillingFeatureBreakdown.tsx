@@ -20,19 +20,20 @@ export function BillingFeatureBreakdown({
 
   return (
     <BillingUsageSection
-      title={by === "features" ? "Usage by feature" : "Usage by project"}
+      title={by === "features" ? "Uso por recurso" : "Uso por projeto"}
     >
       {by === "projects" && Date.now() < PROJECT_USAGE_COMPLETE_AT ? (
         <Alert className="mb-4">
           <Info />
           <AlertDescription>
-            Project tracking started Nov 1, so earlier usage shows as Workspace.
+            O rastreamento por projeto começou em 1º de nov., portanto o uso
+            anterior aparece como Espaço de trabalho.
           </AlertDescription>
         </Alert>
       ) : null}
       <QueryState
         query={usageQuery}
-        errorFallback="Failed to load usage"
+        errorFallback="Falha ao carregar o uso"
         loading={
           <div className="space-y-3">
             {[0, 1, 2, 3].map((i) => (
@@ -52,7 +53,9 @@ function BreakdownRows({ rows }: { rows: BillingUsage["features"] }) {
 
   if (rows.length === 0) {
     return (
-      <div className="text-sm text-muted-foreground">No usage recorded yet</div>
+      <div className="text-sm text-muted-foreground">
+        Nenhum uso registrado ainda
+      </div>
     );
   }
 

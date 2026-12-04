@@ -33,25 +33,27 @@ export function FreePlanBanner() {
   // Credits may be in the balance, but the budget holds them back; buying
   // more would not help, only raising it does.
   if (isPausedByBudget && autoReload) {
-    const until = refillDate ? ` until ${refillDate}` : "";
+    const until = refillDate ? ` até ${refillDate}` : "";
     return (
       <AppBanner variant="warning">
         {canManageBilling ? (
           <>
-            You&rsquo;ve hit your ${autoReload.monthlyLimitUsd} monthly
-            auto-reload budget, so credits are paused{until}.{" "}
+            Você atingiu seu orçamento mensal de recarga automática de $
+            {autoReload.monthlyLimitUsd}, portanto os créditos estão pausados
+            {until}.{" "}
             <Link
               to={BILLING_ROUTE}
               className="font-medium text-primary underline-offset-4 hover:underline"
             >
-              Raise your budget
+              Aumente seu orçamento
             </Link>{" "}
-            to keep going.
+            para continuar.
           </>
         ) : (
           <>
-            Your organization hit its monthly auto-reload budget, so credits are
-            paused{until}. Ask the owner to raise it.
+            Sua organização atingiu o orçamento mensal de recarga automática,
+            portanto os créditos estão pausados{until}. Peça ao proprietário
+            para aumentá-lo.
           </>
         )}
       </AppBanner>
@@ -63,8 +65,8 @@ export function FreePlanBanner() {
   if (!isFreePlan && isOutOfCredits && autoReloadState === "on" && autoReload) {
     return (
       <AppBanner variant="info">
-        You&rsquo;re out of credits. Auto-reload is adding $
-        {autoReload.amountUsd} now.
+        Você ficou sem créditos. A recarga automática está adicionando $
+        {autoReload.amountUsd} agora.
       </AppBanner>
     );
   }
@@ -76,11 +78,11 @@ export function FreePlanBanner() {
       <AppBanner variant={isOutOfCredits ? "destructive" : "warning"}>
         {isOutOfCredits
           ? autoReloadState === "card_failed"
-            ? "Your organization is out of credits and its card was declined."
-            : "Your organization has used its credits."
-          : "Your organization is running low on credits."}{" "}
-        Ask your organization owner to{" "}
-        {autoReloadState === "card_failed" ? "update it" : "add more"}.
+            ? "Sua organização está sem créditos e o cartão foi recusado."
+            : "Sua organização usou todos os seus créditos."
+          : "Sua organização está com poucos créditos."}{" "}
+        Peça ao proprietário da sua organização para{" "}
+        {autoReloadState === "card_failed" ? "atualizá-lo" : "adicionar mais"}.
       </AppBanner>
     );
   }
@@ -91,14 +93,14 @@ export function FreePlanBanner() {
       search={{ upgrade: true }}
       className="font-medium text-primary underline-offset-4 hover:underline"
     >
-      Upgrade your plan
+      Faça upgrade do seu plano
     </Link>
   ) : (
     <Link
       to={BILLING_ROUTE}
       className="font-medium text-primary underline-offset-4 hover:underline"
     >
-      Buy more credits
+      Compre mais créditos
     </Link>
   );
 
@@ -107,31 +109,30 @@ export function FreePlanBanner() {
       <AppBanner variant="destructive">
         {isFreePlan ? (
           <>
-            You&rsquo;ve used your free credits. {creditsActionLink} to get $
-            {BASE_PLAN_OFFER.monthlyCreditsUsd} of credits every month.
+            Você usou seus créditos gratuitos. {creditsActionLink} para receber $
+            {BASE_PLAN_OFFER.monthlyCreditsUsd} em créditos todo mês.
           </>
         ) : autoReloadState === "card_failed" ? (
           <>
-            You&rsquo;re out of credits and auto-reload couldn&rsquo;t charge
-            your card.{" "}
+            Você ficou sem créditos e a recarga automática não conseguiu cobrar
+            seu cartão.{" "}
             <Link
               to={BILLING_ROUTE}
               className="font-medium text-primary underline-offset-4 hover:underline"
             >
-              Update your card
+              Atualize seu cartão
             </Link>{" "}
-            to keep going.
+            para continuar.
           </>
         ) : autoReloadState === "failed" ? (
           <>
-            You&rsquo;re out of credits and auto-reload couldn&rsquo;t buy more.{" "}
-            {creditsActionLink} to keep going.
+            Você ficou sem créditos e a recarga automática não conseguiu comprar
+            mais. {creditsActionLink} para continuar.
           </>
         ) : (
           <>
-            You&rsquo;ve used this month&rsquo;s credits. {creditsActionLink} to
-            keep going
-            {refillDate ? `, or wait for them to refill on ${refillDate}` : ""}.
+            Você usou os créditos deste mês. {creditsActionLink} para continuar
+            {refillDate ? `, ou aguarde a recarga em ${refillDate}` : ""}.
           </>
         )}
       </AppBanner>
@@ -141,8 +142,8 @@ export function FreePlanBanner() {
   if (isLowCredits) {
     return (
       <AppBanner variant="warning">
-        You&rsquo;re running low on credits. {creditsActionLink} to keep using
-        OpenSEO.
+        Você está com poucos créditos. {creditsActionLink} para continuar usando
+        o OpenSEO.
       </AppBanner>
     );
   }
@@ -150,20 +151,20 @@ export function FreePlanBanner() {
   if (isFreePlan) {
     return (
       <AppBanner variant="info">
-        We hope you&rsquo;re enjoying OpenSEO!{" "}
+        Esperamos que você esteja gostando do OpenSEO!{" "}
         <Link
           to={SUBSCRIBE_ROUTE}
           search={{ upgrade: true }}
           className="font-medium text-primary underline-offset-4 hover:underline"
         >
-          Upgrade anytime
+          Faça upgrade a qualquer momento
         </Link>{" "}
-        or{" "}
+        ou{" "}
         <Link
           to="/support"
           className="font-medium text-primary underline-offset-4 hover:underline"
         >
-          reach out with questions
+          entre em contato se tiver dúvidas
         </Link>
         .
       </AppBanner>
