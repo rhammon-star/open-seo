@@ -14,7 +14,7 @@ export function formatModelLabel(model: PromptExplorerModel): string {
   return MODEL_LABELS[model];
 }
 
-const COUNTRY_NAMES = new Intl.DisplayNames(["en"], { type: "region" });
+const COUNTRY_NAMES = new Intl.DisplayNames(["pt-BR"], { type: "region" });
 
 export function formatCountryLabel(code: WebSearchCountryCode): string {
   return COUNTRY_NAMES.of(code) ?? code;

@@ -94,7 +94,10 @@ export async function setOrganizationAutoReload(
   // The organization that pays the subscription has one; a plan granted by
   // hand may not.
   if (!customer.flags[AUTUMN_PAID_PLAN_FEATURE_ID]) {
-    throw new AppError("PAYMENT_REQUIRED", "Auto-reload needs a paid plan");
+    throw new AppError(
+      "PAYMENT_REQUIRED",
+      "A recarga automática exige um plano pago",
+    );
   }
   if (!customer.paymentMethod) {
     throw new AppError(
@@ -114,7 +117,7 @@ export async function setOrganizationAutoReload(
   ) {
     throw new AppError(
       "VALIDATION_ERROR",
-      `This cycle's top-up spend is $${current.spentUsd}; the budget must leave room above it`,
+      `O gasto com créditos adicionais neste ciclo é de $${current.spentUsd}; o orçamento precisa deixar margem acima desse valor`,
     );
   }
 

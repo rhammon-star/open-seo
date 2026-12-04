@@ -11,49 +11,50 @@ import {
  * they get support; a self-hoster runs the server and can.
  */
 export const UNEXPECTED_ERROR_MESSAGE = isHostedClientAuthMode()
-  ? "Something went wrong on our end. Please try again, and contact support if it keeps happening."
-  : "Something went wrong. Please try again, or check the server logs for details.";
+  ? "Algo deu errado do nosso lado. Tente novamente e entre em contato com o suporte se o problema continuar."
+  : "Algo deu errado. Tente novamente ou verifique os logs do servidor para mais detalhes.";
 
 const STANDARD_MESSAGES: Record<ErrorCode, string> = {
-  UNAUTHENTICATED: "Please sign in and try again.",
+  UNAUTHENTICATED: "Entre na sua conta e tente novamente.",
   AUTH_CONFIG_MISSING: isEveryAppClientAuthMode()
-    ? "OpenSEO can't reach your Every App gateway for this right now. An owner or admin can check its setup with pnpm everyapp status."
-    : "OpenSEO auth is not configured. Follow the README setup steps for Cloudflare Access.",
+    ? "O OpenSEO não consegue acessar seu gateway do Every App no momento. Um proprietário ou administrador pode verificar a configuração com pnpm everyapp status."
+    : "A autenticação do OpenSEO não está configurada. Siga as etapas de configuração do README para o Cloudflare Access.",
   PAYMENT_REQUIRED:
-    "An active hosted subscription is required before you can use OpenSEO.",
+    "É necessária uma assinatura hospedada ativa antes de usar o OpenSEO.",
   INSUFFICIENT_CREDITS:
-    "You don't have enough credits for this. Upgrade your plan or buy more credits to keep going.",
+    "Você não tem créditos suficientes para isso. Faça upgrade do seu plano ou compre mais créditos para continuar.",
   PAYMENT_METHOD_REQUIRED:
-    "We couldn't charge a card on file. Add or update your card in the billing portal, then try again.",
+    "Não foi possível cobrar o cartão cadastrado. Adicione ou atualize seu cartão no portal de cobrança e tente novamente.",
   PAYMENT_ACTION_REQUIRED:
-    "Your bank needs more time or a confirmation for this charge. Check your balance in a minute; if nothing arrived, buy your first top-up with the Buy credits button, then turn on auto-reload.",
+    "Seu banco precisa de mais tempo ou de uma confirmação para esta cobrança. Verifique seu saldo em um minuto; se nada tiver chegado, compre sua primeira recarga no botão Comprar créditos e depois ative a recarga automática.",
   AUDIT_RENDERING_UNAVAILABLE: isEveryAppClientAuthMode()
     ? GATEWAY_RENDERING_NOT_SET_UP_MESSAGE
-    : "JavaScript rendering is not configured on this deployment. Ask your administrator to enable a renderer.",
-  FORBIDDEN: "You do not have access to this resource.",
-  NOT_FOUND: "The requested resource was not found.",
+    : "A renderização de JavaScript não está configurada nesta implantação. Peça ao administrador para ativar um renderizador.",
+  FORBIDDEN: "Você não tem acesso a este recurso.",
+  NOT_FOUND: "O recurso solicitado não foi encontrado.",
   AUDIT_CAPACITY_REACHED:
-    "You've reached audit capacity for your account. Delete old audits from your projects to start a new one.",
-  AUDIT_PAGE_LIMIT_EXCEEDED: `Free plan audits are limited to ${FREE_MAX_AUDIT_PAGES} pages. Upgrade to run larger audits.`,
+    "Você atingiu o limite de auditorias da sua conta. Exclua auditorias antigas dos seus projetos para iniciar uma nova.",
+  AUDIT_PAGE_LIMIT_EXCEEDED: `As auditorias do plano gratuito são limitadas a ${FREE_MAX_AUDIT_PAGES} páginas. Faça upgrade para executar auditorias maiores.`,
   AUDIT_ALREADY_RUNNING:
-    "You've reached the limit of audits running at once. Wait for one to finish or delete it before starting another.",
-  VALIDATION_ERROR: "Please check your input and try again.",
+    "Você atingiu o limite de auditorias em execução ao mesmo tempo. Aguarde uma terminar ou exclua antes de iniciar outra.",
+  VALIDATION_ERROR: "Verifique os dados informados e tente novamente.",
   UNKNOWN_LOCATION:
-    "We couldn't find that city, county, or region. Pick a location from the list, or clear the field to search the whole country.",
-  CRAWL_TARGET_BLOCKED: "This crawl target is blocked by security policy.",
+    "Não encontramos essa cidade, condado ou região. Escolha uma localização na lista ou limpe o campo para pesquisar o país inteiro.",
+  CRAWL_TARGET_BLOCKED:
+    "Este destino de rastreamento foi bloqueado pela política de segurança.",
   BACKLINKS_BILLING_ISSUE:
-    "The connected DataForSEO account has a billing or balance issue.",
+    "A conta conectada do DataForSEO tem um problema de cobrança ou saldo.",
   AI_SEARCH_BILLING_ISSUE:
-    "The connected DataForSEO account has a billing or balance issue.",
+    "A conta conectada do DataForSEO tem um problema de cobrança ou saldo.",
   AI_VISIBILITY_ERROR:
-    "The AI visibility request could not be completed. Review the tracking settings and try again.",
+    "Não foi possível concluir a solicitação de visibilidade em IA. Revise as configurações de monitoramento e tente novamente.",
   DATAFORSEO_AUTH_FAILED: isEveryAppClientAuthMode()
-    ? "DataForSEO isn't set up on your Every App gateway yet, or rejected the key it holds. An owner or admin sets it with pnpm everyapp secret set DATAFORSEO_API_KEY."
-    : "DataForSEO rejected the credentials. Check that DATAFORSEO_API_KEY is the base64 of your DataForSEO login:password, and that the DataForSEO account is verified and has API access.",
-  RATE_LIMITED: "Too many requests. Please wait and try again.",
+    ? "O DataForSEO ainda não está configurado no seu gateway do Every App ou rejeitou a chave atual. Um proprietário ou administrador pode configurá-la com pnpm everyapp secret set DATAFORSEO_API_KEY."
+    : "O DataForSEO rejeitou as credenciais. Verifique se DATAFORSEO_API_KEY é o base64 de login:senha do DataForSEO e se a conta está verificada e com acesso à API.",
+  RATE_LIMITED: "Muitas solicitações. Aguarde e tente novamente.",
   UPSTREAM_UNAVAILABLE:
-    "The data provider is temporarily unavailable. Please retry in a moment.",
-  CONFLICT: "This request conflicts with existing data.",
+    "O provedor de dados está temporariamente indisponível. Tente novamente em instantes.",
+  CONFLICT: "Esta solicitação entra em conflito com dados existentes.",
   INTERNAL_ERROR: UNEXPECTED_ERROR_MESSAGE,
 };
 

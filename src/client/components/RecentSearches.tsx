@@ -49,7 +49,7 @@ export function RecentSearches<TItem extends { timestamp: number }>({
     <Card size="lg">
       <CardHeader className="flex items-center gap-2 text-muted-foreground">
         <History className="size-4" aria-hidden />
-        {items.length} pesquisa{items.length !== 1 ? "s" : ""} recente{items.length !== 1 ? "s" : ""}
+        {items.length} busca{items.length !== 1 ? "s" : ""} recente{items.length !== 1 ? "s" : ""}
       </CardHeader>
 
       <CardContent>
@@ -91,7 +91,7 @@ export function RecentSearches<TItem extends { timestamp: number }>({
                   size="icon-xs"
                   className="reveal-on-hover"
                   onClick={() => onRemove(item.timestamp)}
-                  aria-label="Remover das pesquisas recentes"
+                  aria-label="Remover das buscas recentes"
                 >
                   <X />
                 </Button>

@@ -186,7 +186,7 @@ export function SearchConsoleWidget({
           <Tabs value={view} onValueChange={changeView}>
             <TabsList variant="line" className="max-w-full flex-wrap">
               <TabsTrigger value={View.Striking} disabled={busy}>
-                Perto do topo
+                Quase no topo
               </TabsTrigger>
               <TabsTrigger value={View.Queries} disabled={busy}>
                 Consultas

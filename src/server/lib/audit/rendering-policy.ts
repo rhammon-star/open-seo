@@ -25,5 +25,5 @@ export async function auditRenderingUnavailableMessage(): Promise<string> {
   if (isEveryAppAuthMode(await getOptionalEnvValue("AUTH_MODE"))) {
     return GATEWAY_RENDERING_NOT_SET_UP_MESSAGE;
   }
-  return "JavaScript rendering is not available on this deployment. It needs a Cloudflare deployment with Browser Run, or CONTEXT_API_KEY. Run the audit without rendering instead.";
+  return "A renderização de JavaScript não está disponível nesta implantação. Ela precisa de uma implantação no Cloudflare com Browser Run ou da variável CONTEXT_API_KEY. Execute a auditoria sem renderização.";
 }

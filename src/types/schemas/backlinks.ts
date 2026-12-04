@@ -70,7 +70,7 @@ const optionalNumber = z
       if (trimmed === "") return undefined;
       const parsed = Number(trimmed);
       if (!Number.isFinite(parsed)) {
-        ctx.addIssue({ code: "custom", message: "Invalid number" });
+        ctx.addIssue({ code: "custom", message: "Número inválido" });
         return z.NEVER;
       }
       return parsed;

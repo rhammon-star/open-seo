@@ -12,7 +12,7 @@ export const lookupBrand = createServerFn({ method: "POST" })
   .middleware(requireProjectContext)
   .validator(brandLookupInputSchema)
   .handler(async ({ data, context }) => {
-    await assertPaidAiSearchPlan(context.organizationId, "Brand Lookup");
+    await assertPaidAiSearchPlan(context.organizationId, "a Consulta de marca");
     return getBrandLookup(
       {
         ...data,

@@ -199,16 +199,16 @@ describe("saved local SEO scans", () => {
     const [scan] = await repo.getScansForCheck(customer.projectId, check.id);
     await expect(
       LocalSeoService.getTracker("project-b", input.trackerId),
-    ).rejects.toThrow("not found in this project");
+    ).rejects.toThrow("não encontrado neste projeto");
     await expect(LocalSeoService.getScan("project-b", scan.id)).rejects.toThrow(
-      "not found in this project",
+      "não encontrada neste projeto",
     );
     await expect(
       LocalSeoService.startCheck(
         { ...input, projectId: "project-b" },
         { ...customer, projectId: "project-b", organizationId: "org-b" },
       ),
-    ).rejects.toThrow("not found in this project");
+    ).rejects.toThrow("não encontrado neste projeto");
     expect(await LocalSeoService.listTrackers("project-b")).toEqual([]);
   });
 
@@ -220,7 +220,7 @@ describe("saved local SEO scans", () => {
         { ...input, maxCostCredits: belowTotal },
         customer,
       ),
-    ).rejects.toThrow("estimate changed");
+    ).rejects.toThrow("estimativa da verificação mudou");
     expect(mocks.createWorkflow).not.toHaveBeenCalled();
   });
 
@@ -297,10 +297,10 @@ describe("saved local SEO scans", () => {
       summary: { completed: 7, found: 1, averageRank: 2, top3Percent: 14 },
     });
     expect(saved.points.slice(0, 4).map(localPointLabel)).toEqual([
-      "Search failed",
+      "Falha na busca",
       "#2",
-      "Search failed",
-      "Not found · 0 listings returned",
+      "Falha na busca",
+      "Não encontrado · 0 fichas retornadas",
     ]);
   });
 

@@ -171,7 +171,7 @@ async function startAudit(input: {
 async function getStatus(auditId: string, projectId: string) {
   let audit = await AuditRepository.getAuditForProject(auditId, projectId);
   if (!audit)
-    throw new AppError("NOT_FOUND", "Audit not found in this project.");
+    throw new AppError("NOT_FOUND", "Auditoria não encontrada neste projeto.");
 
   // Self-heal audits whose workflow died without reaching the mark-failed
   // step (instance terminated/errored, instance expired from retention, ...).
@@ -292,7 +292,10 @@ async function remove(auditId: string, projectId: string) {
         );
       if (stillRunning) {
         console.error(`Failed to terminate audit workflow ${audit.id}:`, error);
-        throw new AppError("CONFLICT", "Unable to stop the running audit.");
+        throw new AppError(
+          "CONFLICT",
+          "Não foi possível interromper a auditoria em andamento.",
+        );
       }
     }
   }

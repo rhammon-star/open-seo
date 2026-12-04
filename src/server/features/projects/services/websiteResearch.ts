@@ -62,7 +62,7 @@ async function retryInvalidOutput<T>(
       if (abortSignal.aborted)
         throw new AppError(
           "INTERNAL_ERROR",
-          "Website research took too long. Please try again.",
+          "A pesquisa do site demorou demais. Tente novamente.",
         );
       if (
         attempt === OUTPUT_RETRIES ||
@@ -394,7 +394,7 @@ export async function researchWebsite(
     if (missingCompetitors && !searchSucceeded && !searchOutage)
       throw new AppError(
         "INTERNAL_ERROR",
-        "Website research was incomplete. Please try again.",
+        "A pesquisa do site ficou incompleta. Tente novamente.",
       );
     research.competitors = research.competitors.filter((competitor) => {
       competitor.domain = normalizeBacklinksTarget(competitor.domain, {

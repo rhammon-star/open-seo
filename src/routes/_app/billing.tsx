@@ -182,7 +182,7 @@ function BillingPage() {
                   </span>
                   <span>&middot;</span>
                   <span className="tabular-nums">
-                    Avulsos ${topUpRemaining.toFixed(2)}
+                    Adicionais ${topUpRemaining.toFixed(2)}
                   </span>
                 </div>
               ) : null}
@@ -276,7 +276,7 @@ function BillingPage() {
                 adds, so the base plan's credits aren't read as a cap. */}
             {canManageBilling ? (
               <BillingRow
-                label="Créditos avulsos"
+                label="Créditos adicionais"
                 summary={
                   isFreePlan
                     ? "Precisa de mais do que os créditos mensais? Em um plano pago, compre quantos precisar. Eles nunca expiram."

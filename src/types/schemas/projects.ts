@@ -40,7 +40,7 @@ const hasLocationForLanguage = (input: {
 }) => input.locationCode != null || input.languageCode == null;
 
 const marketPairMessage = {
-  message: "A language requires a location.",
+  message: "O idioma exige uma localização.",
   path: ["languageCode"],
 };
 

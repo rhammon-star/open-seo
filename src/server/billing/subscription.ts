@@ -489,7 +489,7 @@ export async function reserveUsageCredits(args: {
     throw new AppError(
       "INSUFFICIENT_CREDITS",
       budgetReached
-        ? "The organization has hit its monthly auto-reload budget, so its top-up credits are paused until the owner raises it or the billing cycle resets."
+        ? "A organização atingiu seu orçamento mensal de recarga automática, portanto os créditos adicionais estão pausados até que o proprietário aumente o limite ou o ciclo de cobrança seja reiniciado."
         : undefined,
     );
   }

@@ -39,7 +39,7 @@ export async function generateAiPrompts(
   if (!project.domain)
     throw new AppError(
       "VALIDATION_ERROR",
-      "Set your project's website before generating prompts.",
+      "Defina o site do seu projeto antes de gerar prompts.",
     );
   const [config, sections, competitors] = await Promise.all([
     repo.getConfiguration(input.projectId),
@@ -58,12 +58,12 @@ export async function generateAiPrompts(
   if (!(topicName && sameTopic(topicName)) && topics.length >= 30)
     throw new AppError(
       "VALIDATION_ERROR",
-      "Archive the prompts of an unused topic before generating a new one.",
+      "Arquive os prompts de um tópico não utilizado antes de gerar um novo.",
     );
   if (unarchived.length >= 100)
     throw new AppError(
       "VALIDATION_ERROR",
-      "Archive unused prompts before generating more.",
+      "Arquive prompts não utilizados antes de gerar mais.",
     );
   if (
     (await isHostedServerAuthMode()) &&
@@ -71,7 +71,7 @@ export async function generateAiPrompts(
   )
     throw new AppError(
       "INSUFFICIENT_CREDITS",
-      "You need usage credits to generate prompts.",
+      "Você precisa de créditos de uso para gerar prompts.",
     );
   const result = await generateText({
     model: buildChatAgentModel(
@@ -142,7 +142,7 @@ export async function generateAiPrompts(
   if (!prompts.length)
     throw new AppError(
       "VALIDATION_ERROR",
-      "No new prompts were generated. Try a different topic.",
+      "Nenhum novo prompt foi gerado. Tente um tópico diferente.",
     );
   return { topic: name, prompts };
 }

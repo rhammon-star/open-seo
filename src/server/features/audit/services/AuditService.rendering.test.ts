@@ -102,7 +102,7 @@ describe("rendered audit start", () => {
       );
       expect(error).toMatchObject({ code: "AUDIT_RENDERING_UNAVAILABLE" });
       expect(String(error)).toContain(
-        "JavaScript rendering isn't set up on your Every App gateway yet. An owner or admin sets it with pnpm everyapp secret set CONTEXT_API_KEY.",
+        "A renderização de JavaScript ainda não está configurada no seu gateway do Every App. Um proprietário ou administrador pode configurá-la com pnpm everyapp secret set CONTEXT_API_KEY.",
       );
       expect(mocks.lock).not.toHaveBeenCalled();
     } finally {

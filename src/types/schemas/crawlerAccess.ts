@@ -11,7 +11,7 @@ const hostSchema = z.string().transform((value, ctx) => {
   if (!host) {
     ctx.addIssue({
       code: "custom",
-      message: "Enter a domain like store.example.com",
+      message: "Insira um domínio como store.example.com",
     });
     return z.NEVER;
   }

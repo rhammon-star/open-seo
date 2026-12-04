@@ -355,7 +355,7 @@ describe("researchWebsite", () => {
 
     await expect(
       researchWebsite("https://saved.com", project, customer),
-    ).rejects.toThrow("Website research took too long");
+    ).rejects.toThrow("A pesquisa do site demorou demais");
     expect(generateText).toHaveBeenCalledOnce();
   });
 
@@ -371,7 +371,7 @@ describe("researchWebsite", () => {
 
     await expect(
       researchWebsite("https://saved.com", project, customer),
-    ).rejects.toThrow("Website research was incomplete");
+    ).rejects.toThrow("A pesquisa do site ficou incompleta");
   });
 
   it("fails instead of skipping competitors when search fails for a non-outage reason", async () => {
@@ -380,7 +380,7 @@ describe("researchWebsite", () => {
 
     await expect(
       researchWebsite("https://saved.com", project, customer),
-    ).rejects.toThrow("Website research was incomplete");
+    ).rejects.toThrow("A pesquisa do site ficou incompleta");
     expect(search).toHaveBeenCalledOnce();
   });
 

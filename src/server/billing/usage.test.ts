@@ -76,16 +76,16 @@ describe("getOrganizationBillingUsage", () => {
       // Other: 110 credits Autumn left ungrouped plus 50 of an unknown
       // feature. Backlinks nets below zero after a refund and is hidden.
       features: [
-        { label: "Site Audit", usd: 0.35 },
-        { label: "Other", usd: 0.16 },
+        { label: "Auditoria do site", usd: 0.35 },
+        { label: "Outro", usd: 0.16 },
       ],
       // Usage with no project is Workspace; a project id outside the
       // organization is never named.
       projects: [
         { label: "Live site", usd: 0.2 },
-        { label: "Workspace", usd: 0.18 },
-        { label: "Old site (archived)", usd: 0.1 },
-        { label: "Other", usd: 0.02 },
+        { label: "Espaço de trabalho", usd: 0.18 },
+        { label: "Old site (arquivado)", usd: 0.1 },
+        { label: "Outro", usd: 0.02 },
       ],
     });
   });

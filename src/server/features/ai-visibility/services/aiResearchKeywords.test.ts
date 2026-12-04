@@ -142,7 +142,7 @@ describe("getAiResearchSetup", () => {
 
   it.each([
     [
-      "AppError: We couldn't read this website. Check the URL and try again.",
+      "AppError: Não foi possível ler este site. Verifique a URL e tente novamente.",
       "website_unreadable",
     ],
     ["Error: connect ECONNREFUSED 10.0.0.5:5432", null],

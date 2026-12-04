@@ -20,7 +20,7 @@ export const CONTEXT_USD_PER_CREDIT = 0.0025;
  * shown by ErrorState, toasts and MCP answers as is.
  */
 export const GATEWAY_RENDERING_NOT_SET_UP_MESSAGE =
-  "JavaScript rendering isn't set up on your Every App gateway yet. An owner or admin sets it with pnpm everyapp secret set CONTEXT_API_KEY.";
+  "A renderização de JavaScript ainda não está configurada no seu gateway do Every App. Um proprietário ou administrador pode configurá-la com pnpm everyapp secret set CONTEXT_API_KEY.";
 
 /** Provider units a rendered audit used, counted per crawl chunk. */
 export type RenderUsage = {
@@ -73,14 +73,14 @@ function formatRenderingUsd(credits: number) {
 
 /** Why a hosted account cannot start a rendered audit of `maxPages` pages. */
 export function renderingCreditsNeededText(maxPages: number) {
-  return `Rendering up to ${maxPages.toLocaleString("en-US")} pages needs ${formatRenderingUsd(renderingHoldCredits(maxPages))} of credits available. Lower the page limit or add credits.`;
+  return `Renderizar até ${maxPages.toLocaleString("pt-BR")} páginas exige ${formatRenderingUsd(renderingHoldCredits(maxPages))} em créditos disponíveis. Reduza o limite de páginas ou adicione créditos.`;
 }
 
 export const RENDERING_COST_NOTE =
-  "Sites that block our browser need an advanced renderer. If the cost is higher than expected, it will stop.";
+  "Sites que bloqueiam nosso navegador precisam de um renderizador avançado. Se o custo for maior que o esperado, a auditoria será interrompida.";
 
 export function renderingCostText(maxPages: number) {
-  return `Costs up to ${formatRenderingUsd(renderingHoldCredits(maxPages))}.`;
+  return `Custa até ${formatRenderingUsd(renderingHoldCredits(maxPages))}.`;
 }
 
 export function renderingEstimateText(maxPages: number) {

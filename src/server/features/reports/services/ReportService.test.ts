@@ -106,7 +106,7 @@ describe("saveReport", () => {
     ],
     [
       { summary: "s".repeat(2720) },
-      "Summary is 2,720 characters; the limit is 2,500. Shorten it and save again.",
+      "Summary is 2.720 characters; the limit is 2.500. Shorten it and save again.",
     ],
   ])(
     "refuses over-long text and writes nothing: %o",
