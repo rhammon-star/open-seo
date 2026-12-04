@@ -9,9 +9,9 @@ export function toastInitialAudit(
     | null,
 ) {
   if (initialAudit?.status === "unavailable")
-    toast.warning("Website saved. The first scan could not start.", {
+    toast.warning("Site salvo. Não foi possível iniciar a primeira análise.", {
       description: getStandardErrorMessage(new Error(initialAudit.code)),
     });
   else if (initialAudit?.status === "started")
-    toast.success("Your 50-page site scan is running");
+    toast.success("Sua análise de 50 páginas está em execução");
 }

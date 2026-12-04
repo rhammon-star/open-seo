@@ -19,9 +19,9 @@ export function Ga4ConnectCard({
   const dismissMutation = useMutation({
     mutationFn: () => dismissDashboardGa4Card({ data: { projectId } }),
     onSuccess: () => {
-      toast.success("Use another analytics provider?", {
+      toast.success("Usa outro provedor de analytics?", {
         description:
-          "Connect its MCP server to your AI agent to work with your analytics data.",
+          "Conecte o servidor MCP dele ao seu agente de IA para trabalhar com seus dados de analytics.",
         duration: 10000,
       });
       void queryClient.invalidateQueries({
@@ -32,12 +32,12 @@ export function Ga4ConnectCard({
 
   if (!connected && !usesGa4)
     return (
-      <CardShell title="Do you use Google Analytics 4?">
+      <CardShell title="Você usa o Google Analytics 4?">
         <p className="text-sm text-muted-foreground">
-          Bring your organic traffic and conversions into your dashboard.
+          Traga seu tráfego orgânico e conversões para o seu painel.
         </p>
         <div className="mt-6 flex flex-wrap gap-2">
-          <Button onClick={() => setUsesGa4(true)}>Yes, connect GA4</Button>
+          <Button onClick={() => setUsesGa4(true)}>Sim, conectar GA4</Button>
           <Button
             variant="outline"
             disabled={dismissMutation.isPending}
@@ -46,7 +46,7 @@ export function Ga4ConnectCard({
               dismissMutation.mutate();
             }}
           >
-            No
+            Não
           </Button>
         </div>
       </CardShell>

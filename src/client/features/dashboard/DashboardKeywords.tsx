@@ -18,10 +18,10 @@ const SOURCES = ["new", "top", "striking"] as const;
 type Source = (typeof SOURCES)[number];
 
 const DESCRIPTIONS: Record<Source, string> = {
-  new: "Searches where your website appeared in the latest week of Search Console data, but not in the previous four weeks.",
-  top: "Searches bringing the most clicks to your website over the last 28 days.",
+  new: "Buscas em que seu site apareceu na última semana de dados do Search Console, mas não nas quatro semanas anteriores.",
+  top: "Buscas que mais trouxeram cliques para o seu site nos últimos 28 dias.",
   striking:
-    "Keywords at positions 5–20 over the last 28 days. Improving the listed page could help them move higher.",
+    "Palavras-chave nas posições 5–20 nos últimos 28 dias. Melhorar a página listada pode ajudá-las a subir de posição.",
 };
 
 export function DashboardKeywords({
@@ -89,7 +89,7 @@ export function DashboardKeywords({
         query.isError ? (
           <QueryError
             error={query.error}
-            fallback="Could not load keywords"
+            fallback="Não foi possível carregar as palavras-chave"
             onRetry={() => void query.refetch()}
             isRetrying={query.isFetching}
           />
@@ -100,12 +100,12 @@ export function DashboardKeywords({
           ? {
               title:
                 emerging.data?.value.hasSearchData === false
-                  ? "No search data yet"
-                  : "No new keywords this week",
+                  ? "Sem dados de busca ainda"
+                  : "Nenhuma palavra-chave nova nesta semana",
             }
           : source === "striking"
-            ? { title: "No keywords at positions 5–20 in this period" }
-            : { title: "No keywords yet" }
+            ? { title: "Nenhuma palavra-chave nas posições 5–20 neste período" }
+            : { title: "Nenhuma palavra-chave ainda" }
       }
       tabs={
         <DataTableTabs
@@ -126,7 +126,7 @@ export function DashboardKeywords({
                 />
               }
             >
-              View full GSC insights →
+              Ver insights completos do GSC →
             </Button>
           }
           description={
@@ -136,9 +136,9 @@ export function DashboardKeywords({
             </>
           }
         >
-          <TabsTrigger value="new">New keywords</TabsTrigger>
-          <TabsTrigger value="top">Top keywords</TabsTrigger>
-          <TabsTrigger value="striking">Striking distance</TabsTrigger>
+          <TabsTrigger value="new">Novas palavras-chave</TabsTrigger>
+          <TabsTrigger value="top">Principais palavras-chave</TabsTrigger>
+          <TabsTrigger value="striking">Quase no topo</TabsTrigger>
         </DataTableTabs>
       }
     />

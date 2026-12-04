@@ -24,12 +24,12 @@ export function ProjectGeneralSettings({ projectId }: { projectId: string }) {
   return (
     <QueryState
       query={projectsQuery}
-      errorFallback="Failed to load the project"
+      errorFallback="Não foi possível carregar o projeto"
     >
       {(projects) => {
         const project = projects.find((entry) => entry.id === projectId);
         if (!project) {
-          return <QueryError fallback="This project was not found." />;
+          return <QueryError fallback="Este projeto não foi encontrado." />;
         }
         return (
           <div className="space-y-8">
@@ -44,7 +44,7 @@ export function ProjectGeneralSettings({ projectId }: { projectId: string }) {
 }
 
 const generalSchema = z.object({
-  name: z.string().trim().min(1, "Enter a project name."),
+  name: z.string().trim().min(1, "Insira um nome para o projeto."),
   domain: z.string(),
   market: z.object({ locationCode: z.number(), languageCode: z.string() }),
 });
@@ -72,7 +72,7 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
       await queryClient.invalidateQueries({
         queryKey: ["dashboardOverview", project.id],
       });
-      toast.success("Project updated");
+      toast.success("Projeto atualizado");
       toastInitialAudit(saved.initialAudit);
     },
   });
@@ -99,32 +99,32 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
 
   return (
     <section className="space-y-3">
-      <SectionHeader title="General" />
+      <SectionHeader title="Geral" />
       <form.AppForm>
         <form.Form className="flex flex-col gap-4">
           <form.AppField name="name">
             {(field) => (
-              <field.TextField label="Name" maxLength={120} required />
+              <field.TextField label="Nome" maxLength={120} required />
             )}
           </form.AppField>
 
           <p className="text-sm text-muted-foreground">
             {isEveryAppClientAuthMode()
-              ? "Adding your website starts a 50-page site audit."
-              : "Adding your website starts a 50-page scan with JavaScript rendering. Rendering uses your credits."}
+              ? "Adicionar seu site inicia uma auditoria de 50 páginas."
+              : "Adicionar seu site inicia uma análise de 50 páginas com renderização de JavaScript. A renderização consome seus créditos."}
           </p>
           <form.AppField name="domain">
             {(field) => (
               <field.TextField
                 label={
                   <>
-                    Domain{" "}
+                    Domínio{" "}
                     <span className="font-normal text-muted-foreground">
-                      (optional)
+                      (opcional)
                     </span>
                   </>
                 }
-                placeholder="example.com"
+                placeholder="exemplo.com.br"
                 maxLength={255}
               />
             )}
@@ -140,8 +140,8 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
               )}
             </form.Field>
             <span className="text-xs text-muted-foreground">
-              Keyword, SERP, and domain data uses this country and language
-              unless a call asks for a different one.
+              Os dados de palavras-chave, SERP e domínio usam este país e
+              idioma, a menos que uma chamada solicite outro.
             </span>
           </div>
 
@@ -149,7 +149,7 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
             <form.Subscribe selector={(state) => state.isDefaultValue}>
               {(isDefaultValue) => (
                 <form.SubmitButton disabled={isDefaultValue}>
-                  Save changes
+                  Salvar alterações
                 </form.SubmitButton>
               )}
             </form.Subscribe>
@@ -176,7 +176,7 @@ function DangerSection({
       await queryClient.invalidateQueries({
         queryKey: projectsQueryOptions().queryKey,
       });
-      toast.success("Project archived");
+      toast.success("Projeto arquivado");
       // Re-resolve to a remaining project via the landing redirect.
       void navigate({ to: "/" });
     },
@@ -184,18 +184,18 @@ function DangerSection({
 
   return (
     <section className="space-y-3 border-t border-border pt-8">
-      <SectionHeader title="Archive project" />
+      <SectionHeader title="Arquivar projeto" />
       <div className="flex items-center justify-between gap-4">
         <p className="text-sm text-muted-foreground">
           {canArchive
-            ? "Archiving removes the project from your workspace and stops its scheduled rank tracking. You can restore it later from the Projects page."
-            : "You can't archive your only project."}
+            ? "Arquivar remove o projeto do seu espaço de trabalho e interrompe o monitoramento de posições agendado. Você pode restaurá-lo depois na página Projetos."
+            : "Você não pode arquivar seu único projeto."}
         </p>
         <div className="flex shrink-0 gap-2">
           <InlineConfirm
-            label={`Archive ${project.name}`}
-            triggerLabel="Archive project"
-            confirmLabel="Yes, archive project"
+            label={`Arquivar ${project.name}`}
+            triggerLabel="Arquivar projeto"
+            confirmLabel="Sim, arquivar projeto"
             pending={archiveMutation.isPending}
             disabled={!canArchive}
             onConfirm={() => archiveMutation.mutate()}

@@ -20,14 +20,14 @@ import {
 } from "@/client/components/ui/chart";
 
 const sessionsChartConfig = {
-  sessions: { label: "Sessions", color: "var(--color-primary)" },
+  sessions: { label: "Sessões", color: "var(--color-primary)" },
 } satisfies ChartConfig;
 
 function formatTrendDay(date: string): string {
   // Construct in local time: Date.parse("2026-08-01") is UTC midnight, which
   // toLocaleDateString would render as the previous day west of Greenwich.
   const [year, month, day] = date.split("-").map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+  return new Date(year, month - 1, day).toLocaleDateString("pt-BR", {
     month: "short",
     day: "numeric",
   });
@@ -64,7 +64,7 @@ export function Ga4Card({
   // period would otherwise render an all-zero flatline chart in an empty box.
   return (
     <CardShell
-      title="Organic traffic"
+      title="Tráfego orgânico"
       action={
         <Link
           to="/p/$projectId/settings"
@@ -72,16 +72,17 @@ export function Ga4Card({
           hash="google-analytics"
           className={moreDetailsClass}
         >
-          Manage
+          Gerenciar
         </Link>
       }
     >
       <p className="mb-4 text-sm text-muted-foreground">
-        Google Analytics · Last 28 days
+        Google Analytics · Últimos 28 dias
       </p>
       {reportQuery.isError ? (
         <p className="text-sm text-muted-foreground">
-          Couldn&rsquo;t load Google Analytics data. Try again shortly.
+          Não foi possível carregar os dados do Google Analytics. Tente
+          novamente em instantes.
         </p>
       ) : !report ? (
         <div className="space-y-3" aria-busy>
@@ -90,7 +91,7 @@ export function Ga4Card({
         </div>
       ) : !report.totals.sessions ? (
         <p className="text-sm text-muted-foreground">
-          No organic search traffic recorded in the last 28 days yet.
+          Nenhum tráfego de busca orgânica registrado nos últimos 28 dias ainda.
         </p>
       ) : (
         <div className="space-y-4">
@@ -98,7 +99,7 @@ export function Ga4Card({
             showChange
             rows={[
               {
-                label: "Sessions",
+                label: "Sessões",
                 value: statValue(report.totals.sessions, formatCount),
                 change: percentChange(
                   report.totals.sessions,
@@ -106,7 +107,7 @@ export function Ga4Card({
                 ),
               },
               {
-                label: "Active users",
+                label: "Usuários ativos",
                 value: statValue(report.totals.activeUsers, formatCount),
                 change: percentChange(
                   report.totals.activeUsers,
@@ -114,12 +115,12 @@ export function Ga4Card({
                 ),
               },
               {
-                label: "Engagement rate",
+                label: "Taxa de engajamento",
                 value: statValue(report.totals.engagementRate, formatCtr),
                 change: null,
               },
               {
-                label: "Key events",
+                label: "Eventos principais",
                 value: statValue(report.totals.keyEvents, formatCount),
                 change: percentChange(
                   report.totals.keyEvents,

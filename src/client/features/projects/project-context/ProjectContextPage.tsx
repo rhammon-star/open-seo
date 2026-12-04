@@ -6,7 +6,6 @@ import { QueryState } from "@/client/components/QueryState";
 import { getProjectContext } from "@/serverFunctions/projectContext";
 import {
   PROJECT_CONTEXT_SECTION_KEYS,
-  PROJECT_CONTEXT_SECTION_LABELS,
   PROSE_MAX_CHARS,
   type ProjectContextSectionKey,
 } from "@/types/schemas/projectContext";
@@ -27,22 +26,29 @@ import { Button } from "@/client/components/ui/button";
 import { Input } from "@/client/components/ui/input";
 import { Textarea } from "@/client/components/ui/textarea";
 
+const SECTION_LABELS: Record<ProjectContextSectionKey, string> = {
+  business_overview: "Visão geral do negócio",
+  current_goal: "Objetivo atual",
+  positioning: "Posicionamento",
+  writing_preferences: "Preferências de redação",
+};
+
 const SECTION_HINTS: Record<ProjectContextSectionKey, string> = {
-  business_overview: "What you sell, who buys it, and where.",
-  current_goal: "What you're pushing for right now, and by when.",
-  positioning: "Why someone picks you over the alternatives.",
-  writing_preferences: "Voice, words to avoid, topics that are off-limits.",
+  business_overview: "O que você vende, quem compra e onde.",
+  current_goal: "O que você está buscando agora e até quando.",
+  positioning: "Por que alguém escolhe você em vez das alternativas.",
+  writing_preferences: "Tom de voz, palavras a evitar e tópicos proibidos.",
 };
 
 const SECTION_PLACEHOLDERS: Record<ProjectContextSectionKey, string> = {
   business_overview:
-    "e.g. Booking software for independent restaurants in the US and Canada. Buyers are owner-operators, not marketers.",
+    "ex.: Software de reservas para restaurantes independentes no Brasil. Os compradores são os próprios donos, não profissionais de marketing.",
   current_goal:
-    "e.g. Double organic signups by Q4. Comparison pages are the current bet.",
+    "ex.: Dobrar os cadastros orgânicos até o 4º trimestre. Páginas de comparação são a aposta atual.",
   positioning:
-    "e.g. The only booking tool that sets up in an afternoon. Cheaper than the incumbents, simpler than the DIY stack.",
+    "ex.: A única ferramenta de reservas configurada em uma tarde. Mais barata que os concorrentes tradicionais e mais simples do que montar soluções por conta própria.",
   writing_preferences:
-    "e.g. Plain and direct, no hype. Never say 'seamless' or 'game-changing'. Don't write about competitor pricing.",
+    "ex.: Direto e claro, sem exageros. Nunca use 'revolucionário' ou 'sem atritos'. Não escreva sobre preços de concorrentes.",
 };
 
 export function ProjectContextPage({ projectId }: { projectId: string }) {
@@ -57,16 +63,16 @@ export function ProjectContextPage({ projectId }: { projectId: string }) {
   return (
     <QueryState
       query={contextQuery}
-      errorFallback="Failed to load project context"
+      errorFallback="Não foi possível carregar o contexto do projeto"
     >
       {(context) => (
         // key remounts the whole page when the project switches under it, so no
         // draft, open form, or edit state can carry over to another project.
         <div key={projectId} className="space-y-8">
           <p className="text-sm text-muted-foreground">
-            What Claude Code and any other connected MCP client know about this
-            project. They read it before they work and write back what they
-            learn, so correct anything that looks wrong.
+            O que o Claude Code e qualquer outro cliente MCP conectado sabem sobre
+            este projeto. Eles leem estas informações antes de trabalhar e
+            registram o que aprendem, portanto corrija o que parecer errado.
           </p>
 
           <ProseSections
@@ -154,8 +160,8 @@ function ProseSections({
         <EmptyState
           size="sm"
           icon={null}
-          title="Nothing written down yet"
-          description="Fill in what you can — or ask your agent to draft it from your site and confirm what it got right."
+          title="Nada registrado ainda"
+          description="Preencha o que puder — ou peça ao seu agente para rascunhar a partir do seu site e confirme o que ele acertou."
         />
       ) : null}
 
@@ -168,12 +174,12 @@ function ProseSections({
                 htmlFor={`context-${key}`}
                 className="text-sm font-medium text-foreground"
               >
-                {PROJECT_CONTEXT_SECTION_LABELS[key]}
+                {SECTION_LABELS[key]}
               </label>
               {section ? (
                 <Provenance by={section.updatedBy} at={section.updatedAt} />
               ) : (
-                <span className="text-xs text-muted-foreground">Empty</span>
+                <span className="text-xs text-muted-foreground">Vazio</span>
               )}
             </div>
             <p className="text-xs text-muted-foreground">
@@ -209,7 +215,7 @@ function ProseSections({
           size="sm"
           disabled={update.isPending || changed.length === 0}
         >
-          Save changes
+          Salvar alterações
         </Button>
       </div>
     </form>
@@ -229,16 +235,16 @@ function CustomSections({
   return (
     <section className="space-y-3">
       <SectionHeader
-        title="Custom sections"
-        hint="Anything an agent wrote down that didn't fit the sections above."
+        title="Seções personalizadas"
+        hint="Qualquer informação que um agente tenha registrado e que não se encaixe nas seções acima."
       />
 
       {customSections.length === 0 ? (
         <EmptyState
           size="sm"
           icon={null}
-          title="Nothing here yet"
-          description="Agents add a section when they learn something important that has nowhere else to live."
+          title="Nada por aqui ainda"
+          description="Os agentes adicionam uma seção quando aprendem algo importante que não tem outro lugar para ficar."
         />
       ) : (
         <div className="space-y-3">
@@ -272,13 +278,13 @@ function CustomSections({
                     <Button
                       variant="ghost"
                       size="icon-xs"
-                      aria-label={`Edit ${custom.title ?? custom.slug}`}
+                      aria-label={`Editar ${custom.title ?? custom.slug}`}
                       onClick={() => setEditingSlug(custom.slug)}
                     >
                       <Pencil className="size-3.5" />
                     </Button>
                     <InlineConfirm
-                      label={`Delete ${custom.title ?? custom.slug}`}
+                      label={`Excluir ${custom.title ?? custom.slug}`}
                       pending={update.isPending}
                       onConfirm={() =>
                         update.mutate([{ deleteCustomSection: custom.slug }])
@@ -326,14 +332,14 @@ function CustomSectionForm({
         onChange={(event) => setTitle(event.target.value)}
         placeholder={custom.slug}
         maxLength={120}
-        aria-label="Section title"
+        aria-label="Título da seção"
       />
       <Textarea
         value={content}
         onChange={(event) => setContent(event.target.value)}
         rows={5}
         maxLength={PROSE_MAX_CHARS}
-        aria-label="Section content"
+        aria-label="Conteúdo da seção"
       />
       <FormActions
         pending={pending}
@@ -357,16 +363,16 @@ function ResearchLog({
   return (
     <section className="space-y-3">
       <SectionHeader
-        title="Research log"
-        hint="What's already been looked up, so nobody buys the same data twice."
+        title="Registro de pesquisa"
+        hint="O que já foi pesquisado, para ninguém comprar os mesmos dados duas vezes."
       />
 
       {researchLog.length === 0 ? (
         <EmptyState
           size="sm"
           icon={null}
-          title="Nothing logged yet"
-          description="Agents record paid research here as they run it."
+          title="Nada registrado ainda"
+          description="Os agentes registram aqui as pesquisas pagas conforme as executam."
         />
       ) : (
         <ul className={listClass}>
@@ -384,7 +390,7 @@ function ResearchLog({
               </div>
               <RowActions>
                 <InlineConfirm
-                  label={`Delete log entry from ${entry.entryDate}`}
+                  label={`Excluir registro de ${entry.entryDate}`}
                   pending={update.isPending}
                   onConfirm={() =>
                     update.mutate([{ removeResearchLog: [entry.id] }])

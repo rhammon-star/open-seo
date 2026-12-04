@@ -14,7 +14,7 @@ type Keyword = {
 const columns: ColumnDef<Keyword>[] = [
   {
     accessorKey: "query",
-    header: ({ column }) => <SortableHeader column={column} label="Keyword" />,
+    header: ({ column }) => <SortableHeader column={column} label="Palavra-chave" />,
     filterFn: "includesString",
   },
   ...(["impressions", "clicks", "position"] as const).map(
@@ -26,10 +26,10 @@ const columns: ColumnDef<Keyword>[] = [
             column={column}
             label={
               id === "position"
-                ? "Avg. position"
+                ? "Posição média"
                 : id === "clicks"
-                  ? "Clicks"
-                  : "Impressions"
+                  ? "Cliques"
+                  : "Impressões"
             }
             align="right"
           />
@@ -37,7 +37,7 @@ const columns: ColumnDef<Keyword>[] = [
         cell: ({ getValue }) =>
           id === "position"
             ? Number(getValue()).toFixed(1)
-            : Number(getValue()).toLocaleString(),
+            : Number(getValue()).toLocaleString("pt-BR"),
         filterFn: "inNumberRange",
         meta: {
           headerClassName: "text-right",
@@ -61,7 +61,7 @@ export function DashboardKeywordTable({
 >) {
   const pageColumn: ColumnDef<Keyword> = {
     accessorKey: "page",
-    header: "Page",
+    header: "Página",
     filterFn: "includesString",
     cell: ({ row }) => <ExternalPage url={row.original.page ?? null} />,
   };
@@ -74,13 +74,13 @@ export function DashboardKeywordTable({
       }
       initialSorting={[{ id: sortBy, desc: true }]}
       filters={[
-        { id: "query", label: "Keyword", kind: "text" },
+        { id: "query", label: "Palavra-chave", kind: "text" },
         ...(showPages
-          ? [{ id: "page", label: "Page", kind: "text" as const }]
+          ? [{ id: "page", label: "Página", kind: "text" as const }]
           : []),
-        { id: "impressions", label: "Impressions", kind: "number" },
-        { id: "clicks", label: "Clicks", kind: "number" },
-        { id: "position", label: "Average position", kind: "number" },
+        { id: "impressions", label: "Impressões", kind: "number" },
+        { id: "clicks", label: "Cliques", kind: "number" },
+        { id: "position", label: "Posição média", kind: "number" },
       ]}
     />
   );

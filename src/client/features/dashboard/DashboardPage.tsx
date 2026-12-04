@@ -68,7 +68,7 @@ export function DashboardPage({
       <div className="px-4 py-4 md:px-6 md:py-6">
         <QueryError
           error={activationQuery.error}
-          fallback="Failed to load dashboard"
+          fallback="Não foi possível carregar o painel"
           onRetry={() => void activationQuery.refetch()}
           isRetrying={activationQuery.isFetching}
         />
@@ -178,13 +178,13 @@ export function DashboardPage({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Your website
+              Seu site
             </p>
             <h1 className="text-2xl font-semibold">
-              {activation.domain || "Dashboard"}
+              {activation.domain || "Painel"}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Search visibility, links and site health in one place.
+              Visibilidade nas buscas, links e saúde do site em um só lugar.
             </p>
           </div>
           <Button
@@ -193,7 +193,7 @@ export function DashboardPage({
             render={<Link to="/p/$projectId/settings" params={{ projectId }} />}
           >
             <Settings />
-            Project settings
+            Configurações do projeto
           </Button>
         </div>
 
@@ -216,7 +216,7 @@ export function DashboardPage({
         {activationQuery.isError ? (
           <QueryError
             error={activationQuery.error}
-            fallback="Failed to refresh dashboard"
+            fallback="Não foi possível atualizar o painel"
             onRetry={() => void activationQuery.refetch()}
             isRetrying={activationQuery.isFetching}
           />
@@ -225,7 +225,7 @@ export function DashboardPage({
         {overviewQuery.isError ? (
           <QueryError
             error={overviewQuery.error}
-            fallback="Failed to load site health"
+            fallback="Não foi possível carregar a saúde do site"
             onRetry={() => void overviewQuery.refetch()}
             isRetrying={overviewQuery.isFetching}
           />
@@ -245,11 +245,11 @@ export function DashboardPage({
           }}
           className="gap-4"
         >
-          <TabsList aria-label="Your website dashboard" className="h-9">
+          <TabsList aria-label="Painel do seu site" className="h-9">
             {(
               [
-                ["overview", "Overview"],
-                ["keywords", "Keywords"],
+                ["overview", "Visão geral"],
+                ["keywords", "Palavras-chave"],
                 ["backlinks", "Backlinks"],
               ] as const
             ).map(([value, label]) => (
@@ -291,8 +291,8 @@ export function DashboardPage({
               <EmptyState
                 variant="card"
                 icon={Link2}
-                title="See who links to your website"
-                description="Add your website to track new and lost backlinks and the sites sending them."
+                title="Veja quem aponta para o seu site"
+                description="Adicione seu site para acompanhar backlinks novos e perdidos e os sites que os enviam."
                 action={
                   <Button
                     nativeButton={false}
@@ -303,7 +303,7 @@ export function DashboardPage({
                       />
                     }
                   >
-                    Add your website
+                    Adicionar seu site
                   </Button>
                 }
               />
