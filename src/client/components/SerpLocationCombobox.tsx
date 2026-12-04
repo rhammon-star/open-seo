@@ -45,7 +45,7 @@ export function SerpLocationCombobox({
   value,
   onChange,
   countryCode,
-  placeholder = "Search cities...",
+  placeholder = "Buscar cidades...",
   id,
   invalid,
 }: Props) {
@@ -72,12 +72,12 @@ export function SerpLocationCombobox({
     : null;
 
   const emptyMessage = !trimmed
-    ? "Type a city, county, or region"
+    ? "Digite uma cidade, condado ou região"
     : searching
-      ? "Searching..."
+      ? "Buscando..."
       : searchQuery.isError
-        ? "Unable to load locations"
-        : `No locations found for "${trimmed}"`;
+        ? "Não foi possível carregar as localizações"
+        : `Nenhuma localização encontrada para "${trimmed}"`;
 
   return (
     <Combobox
