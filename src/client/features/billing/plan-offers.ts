@@ -18,28 +18,28 @@ export type PlanOffer = {
 
 export const BASE_PLAN_OFFER: PlanOffer = {
   planId: AUTUMN_PAID_PLAN_ID,
-  name: "Base Plan",
+  name: "Plano Base",
   priceUsd: 10,
   monthlyCreditsUsd: 10,
 };
 
 export const YC_PLAN_OFFER: PlanOffer = {
   planId: AUTUMN_YC_PLAN_ID,
-  name: "YC Plan",
+  name: "Plano YC",
   priceUsd: 50,
   monthlyCreditsUsd: 50,
 };
 
 export const PRO_PLAN_OFFER: PlanOffer = {
   planId: AUTUMN_PRO_PLAN_ID,
-  name: "Pro Plan",
+  name: "Plano Pro",
   priceUsd: 30,
   monthlyCreditsUsd: 36,
 };
 
 export const AGENCY_PLAN_OFFER: PlanOffer = {
   planId: AUTUMN_AGENCY_PLAN_ID,
-  name: "Agency Plan",
+  name: "Plano Agency",
   priceUsd: 200,
   monthlyCreditsUsd: 240,
 };
@@ -52,5 +52,5 @@ export const TIER_PLAN_OFFERS = [
 ] as const;
 
 export function monthlyCreditsFeature(offer: PlanOffer) {
-  return `Includes $${offer.monthlyCreditsUsd.toFixed(2)} of Usage Credits each month`;
+  return `Inclui $${offer.monthlyCreditsUsd.toFixed(2)} em créditos de uso por mês`;
 }

@@ -46,10 +46,10 @@ export function SearchConsoleOnboardingStep(props: NavigationProps) {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">
-          Connect Google Search Console
+          Conectar o Google Search Console
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          See which Google searches bring people to your site.
+          Veja quais buscas no Google trazem pessoas para o seu site.
         </p>
       </div>
 
@@ -60,18 +60,18 @@ export function SearchConsoleOnboardingStep(props: NavigationProps) {
           {projectsQuery.isError ? (
             <QueryError
               error={projectsQuery.error}
-              fallback="Couldn't load your project."
+              fallback="Não foi possível carregar seu projeto."
               onRetry={() => void projectsQuery.refetch()}
               isRetrying={projectsQuery.isFetching}
             />
           ) : (
-            <Spinner size="sm" label="Checking…" />
+            <Spinner size="sm" label="Verificando…" />
           )}
           <WizardFooter
             onBack={props.onBack}
             onSkip={props.onSkip}
-            skipLabel="Skip for now"
-            continueLabel="Save and continue"
+            skipLabel="Pular por enquanto"
+            continueLabel="Salvar e continuar"
           />
         </>
       )}
@@ -162,10 +162,10 @@ function GscConnect({
   return (
     <fieldset disabled={busy} className="min-w-0">
       {connectionQuery.isLoading ? (
-        <Spinner size="sm" label="Checking…" />
+        <Spinner size="sm" label="Verificando…" />
       ) : connectionQuery.isError && !connection ? (
         <QueryError
-          fallback="Couldn't check your Google connection."
+          fallback="Não foi possível verificar sua conexão com o Google."
           onRetry={() => void connectionQuery.refetch()}
           isRetrying={connectionQuery.isFetching}
         />
@@ -175,7 +175,7 @@ function GscConnect({
             <Check className="size-3.5" />
           </span>
           <span className="min-w-0 text-foreground/80">
-            Connected to{" "}
+            Conectado a{" "}
             <span className="font-mono break-all">{connection?.property}</span>.
           </span>
         </div>
@@ -198,9 +198,9 @@ function GscConnect({
                 <WizardFooter
                   onBack={onBack}
                   onSkip={onSkip}
-                  skipLabel="Skip for now"
+                  skipLabel="Pular por enquanto"
                   continueLabel={
-                    setSiteMutation.isPending ? "Saving…" : "Save and continue"
+                    setSiteMutation.isPending ? "Salvando…" : "Salvar e continuar"
                   }
                   continueDisabled={disabled}
                   continueRef={continueRef}
@@ -227,7 +227,7 @@ function GscConnect({
               ) : (
                 <GoogleGlyph className="size-[18px]" />
               )}
-              {linking ? "Opening Google…" : "Connect with Google"}
+              {linking ? "Abrindo o Google…" : "Conectar com Google"}
             </Button>
           )}
         </div>
@@ -236,9 +236,9 @@ function GscConnect({
         <WizardFooter
           onBack={onBack}
           onSkip={connected ? undefined : onSkip}
-          skipLabel="Skip for now"
+          skipLabel="Pular por enquanto"
           onContinue={connected ? onNext : undefined}
-          continueLabel={connected ? "Continue" : "Save and continue"}
+          continueLabel={connected ? "Continuar" : "Salvar e continuar"}
         />
       )}
     </fieldset>

@@ -35,7 +35,7 @@ export function TransferOwnershipModal({
     mutationFn: () => transferOwnership({ data: { memberId: member.id } }),
     onSuccess: () => {
       captureClientEvent("team:ownership_transfer");
-      toast.success(`${displayName} is now the owner`);
+      toast.success(`${displayName} agora é o proprietário`);
       onTransferred();
       onClose();
     },
@@ -43,8 +43,8 @@ export function TransferOwnershipModal({
       const teamChanged = isTeamChangedError(error);
       toast.error(
         teamChanged
-          ? "Your team changed while this was open. Ownership didn't change."
-          : "We couldn't transfer ownership. Ownership didn't change.",
+          ? "Sua equipe mudou enquanto esta janela estava aberta. A propriedade não foi alterada."
+          : "Não foi possível transferir a propriedade. A propriedade não foi alterada.",
       );
       // Refresh either way so the list and the caller's role are current.
       onTransferred();
@@ -64,17 +64,18 @@ export function TransferOwnershipModal({
     >
       <DialogContent showCloseButton={false} className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Transfer ownership?</DialogTitle>
+          <DialogTitle>Transferir propriedade?</DialogTitle>
           <DialogDescription>
             <span className="font-medium text-foreground" data-ph-mask>
               {displayName}
             </span>{" "}
-            becomes the owner of this organization and manages its billing. You
-            become an Admin and keep full access to each project.
+            torna-se o proprietário desta organização e passa a gerenciar a
+            cobrança. Você se torna Administrador e mantém acesso total a cada
+            projeto.
           </DialogDescription>
           <DialogDescription>
-            Projects, data, and the subscription stay with the organization.
-            Only the new owner can transfer ownership again.
+            Projetos, dados e a assinatura permanecem com a organização. Apenas
+            o novo proprietário pode transferir a propriedade novamente.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -83,13 +84,13 @@ export function TransferOwnershipModal({
             onClick={onClose}
             disabled={transferMutation.isPending}
           >
-            Cancel
+            Cancelar
           </Button>
           <Button
             onClick={() => transferMutation.mutate()}
             pending={transferMutation.isPending}
           >
-            Transfer ownership
+            Transferir propriedade
           </Button>
         </DialogFooter>
       </DialogContent>

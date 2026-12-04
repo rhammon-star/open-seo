@@ -17,17 +17,17 @@ import { BillingUsageSection } from "@/client/features/billing/BillingUsageSecti
 import { useBillingUsage } from "@/client/features/billing/useBillingUsage";
 
 const chartConfig = {
-  usd: { label: "Usage", color: "#7c3aed" },
+  usd: { label: "Uso", color: "#7c3aed" },
 } satisfies ChartConfig;
 
 export function BillingUsageChart() {
   const usageQuery = useBillingUsage();
 
   return (
-    <BillingUsageSection title="Usage">
+    <BillingUsageSection title="Uso">
       <QueryState
         query={usageQuery}
-        errorFallback="Failed to load usage"
+        errorFallback="Falha ao carregar o uso"
         loading={<Skeleton className="h-40 w-full" />}
       >
         {(usage) => <UsageChart days={usage.days} />}
@@ -49,7 +49,7 @@ function UsageChart({ days }: { days: BillingUsage["days"] }) {
         {totalSpend === 0 ? (
           <div className="flex h-full items-center justify-center">
             <span className="text-sm text-muted-foreground">
-              No usage recorded yet
+              Nenhum uso registrado ainda
             </span>
           </div>
         ) : (
@@ -90,7 +90,7 @@ function UsageChart({ days }: { days: BillingUsage["days"] }) {
 }
 
 function formatShortDate(timestamp: number) {
-  return new Date(timestamp).toLocaleDateString("en-US", {
+  return new Date(timestamp).toLocaleDateString("pt-BR", {
     month: "short",
     day: "numeric",
   });

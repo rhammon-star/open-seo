@@ -18,18 +18,18 @@ import { isHostedClientAuthMode, usesBetterAuthClient } from "@/lib/auth-mode";
 import { sendTeamInvitation } from "@/serverFunctions/organization";
 
 const inviteSchema = z.object({
-  email: z.string().trim().email("Enter a valid email address."),
+  email: z.string().trim().email("Insira um endereço de e-mail válido."),
 });
 
 export function inviteErrorMessage(error: Error) {
   const code = getErrorCode(error);
   if (code === "RATE_LIMITED") {
-    return "Invitation limit reached for today. Try again tomorrow.";
+    return "Limite de convites atingido por hoje. Tente novamente amanhã.";
   }
   if (code === "UPSTREAM_UNAVAILABLE") {
-    return "The invitation was saved but the email couldn't be sent. Use Resend in a moment to retry.";
+    return "O convite foi salvo, mas não foi possível enviar o e-mail. Use Reenviar em instantes para tentar novamente.";
   }
-  return "We couldn't send that invitation.";
+  return "Não foi possível enviar esse convite.";
 }
 
 // Without an email transport (the standalone Docker edition) the server hands
@@ -46,9 +46,9 @@ export function announceInvitation(
   void (
     navigator.clipboard?.writeText(inviteUrl) ?? Promise.reject(new Error())
   ).then(
-    () => toast.success("Invitation link copied"),
+    () => toast.success("Link de convite copiado"),
     () =>
-      toast.success("Invitation link", {
+      toast.success("Link de convite", {
         description: inviteUrl,
         duration: 20000,
       }),
@@ -69,14 +69,14 @@ export function InviteTeammateModal({
       sendTeamInvitation({ data: { email: inviteeEmail } }),
     onSuccess: (result) => {
       captureClientEvent("team:invitation_send");
-      announceInvitation(result, "Invitation sent");
+      announceInvitation(result, "Convite enviado");
       onInvited();
       onClose();
     },
     onError: (error: Error) => {
       if (getErrorCode(error) === "CONFLICT") {
         form.setErrorMap({
-          onSubmit: { fields: { email: "This person is already a member." } },
+          onSubmit: { fields: { email: "Esta pessoa já é membro." } },
         });
       } else {
         toast.error(inviteErrorMessage(error));
@@ -106,19 +106,19 @@ export function InviteTeammateModal({
         <form.AppForm>
           <form.Form className="flex flex-col gap-4">
             <DialogHeader>
-              <DialogTitle>Invite a teammate</DialogTitle>
+              <DialogTitle>Convidar um colega de equipe</DialogTitle>
               <DialogDescription>
                 {sharesLink
-                  ? "They'll join as an Admin with full access to each project. Share the invitation link with them; they create their account from it. It expires in 7 days."
-                  : "They'll join as an Admin with full access to each project except for billing. The invitation link expires in 7 days."}
+                  ? "Ele entrará como Administrador com acesso total a cada projeto. Compartilhe o link de convite com ele; a conta é criada por esse link. Ele expira em 7 dias."
+                  : "Ele entrará como Administrador com acesso total a cada projeto, exceto cobrança. O link de convite expira em 7 dias."}
               </DialogDescription>
             </DialogHeader>
             <form.AppField name="email">
               {(field) => (
                 <field.TextField
-                  label="Email"
+                  label="E-mail"
                   type="email"
-                  placeholder="teammate@company.com"
+                  placeholder="colega@empresa.com"
                   required
                   autoFocus
                 />
@@ -130,9 +130,9 @@ export function InviteTeammateModal({
                 onClick={onClose}
                 disabled={inviteMutation.isPending}
               >
-                Cancel
+                Cancelar
               </Button>
-              <form.SubmitButton>Send invite</form.SubmitButton>
+              <form.SubmitButton>Enviar convite</form.SubmitButton>
             </DialogFooter>
           </form.Form>
         </form.AppForm>

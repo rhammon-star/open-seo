@@ -41,8 +41,8 @@ export function useGoogleAuth({
   }
 
   const fallbackMessage = isSignUp
-    ? "Google sign up is not available right now."
-    : "Google sign in is not available right now.";
+    ? "O cadastro com Google não está disponível no momento."
+    : "O login com Google não está disponível no momento.";
 
   return { isStarting, error, start, clearError: () => setError(null) };
 }

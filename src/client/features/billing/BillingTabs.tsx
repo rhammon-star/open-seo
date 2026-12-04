@@ -6,6 +6,11 @@ import { BillingInvoices } from "@/client/features/billing/BillingInvoices";
 import { BillingUsageChart } from "@/client/features/billing/BillingUsageChart";
 import { BILLING_TABS, type BillingTab } from "@/shared/billing";
 
+const TAB_LABELS: Record<BillingTab, string> = {
+  usage: "Uso",
+  invoices: "Faturas",
+};
+
 /**
  * Usage and, for owners, invoices in one card with a tab row. Members see
  * usage alone: invoices follow the billing permission.
@@ -34,7 +39,7 @@ export function BillingTabs({
         >
           {BILLING_TABS.map((item) => (
             <TabsTrigger key={item.value} value={item.value}>
-              {item.label}
+              {TAB_LABELS[item.value]}
             </TabsTrigger>
           ))}
         </DataTableTabs>

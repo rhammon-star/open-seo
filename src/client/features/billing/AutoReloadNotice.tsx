@@ -23,16 +23,16 @@ const BUDGET_RAISE_STEP_USD = 50;
 // Why a reload did not go through, in the customer's terms, for the reasons
 // in AUTO_RELOAD_CARD_FAILURE_REASONS. Anything else is ours and gets support.
 const CARD_FAILURES: Record<string, string> = {
-  charge_failed: "your card was declined",
-  suspended_after_failures: "your card kept declining",
-  missing_payment_method: "there is no card on file",
+  charge_failed: "seu cartão foi recusado",
+  suspended_after_failures: "seu cartão continuou sendo recusado",
+  missing_payment_method: "não há cartão cadastrado",
   payment_method_not_supported:
-    "your payment method can't be charged automatically",
-  payment_method_delayed: "your payment method settles too slowly",
+    "sua forma de pagamento não permite cobrança automática",
+  payment_method_delayed: "sua forma de pagamento demora muito para compensar",
 };
 
 function formatDate(epochMs: number) {
-  return new Date(epochMs).toLocaleDateString(undefined, {
+  return new Date(epochMs).toLocaleDateString("pt-BR", {
     month: "short",
     day: "numeric",
   });
@@ -67,16 +67,16 @@ export function AutoReloadNotice({
           <p>
             {isCardFailure ? (
               <>
-                Auto-reload failed on {formatDate(saved.failure.at)}:{" "}
-                {CARD_FAILURES[saved.failure.reason] ?? "the charge failed"}.{" "}
+                A recarga automática falhou em {formatDate(saved.failure.at)}:{" "}
+                {CARD_FAILURES[saved.failure.reason] ?? "a cobrança falhou"}.{" "}
                 {canRetry
-                  ? "Update your card, then retry."
-                  : "Update your card so it works the next time you run low."}
+                  ? "Atualize seu cartão e tente novamente."
+                  : "Atualize seu cartão para que funcione na próxima vez que seu saldo ficar baixo."}
               </>
             ) : (
               <>
-                Auto-reload isn&rsquo;t working right now. Buy credits above and
-                email {SUPPORT_EMAIL}.
+                A recarga automática não está funcionando no momento. Compre
+                créditos acima e envie um e-mail para {SUPPORT_EMAIL}.
               </>
             )}
           </p>
@@ -96,9 +96,10 @@ export function AutoReloadNotice({
       <Alert variant="warning">
         <AlertDescription className="space-y-2">
           <p>
-            You&rsquo;ve hit your ${saved.monthlyLimitUsd} monthly budget, so
-            top-up credits are paused{resetDate ? ` until ${resetDate}` : ""}.
-            {canRaise ? " Raise it to keep going." : ""}
+            Você atingiu seu orçamento mensal de ${saved.monthlyLimitUsd},
+            portanto os créditos adicionais estão pausados
+            {resetDate ? ` até ${resetDate}` : ""}.
+            {canRaise ? " Aumente o limite para continuar." : ""}
           </p>
           {onRaise && canRaise ? (
             <Button
@@ -108,7 +109,7 @@ export function AutoReloadNotice({
               disabled={pending}
               onClick={() => onRaise(raised)}
             >
-              Raise budget to ${raised}
+              Aumentar orçamento para ${raised}
             </Button>
           ) : null}
         </AlertDescription>
@@ -133,7 +134,7 @@ export function UpdateCardButton() {
       toast.error(
         getStandardErrorMessage(
           error,
-          "We couldn't open the billing portal. Please try again.",
+          "Não foi possível abrir o portal de cobrança. Tente novamente.",
         ),
       );
     }
@@ -146,7 +147,7 @@ export function UpdateCardButton() {
       pending={isOpening}
       onClick={() => void openPortal()}
     >
-      {isOpening ? "Opening Stripe..." : "Update card"}
+      {isOpening ? "Abrindo o Stripe..." : "Atualizar cartão"}
     </Button>
   );
 }

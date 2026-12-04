@@ -14,7 +14,7 @@ import { SUPPORT_EMAIL } from "@/client/lib/support";
 export function PlanOfferCard({
   offer,
   description,
-  priceLabel = `$${offer.priceUsd}/month`,
+  priceLabel = `$${offer.priceUsd}/mês`,
   features,
   highlighted = false,
   children,
@@ -66,14 +66,14 @@ export function PlanGuarantee() {
     <p className="text-center text-xs text-muted-foreground">
       <Tooltip>
         <TooltipTrigger className="cursor-help underline decoration-dotted">
-          30-day money-back guarantee
+          Garantia de reembolso de 30 dias
         </TooltipTrigger>
         <TooltipContent>
-          Not for you yet? Email {SUPPORT_EMAIL} within 30 days of your charge
-          and we'll refund your subscription.
+          Ainda não é para você? Envie um e-mail para {SUPPORT_EMAIL} em até 30
+          dias após a cobrança e reembolsaremos sua assinatura.
         </TooltipContent>
       </Tooltip>
-      . Cancel anytime. Powered by Stripe.
+      . Cancele quando quiser. Processado pelo Stripe.
     </p>
   );
 }

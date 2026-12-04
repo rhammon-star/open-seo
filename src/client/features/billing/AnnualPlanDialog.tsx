@@ -28,16 +28,18 @@ export function AnnualPlanDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Yearly plans are set up by email for now</DialogTitle>
+          <DialogTitle>
+            Planos anuais são configurados por e-mail por enquanto
+          </DialogTitle>
           <DialogDescription>
-            Email {SUPPORT_EMAIL} and we&rsquo;ll move you to the {planName} at
-            ${annualPriceUsd.toLocaleString()}/year. Paying yearly in the app is
-            coming soon.
+            Envie um e-mail para {SUPPORT_EMAIL} e mudaremos você para o{" "}
+            {planName} por ${annualPriceUsd.toLocaleString("pt-BR")}/ano. O
+            pagamento anual direto no aplicativo estará disponível em breve.
           </DialogDescription>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
-          Want to start today? Subscribe monthly now, and when you switch
-          we&rsquo;ll credit the rest of your month toward the yearly plan.
+          Quer começar hoje? Assine o plano mensal agora e, quando mudar,
+          creditaremos o restante do seu mês no plano anual.
         </p>
         <DialogFooter>
           <Button
@@ -47,7 +49,7 @@ export function AnnualPlanDialog({
               onSubscribeMonthly();
             }}
           >
-            Subscribe monthly
+            Assinar plano mensal
           </Button>
           <Button
             nativeButton={false}
@@ -59,7 +61,7 @@ export function AnnualPlanDialog({
               />
             }
           >
-            Email us
+            Enviar e-mail
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -13,7 +13,7 @@ export function BillingUsageSection({
     <section className="space-y-3">
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="font-medium">{title}</h2>
-        <span className="text-xs text-muted-foreground">Last 30 days</span>
+        <span className="text-xs text-muted-foreground">Últimos 30 dias</span>
       </div>
       {children}
     </section>
