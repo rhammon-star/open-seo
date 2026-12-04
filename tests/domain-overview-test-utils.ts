@@ -198,7 +198,7 @@ export async function openDomainOverview(page: Page, tab: DomainTab) {
 
   await page.goto(`/p/${match[1]}/domain?${params.toString()}`);
   await expect(
-    page.getByRole("heading", { name: "Domain Overview" }),
+    page.getByRole("heading", { name: "Visão geral do domínio" }),
   ).toBeVisible();
   await dismissSetupModal(page);
   await expect(page.getByRole("button", { name: /Filters/ })).toBeVisible({
@@ -227,7 +227,8 @@ export async function waitForDomainRows(page: Page, label: string) {
 }
 
 export async function switchDomainTab(page: Page, tab: DomainTab) {
-  const label = tab === "keywords" ? "Top Keywords" : "Top Pages";
+  const label =
+    tab === "keywords" ? "Principais palavras-chave" : "Principais páginas";
   await page.getByRole("tab", { name: label }).click();
   await expect(page.getByRole("tab", { name: label })).toHaveAttribute(
     "aria-selected",
@@ -260,7 +261,7 @@ export async function applyFilters(
   expectedParam = "minTraffic",
   expectedValue = "10",
 ) {
-  await page.getByRole("button", { name: /Apply filters/ }).click();
+  await page.getByRole("button", { name: /Aplicar filtros/ }).click();
   await expect
     .poll(() => new URL(page.url()).searchParams.get(expectedParam))
     .toBe(expectedValue);
@@ -336,7 +337,9 @@ export async function typeIntoDraftInput(
 
 export async function expectPageResponsive(page: Page, label: string) {
   await withTimeout(
-    page.evaluate(() => document.body.textContent?.includes("Domain Overview")),
+    page.evaluate(() =>
+      document.body.textContent?.includes("Visão geral do domínio"),
+    ),
     RESPONSIVE_TIMEOUT_MS,
     `Page did not respond ${label}`,
   );

@@ -51,7 +51,7 @@ export function DomainTableToolbar({
           onToggle={onToggleFilters}
         />
         <span className="text-sm text-muted-foreground">
-          {(totalCount ?? fallbackCount).toLocaleString()} {countLabel}
+          {(totalCount ?? fallbackCount).toLocaleString("pt-BR")} {countLabel}
         </span>
         {children}
       </DataTableToolbar>
@@ -61,8 +61,8 @@ export function DomainTableToolbar({
           <Alert variant="warning">
             <AlertTriangle />
             <AlertDescription className="text-foreground">
-              Saved filters exceed this scope&apos;s {overBudgetLimit}-condition
-              limit and were not applied. Open Filters to trim them.
+              Os filtros salvos excedem o limite de {overBudgetLimit} condições
+              deste escopo e não foram aplicados. Abra Filtros para reduzi-los.
             </AlertDescription>
           </Alert>
         </div>

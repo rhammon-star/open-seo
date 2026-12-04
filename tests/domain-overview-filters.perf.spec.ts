@@ -94,7 +94,7 @@ test.describe("Domain Overview filter performance", () => {
       await applyFilters(page, "pMinTraffic", "10");
       await captureCheckpoint("applied Pages Traffic min");
 
-      await ensureFiltersOpen(page, "Include Page Terms");
+      await ensureFiltersOpen(page, "Incluir termos da página");
       await typeIntoDraftInput(
         page,
         page.getByPlaceholder("Max").nth(1),
@@ -107,7 +107,7 @@ test.describe("Domain Overview filter performance", () => {
           recordPerf: true,
         },
       );
-      await expect(page.getByText("unapplied")).toBeVisible();
+      await expect(page.getByText("não aplicado")).toBeVisible();
       await expectPageResponsive(page, "after editing Pages Keywords max");
       await captureCheckpoint("edited Pages Keywords max");
 
@@ -126,7 +126,7 @@ test.describe("Domain Overview filter performance", () => {
           recordPerf: true,
         },
       );
-      await expect(page.getByText("unapplied")).toBeVisible();
+      await expect(page.getByText("não aplicado")).toBeVisible();
       await expectPageResponsive(page, "after editing Keywords Volume max");
     } catch (error) {
       flowError = error;
