@@ -5,8 +5,8 @@ import { cannibalizationReportInputSchema } from "@/types/schemas/cannibalizatio
 
 /**
  * Authenticated, project-scoped cannibalization & URL-conflict analysis
- * combining the last 90 days of GSC query x page x device metrics with
- * rank-tracking URL history and positions per market and device.
+ * combining GSC query x page x device metrics with rank-tracking URL history
+ * and positions per market, device, and selected lookback period.
  */
 export const getCannibalizationReport = createServerFn({ method: "POST" })
   .middleware(requireProjectContext)
@@ -21,8 +21,11 @@ export const getCannibalizationReport = createServerFn({ method: "POST" })
       },
       configId: data.configId,
       device: data.device,
+      dateRange: data.dateRange,
       queryFilter: data.queryFilter,
+      urlFilter: data.urlFilter,
       classification: data.classification,
+      severity: data.severity,
       limit: data.limit,
     });
   });

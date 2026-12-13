@@ -144,4 +144,22 @@ describe("CannibalizationService.getReport", () => {
     expect(report.items[0]?.metrics.gscTotalClicks).toBeNull();
     expect(report.items[0]?.metrics.gscTotalImpressions).toBeNull();
   });
+
+  it("forwards custom dateRange (last_28_days) to GSC and sets lookbackDays to 28", async () => {
+    const report = await CannibalizationService.getReport({
+      ...baseInput,
+      dateRange: "last_28_days",
+    });
+
+    expect(getPerformance).toHaveBeenCalledWith(
+      expect.objectContaining({
+        projectId: "proj-1",
+        dateRange: "last_28_days",
+      }),
+    );
+    expect(report.dateRange).toBe("last_28_days");
+    expect(report.lookbackDays).toBe(28);
+    expect(report.health.available).toBe(false);
+    expect(report.health.score).toBeNull();
+  });
 });

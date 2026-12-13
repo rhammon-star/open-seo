@@ -25,6 +25,7 @@ import {
   ConfidenceBadge,
   HypothesisBadge,
   PageRoleBadge,
+  SeverityBadge,
 } from "@/client/features/cannibalization/CannibalizationBadges";
 import {
   AXIS_LABELS,
@@ -61,6 +62,7 @@ export function CannibalizationDetailDialog({
           <div className="flex flex-wrap items-center gap-2 pr-8">
             <DialogTitle className="text-lg">{item.query}</DialogTitle>
             <ClassificationBadge classification={item.classification} />
+            <SeverityBadge severity={item.severity} />
             <ConfidenceBadge
               level={item.confidence.level}
               score={item.confidence.score}

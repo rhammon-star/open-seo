@@ -12,14 +12,18 @@ import {
   type CannibalizationConfigRow,
 } from "@/server/features/cannibalization/repositories/CannibalizationRepository";
 import { analyzeCannibalization } from "@/server/features/cannibalization/services/CannibalizationAnalysis";
-import { getGscCountryCode } from "@/shared/cannibalization";
 import {
-  CANNIBALIZATION_LOOKBACK_DAYS,
-  type CannibalizationClassification,
-  type CannibalizationDeviceFilter,
-  type CannibalizationGscStatus,
-  type CannibalizationMarket,
-  type CannibalizationReport,
+  getCannibalizationLookbackDays,
+  getGscCountryCode,
+} from "@/shared/cannibalization";
+import type {
+  CannibalizationClassification,
+  CannibalizationDateRange,
+  CannibalizationDeviceFilter,
+  CannibalizationGscStatus,
+  CannibalizationMarket,
+  CannibalizationReport,
+  CannibalizationSeverity,
 } from "@/types/schemas/cannibalization";
 
 const GSC_MAX_APP_ROW_LIMIT = 25000;
@@ -81,10 +85,15 @@ async function getReport(input: {
   };
   configId?: string;
   device: CannibalizationDeviceFilter;
+  dateRange?: CannibalizationDateRange;
   queryFilter?: string;
+  urlFilter?: string;
   classification?: CannibalizationClassification;
+  severity?: CannibalizationSeverity;
   limit: number;
 }): Promise<CannibalizationReport> {
+  const dateRange = input.dateRange ?? "last_3_months";
+  const lookbackDays = getCannibalizationLookbackDays(dateRange);
   const allConfigs = await CannibalizationRepository.getActiveConfigsForProject(
     input.projectId,
   );
@@ -103,7 +112,7 @@ async function getReport(input: {
 
   const selectedConfigIds = selectedConfigs.map((c) => c.id);
   const sinceTimestamp = toRankTrackingTimestamp(
-    new Date(Date.now() - CANNIBALIZATION_LOOKBACK_DAYS * 24 * 60 * 60 * 1000),
+    new Date(Date.now() - lookbackDays * 24 * 60 * 60 * 1000),
   );
 
   const [trackedKeywords, rankSnapshots] = await Promise.all([
@@ -134,7 +143,7 @@ async function getReport(input: {
       countryKeys.map(async (countryKey) => {
         const result = await GscService.getPerformance({
           projectId: input.projectId,
-          dateRange: "last_3_months",
+          dateRange,
           type: "web",
           dimensions: ["query", "page", "device"],
           filters: buildGscFiltersForCountry(countryKey, input.device),
@@ -186,6 +195,7 @@ async function getReport(input: {
 
   const report = analyzeCannibalization({
     projectId: input.projectId,
+    dateRange,
     configs: selectedConfigs,
     trackedKeywords,
     rankSnapshots,
@@ -200,7 +210,9 @@ async function getReport(input: {
       configId: input.configId,
       device: input.device,
       queryFilter: input.queryFilter,
+      urlFilter: input.urlFilter,
       classification: input.classification,
+      severity: input.severity,
       limit: input.limit,
     },
   });

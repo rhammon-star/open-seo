@@ -16,6 +16,7 @@ import {
   normalizeCloneSlugKey,
   normalizeUrlForDuplicationKey,
 } from "@/server/features/cannibalization/services/urlIntent";
+import { deriveCannibalizationSeverity } from "@/shared/cannibalization";
 import type {
   CannibalizationDataSource,
   CannibalizationDevice,
@@ -29,12 +30,21 @@ export function diagnoseQuerySlice(input: {
   query: string;
   market: CannibalizationMarket;
   device: CannibalizationDevice;
+  lookbackDays?: number;
   gscConnected: boolean;
   gscUrls: GscAggregatedUrl[];
   rankSnapshots: CannibalizationRankSnapshotRow[];
 }): CannibalizationQueryDiagnostic {
-  const { id, query, market, device, gscConnected, gscUrls, rankSnapshots } =
-    input;
+  const {
+    id,
+    query,
+    market,
+    device,
+    lookbackDays,
+    gscConnected,
+    gscUrls,
+    rankSnapshots,
+  } = input;
   const acc = accumulateUrls(gscUrls, rankSnapshots);
   const hasGscData = gscConnected && gscUrls.length > 0;
   const hasRankData = acc.orderedSnapshots.length > 0;
@@ -197,23 +207,34 @@ export function diagnoseQuerySlice(input: {
     informationalRepsCount: informationalReps.length,
   });
 
+  const confidence = computeConfidence({
+    classification,
+    isHypothesis,
+    gscTotalImpressionsValue: acc.gscTotalImpressionsValue,
+    snapshotsCount: acc.snapshotsWithUrl.length,
+    switchCount: acc.switchCount,
+    secondaryUrlShare,
+    hasCompetingSubstitutes,
+    hasRelevantDuplication: Boolean(relevantDuplicateGroup),
+    gscVsRankLeaderDivergence,
+  });
+
+  const severity = deriveCannibalizationSeverity({
+    classification,
+    isHypothesis,
+    confidenceLevel: confidence.level,
+    secondaryUrlShare,
+    switchCount: acc.switchCount,
+  });
+
   return {
     id,
     query,
     market,
     device,
     classification,
-    confidence: computeConfidence({
-      classification,
-      isHypothesis,
-      gscTotalImpressionsValue: acc.gscTotalImpressionsValue,
-      snapshotsCount: acc.snapshotsWithUrl.length,
-      switchCount: acc.switchCount,
-      secondaryUrlShare,
-      hasCompetingSubstitutes,
-      hasRelevantDuplication: Boolean(relevantDuplicateGroup),
-      gscVsRankLeaderDivergence,
-    }),
+    severity,
+    confidence,
     isHypothesis,
     dataSource,
     metrics: {
@@ -235,6 +256,7 @@ export function diagnoseQuerySlice(input: {
     urls: urlDetails,
     evidences: buildEvidences({
       classification,
+      lookbackDays,
       gscConnected,
       hasGscData,
       hasRankData,

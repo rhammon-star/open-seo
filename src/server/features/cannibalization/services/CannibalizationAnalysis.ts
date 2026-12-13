@@ -11,22 +11,29 @@ import {
 } from "@/server/features/cannibalization/services/aggregation";
 import { diagnoseQuerySlice } from "@/server/features/cannibalization/services/diagnoseSlice";
 import {
+  computeHealthAndCoverage,
+  getDevicesForConfig,
+} from "@/server/features/cannibalization/services/healthMetrics";
+import {
+  getCannibalizationLookbackDays,
   getGscCountryCode,
   normalizeQueryText,
 } from "@/shared/cannibalization";
 import {
-  CANNIBALIZATION_LOOKBACK_DAYS,
   type CannibalizationClassification,
+  type CannibalizationDateRange,
   type CannibalizationDeviceFilter,
   type CannibalizationGscStatus,
   type CannibalizationMarket,
   type CannibalizationQueryDiagnostic,
   type CannibalizationReport,
+  type CannibalizationSeverity,
   type CannibalizationSummary,
 } from "@/types/schemas/cannibalization";
 
 export type AnalyzeCannibalizationParams = {
   projectId: string;
+  dateRange?: CannibalizationDateRange;
   configs: CannibalizationConfigRow[];
   trackedKeywords: CannibalizationTrackedKeywordRow[];
   rankSnapshots: CannibalizationRankSnapshotRow[];
@@ -41,7 +48,9 @@ export type AnalyzeCannibalizationParams = {
     configId?: string;
     device: CannibalizationDeviceFilter;
     queryFilter?: string;
+    urlFilter?: string;
     classification?: CannibalizationClassification;
+    severity?: CannibalizationSeverity;
     limit: number;
   };
 };
@@ -51,6 +60,12 @@ const CLASSIFICATION_PRIORITY: Record<CannibalizationClassification, number> = {
   duplication: 1,
   legitimate_variant: 2,
   inconclusive: 3,
+};
+
+const SEVERITY_PRIORITY: Record<CannibalizationSeverity, number> = {
+  high: 0,
+  medium: 1,
+  low: 2,
 };
 
 function toMarket(config: CannibalizationConfigRow): CannibalizationMarket {
@@ -63,17 +78,6 @@ function toMarket(config: CannibalizationConfigRow): CannibalizationMarket {
     countryCodeAlpha3: getGscCountryCode(config.locationCode),
     devices: config.devices,
   };
-}
-
-function getDevicesForConfig(
-  configDevices: "both" | "desktop" | "mobile",
-  requestedDevice: CannibalizationDeviceFilter,
-): Array<"desktop" | "mobile"> {
-  const available: Array<"desktop" | "mobile"> =
-    configDevices === "both" ? ["desktop", "mobile"] : [configDevices];
-  return requestedDevice === "all"
-    ? available
-    : available.filter((d) => d === requestedDevice);
 }
 
 function summarizeDiagnostics(
@@ -110,6 +114,7 @@ export function analyzeCannibalization(
 ): CannibalizationReport {
   const {
     projectId,
+    dateRange = "last_3_months",
     configs,
     trackedKeywords,
     rankSnapshots,
@@ -119,6 +124,7 @@ export function analyzeCannibalization(
     filters,
   } = params;
 
+  const lookbackDays = getCannibalizationLookbackDays(dateRange);
   const markets = configs.map(toMarket);
   const gscConnected = gscStatus.connected && gscRowsByCountry !== null;
   const indexedGscByCountry = new Map<string, Map<string, GscIndexedEntry>>();
@@ -149,7 +155,12 @@ export function analyzeCannibalization(
   const normalizedQueryFilter = filters.queryFilter
     ? normalizeQueryText(filters.queryFilter)
     : null;
-  const diagnostics: CannibalizationQueryDiagnostic[] = [];
+  const normalizedUrlFilter = filters.urlFilter
+    ? filters.urlFilter.trim().toLowerCase()
+    : null;
+
+  const baseDiagnostics: CannibalizationQueryDiagnostic[] = [];
+  const singleUrlGscDiagnostics: CannibalizationQueryDiagnostic[] = [];
   const coveredGscKeys = new Set<string>();
 
   for (const config of configs) {
@@ -160,24 +171,19 @@ export function analyzeCannibalization(
 
     for (const kw of keywordsByConfig.get(config.id) ?? []) {
       const normalizedKw = normalizeQueryText(kw.keyword);
-      if (
-        normalizedQueryFilter &&
-        !normalizedKw.includes(normalizedQueryFilter)
-      ) {
-        continue;
-      }
       for (const device of getDevicesForConfig(
         config.devices,
         filters.device,
       )) {
         const gscLookupKey = `${normalizedKw}::${device}`;
         coveredGscKeys.add(`${countryKey}::${gscLookupKey}`);
-        diagnostics.push(
+        baseDiagnostics.push(
           diagnoseQuerySlice({
             id: `${config.id}:${device}:${normalizedKw}`,
             query: kw.keyword,
             market,
             device,
+            lookbackDays,
             gscConnected,
             gscUrls: gscCountryIndex?.get(gscLookupKey)?.urls ?? [],
             rankSnapshots:
@@ -208,20 +214,16 @@ export function analyzeCannibalization(
         if (coveredGscKeys.has(`${countryKey}::${gscLookupKey}`)) continue;
         if (filters.device !== "all" && gscEntry.device !== filters.device)
           continue;
-        if (
-          normalizedQueryFilter &&
-          !gscEntry.normalizedQuery.includes(normalizedQueryFilter)
-        ) {
-          continue;
-        }
-        if (!normalizedQueryFilter && gscEntry.urls.length < 2) continue;
 
+        const diagnostics =
+          gscEntry.urls.length >= 2 ? baseDiagnostics : singleUrlGscDiagnostics;
         diagnostics.push(
           diagnoseQuerySlice({
             id: `gsc:${countryKey}:${gscEntry.device}:${gscEntry.normalizedQuery}`,
             query: gscEntry.displayQuery,
             market,
             device: gscEntry.device,
+            lookbackDays,
             gscConnected,
             gscUrls: gscEntry.urls,
             rankSnapshots: [],
@@ -231,14 +233,50 @@ export function analyzeCannibalization(
     }
   }
 
-  const filtered = filters.classification
-    ? diagnostics.filter((d) => d.classification === filters.classification)
-    : diagnostics;
+  const { health, coverage } = computeHealthAndCoverage({
+    diagnostics: [...baseDiagnostics, ...singleUrlGscDiagnostics],
+    indexedGscByCountry,
+    trackedKeywords,
+    configs,
+    requestedDevice: filters.device,
+  });
+
+  const tableCandidates =
+    normalizedQueryFilter || normalizedUrlFilter
+      ? [...baseDiagnostics, ...singleUrlGscDiagnostics]
+      : baseDiagnostics;
+  const filtered = tableCandidates.filter((d) => {
+    if (
+      normalizedQueryFilter &&
+      !normalizeQueryText(d.query).includes(normalizedQueryFilter)
+    ) {
+      return false;
+    }
+    if (
+      normalizedUrlFilter &&
+      !d.urls.some(
+        (u) =>
+          u.url.toLowerCase().includes(normalizedUrlFilter) ||
+          u.normalizedUrl.toLowerCase().includes(normalizedUrlFilter),
+      )
+    ) {
+      return false;
+    }
+    if (filters.classification && d.classification !== filters.classification) {
+      return false;
+    }
+    if (filters.severity && d.severity !== filters.severity) {
+      return false;
+    }
+    return true;
+  });
+
   const sorted = sort(
     filtered,
     (a, b) =>
       CLASSIFICATION_PRIORITY[a.classification] -
         CLASSIFICATION_PRIORITY[b.classification] ||
+      SEVERITY_PRIORITY[a.severity] - SEVERITY_PRIORITY[b.severity] ||
       (b.metrics.gscTotalImpressions ?? -1) -
         (a.metrics.gscTotalImpressions ?? -1) ||
       b.metrics.rankTrackingSwitchCount - a.metrics.rankTrackingSwitchCount ||
@@ -270,11 +308,15 @@ export function analyzeCannibalization(
 
   return {
     projectId,
-    lookbackDays: CANNIBALIZATION_LOOKBACK_DAYS,
+    dateRange,
+    lookbackDays,
     gscStatus,
     markets,
     selectedConfigId: filters.configId ?? null,
-    summary: summarizeDiagnostics(diagnostics),
+    summary: summarizeDiagnostics(baseDiagnostics),
+    health,
+    coverage,
+    totalMatchingCount: sorted.length,
     items: sorted.slice(0, filters.limit),
     limitations,
   };
