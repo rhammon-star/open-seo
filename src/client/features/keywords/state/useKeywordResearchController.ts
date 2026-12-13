@@ -258,6 +258,8 @@ export function useKeywordResearchController(
   };
 
   return {
+    projectId: input.projectId,
+    displayedLocationCode,
     preferredGroupKeywords,
     setPreferredGroupKeywords,
     activeFilterCount,

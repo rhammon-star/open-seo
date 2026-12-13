@@ -8,6 +8,7 @@ import {
   OverviewStats,
   SerpAnalysisCard,
 } from "@/client/features/keywords/components";
+import { PersonalDifficultyCard } from "@/client/features/personalDifficulty/PersonalDifficultyCard";
 import type { KeywordResearchRow } from "@/types/keywords";
 import { ExportMenu } from "@/client/components/ExportMenu";
 import { Alert, AlertDescription } from "@/client/components/ui/alert";
@@ -275,6 +276,19 @@ function SerpPanel({ controller }: Props) {
     <div
       className={`${mobileTab === "serp" ? "flex" : "hidden md:flex"} order-1 xl:order-2 flex-col min-w-0 gap-2 xl:basis-2/5 xl:overflow-y-auto`}
     >
+      {overviewKeyword ? (
+        <PersonalDifficultyCard
+          projectId={controller.projectId}
+          keyword={overviewKeyword.keyword}
+          generalKd={overviewKeyword.keywordDifficulty}
+          locationCode={
+            controller.lastSearchLocationCode ??
+            controller.displayedLocationCode
+          }
+          locationName={controller.locationName}
+          serpItems={controller.serpResults}
+        />
+      ) : null}
       {overviewKeyword && overviewKeyword.trend.length > 0 ? (
         <Card size="sm" className="hidden shrink-0 md:flex">
           <CardHeader>
