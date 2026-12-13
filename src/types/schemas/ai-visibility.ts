@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { AiEngine } from "@/shared/ai-visibility";
 import { scheduleTimeSchema } from "./schedule-time";
 
 export const aiEngineSchema = z.enum([
@@ -183,6 +184,15 @@ export const aiShareSchema = aiProjectSchema.extend({
       "Split participation by engine, prompt topic or collection market.",
     ),
 });
+export const aiOpportunitiesSchema = aiProjectSchema.extend({
+  days: z
+    .union([z.literal(7), z.literal(28), z.literal(90)])
+    .default(28)
+    .describe("Finished runs created in the latest N days."),
+});
+export const aiPlanOpportunitySchema = aiProjectSchema.extend({
+  promptId: z.string().min(1).max(200),
+});
 export const aiAnswerSchema = aiProjectSchema.extend({
   observationId: z.string().uuid(),
 });
@@ -201,3 +211,42 @@ export type AiSourcesInput = z.infer<typeof aiSourcesSchema>;
 export type AiExportInput = z.infer<typeof aiExportSchema>;
 export type AiTrendInput = z.infer<typeof aiTrendSchema>;
 export type AiShareInput = z.infer<typeof aiShareSchema>;
+export type AiOpportunitiesInput = z.infer<typeof aiOpportunitiesSchema>;
+export type AiPlanOpportunityInput = z.infer<typeof aiPlanOpportunitySchema>;
+
+/** Competitor page cited where your site was not; `answers` counts each answer once. */
+export type AiOpportunitySource = {
+  url: string;
+  domain: string;
+  title: string | null;
+  brand: string;
+  answers: number;
+};
+/**
+ * A prompt whose answers cite competitors but none of your pages. `answered`
+ * is the denominator; `targetUrl` is your page engines cite most for the same
+ * topic (update it), or null (create content). `plannedTopic` is the saved
+ * "Pauta" keyword already covering the prompt.
+ */
+export type AiCitationOpportunity = {
+  promptId: string;
+  promptText: string;
+  topic: string;
+  answers: number;
+  answered: number;
+  engines: AiEngine[];
+  sources: AiOpportunitySource[];
+  targetUrl: string | null;
+  action: "create" | "update";
+  evidence: { observationId: string; engine: AiEngine; createdAt: string }[];
+  plannedTopic: { savedKeywordId: string; keyword: string } | null;
+};
+/** Rows ranked by recurring topic; `answered` counts every unbranded answer read. */
+export type AiCitationOpportunities = {
+  days: number;
+  start: string;
+  end: string;
+  answered: number;
+  topics: { topic: string; prompts: number; answers: number }[];
+  rows: AiCitationOpportunity[];
+};

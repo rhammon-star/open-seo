@@ -15,6 +15,10 @@ export const PROMPT_TRACKING_TABS = [
     value: "citations",
     label: "Citações",
   },
+  {
+    value: "opportunities",
+    label: "Oportunidades",
+  },
 ] as const;
 export type PromptTrackingTab = (typeof PROMPT_TRACKING_TABS)[number]["value"];
 

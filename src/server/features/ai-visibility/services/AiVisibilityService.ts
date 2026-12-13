@@ -12,6 +12,10 @@ import {
 import { exportAiData } from "./aiVisibilityExport";
 import { loadAiTrend } from "./aiVisibilityTrend";
 import { loadAiShare } from "./aiVisibilityShare";
+import {
+  loadAiOpportunities,
+  planAiOpportunity,
+} from "./aiVisibilityOpportunities";
 import { listAiResearchKeywords, researchAiPrompts } from "./aiPromptResearch";
 import type { GenerateAiPromptsInput } from "@/types/schemas/aiPromptSuggestions";
 import type { BillingCustomerContext } from "@/server/billing/subscription";
@@ -46,6 +50,8 @@ export const AiVisibilityService = {
   getSources: loadAiSources,
   getTrend: loadAiTrend,
   getShare: loadAiShare,
+  getOpportunities: loadAiOpportunities,
+  planOpportunity: planAiOpportunity,
   getAnswer: loadAiAnswer,
   exportData: exportAiData,
 };
