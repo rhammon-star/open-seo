@@ -14,6 +14,7 @@ import * as sqliteAiVisibility from "./ai-visibility.schema";
 import * as sqliteLocalSeo from "./local-seo.schema";
 import * as sqliteCannibalization from "./cannibalization.schema";
 import * as sqliteRankingSubscriptions from "./ranking-subscriptions.schema";
+import * as sqliteCompetitorHistory from "./competitor-history.schema";
 import * as pgApp from "./pg/app.schema";
 import * as pgProjectContext from "./pg/project-context.schema";
 import * as pgReports from "./pg/reports.schema";
@@ -29,6 +30,7 @@ import * as pgAiVisibility from "./pg/ai-visibility.schema";
 import * as pgLocalSeo from "./pg/local-seo.schema";
 import * as pgCannibalization from "./pg/cannibalization.schema";
 import * as pgRankingSubscriptions from "./pg/ranking-subscriptions.schema";
+import * as pgCompetitorHistory from "./pg/competitor-history.schema";
 
 // Canonical schema barrel. Repositories import their tables from here and the
 // provider-aware `db` from "@/db", so each repository is written ONCE for both
@@ -54,7 +56,8 @@ type AppSchema = typeof sqliteApp &
   typeof sqliteAiVisibility &
   typeof sqliteLocalSeo &
   typeof sqliteCannibalization &
-  typeof sqliteRankingSubscriptions;
+  typeof sqliteRankingSubscriptions &
+  typeof sqliteCompetitorHistory;
 
 const runtimeSchema =
   getDatabaseProvider() === "postgres"
@@ -74,6 +77,7 @@ const runtimeSchema =
         ...pgLocalSeo,
         ...pgCannibalization,
         ...pgRankingSubscriptions,
+        ...pgCompetitorHistory,
       }
     : {
         ...sqliteApp,
@@ -91,6 +95,7 @@ const runtimeSchema =
         ...sqliteLocalSeo,
         ...sqliteCannibalization,
         ...sqliteRankingSubscriptions,
+        ...sqliteCompetitorHistory,
       };
 
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- guarded by schema-parity.test.ts
@@ -158,4 +163,5 @@ export const {
   cannibalizationCaseReviews,
   rankingAlertSubscriptions,
   rankingAlertDeliveries,
+  competitorSeriesPoints,
 } = schema;
