@@ -28,6 +28,7 @@ import {
 } from "@/client/features/dashboard/DashboardCards";
 import { Ga4Card } from "@/client/features/dashboard/Ga4Card";
 import { WorkspaceMergeBanner } from "@/client/features/dashboard/WorkspaceMergeBanner";
+import { OpportunitiesPanel } from "@/client/features/opportunities/OpportunitiesPanel";
 import { QueryError } from "@/client/components/QueryState";
 import {
   getDashboardActivation,
@@ -265,6 +266,9 @@ export function DashboardPage({
             className="grid gap-5 lg:grid-cols-2"
             keepMounted={false}
           >
+            <div className="lg:col-span-2">
+              <OpportunitiesPanel projectId={projectId} />
+            </div>
             {sort(cards, (a, b) => Number(b.hasData) - Number(a.hasData)).map(
               (card) => (
                 <Fragment key={card.key}>{card.node}</Fragment>
