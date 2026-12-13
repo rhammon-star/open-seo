@@ -1,27 +1,18 @@
-import { Link } from "@tanstack/react-router";
-import { Link2, Settings } from "lucide-react";
-import { EmptyState } from "@/client/components/EmptyState";
-import { Button } from "@/client/components/ui/button";
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  TabsContent,
-} from "@/client/components/ui/tabs";
-import { DashboardKeywords } from "./DashboardKeywords";
-import { DashboardBacklinks } from "./DashboardBacklinks";
-import { DashboardNewQueries } from "./DashboardNewQueries";
-import { DashboardLinkActivity } from "./DashboardLinkActivity";
-import { dashboardSiteTabSchema } from "@/types/schemas/dashboard";
-import type { z } from "zod";
 import { Fragment } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { Link2, Settings } from "lucide-react";
 import { sort } from "remeda";
-import { DashboardOnboarding } from "./DashboardOnboarding";
+import { EmptyState } from "@/client/components/EmptyState";
+import { QueryError } from "@/client/components/QueryState";
+import { Button } from "@/client/components/ui/button";
+import { Skeleton } from "@/client/components/ui/skeleton";
 import {
-  DashboardAgentCard,
-  DashboardAgentPromptCard,
-} from "./DashboardAgentCard";
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/client/components/ui/tabs";
 import {
   AuditHealthCard,
   GscCard,
@@ -29,23 +20,48 @@ import {
 import { Ga4Card } from "@/client/features/dashboard/Ga4Card";
 import { WorkspaceMergeBanner } from "@/client/features/dashboard/WorkspaceMergeBanner";
 import { OpportunitiesPanel } from "@/client/features/opportunities/OpportunitiesPanel";
-import { QueryError } from "@/client/components/QueryState";
+import { SearchOverview } from "@/client/features/searchOverview/SearchOverview";
+import { usesBetterAuthClient } from "@/lib/auth-mode";
 import {
   getDashboardActivation,
   getDashboardOverview,
 } from "@/serverFunctions/dashboard";
-import { Skeleton } from "@/client/components/ui/skeleton";
-import { usesBetterAuthClient } from "@/lib/auth-mode";
+import {
+  dashboardSiteTabSchema,
+  type DashboardSearch,
+} from "@/types/schemas/dashboard";
+import {
+  DashboardAgentCard,
+  DashboardAgentPromptCard,
+} from "./DashboardAgentCard";
+import { DashboardBacklinks } from "./DashboardBacklinks";
+import { DashboardKeywords } from "./DashboardKeywords";
+import { DashboardLinkActivity } from "./DashboardLinkActivity";
+import { DashboardNewQueries } from "./DashboardNewQueries";
+import { DashboardOnboarding } from "./DashboardOnboarding";
+
+const DASHBOARD_TABS = [
+  ["overview", "Visão geral"],
+  ["growth", "Crescimento"],
+  ["countries", "Comparação por país"],
+  ["keywords", "Palavras-chave"],
+  ["backlinks", "Backlinks"],
+] as const;
 
 export function DashboardPage({
   projectId,
-  tab = "overview",
-  onTabChange,
+  search = {},
+  onSearchChange,
 }: {
   projectId: string;
-  tab?: z.infer<typeof dashboardSiteTabSchema>;
-  onTabChange: (tab: z.infer<typeof dashboardSiteTabSchema>) => void;
+  search?: DashboardSearch;
+  onSearchChange: (patch: Partial<DashboardSearch>) => void;
 }) {
+  const tab = search.tab ?? "overview";
+  const source = search.source ?? "ai";
+  const period = search.period ?? "1A";
+  const granularity = search.granularity ?? "day";
+
   const activationQuery = useQuery({
     queryKey: ["dashboardActivation", projectId],
     queryFn: () => getDashboardActivation({ data: { projectId } }),
@@ -83,7 +99,7 @@ export function DashboardPage({
   // with the error in place of the audit card.
   if (!activation || overviewQuery.isPending) {
     return (
-      <div className="px-4 py-4 md:px-6 md:py-6" aria-busy>
+      <div className="px-4 py-4 md:px-6 md:py-6" aria-busy="true">
         <div className="mx-auto flex max-w-7xl flex-col gap-5">
           <Skeleton className="h-8 w-52" />
           <Skeleton className="h-36" />
@@ -174,11 +190,11 @@ export function DashboardPage({
   ];
 
   return (
-    <div className="px-4 py-4 pb-24 md:px-6 md:py-6 md:pb-8">
+    <div className="min-h-full bg-muted/35 px-4 py-4 pb-24 md:px-6 md:py-6 md:pb-8 dark:bg-transparent">
       <div className="mx-auto flex max-w-7xl flex-col gap-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <p className="mb-1 text-xs font-medium tracking-wider text-muted-foreground uppercase">
               Seu site
             </p>
             <h1 className="text-2xl font-semibold">
@@ -242,19 +258,21 @@ export function DashboardPage({
           value={tab}
           onValueChange={(value) => {
             const parsed = dashboardSiteTabSchema.safeParse(value);
-            if (parsed.success) onTabChange(parsed.data);
+            if (parsed.success) onSearchChange({ tab: parsed.data });
           }}
-          className="gap-4"
+          className="gap-5"
         >
-          <TabsList aria-label="Painel do seu site" className="h-9">
-            {(
-              [
-                ["overview", "Visão geral"],
-                ["keywords", "Palavras-chave"],
-                ["backlinks", "Backlinks"],
-              ] as const
-            ).map(([value, label]) => (
-              <TabsTrigger key={value} value={value} className="px-3">
+          <TabsList
+            variant="line"
+            aria-label="Painel do seu site"
+            className="h-auto w-full justify-start gap-2 overflow-x-auto border-b border-border pb-1"
+          >
+            {DASHBOARD_TABS.map(([value, label]) => (
+              <TabsTrigger
+                key={value}
+                value={value}
+                className="flex-none px-3 py-2 data-active:text-foreground data-active:after:bg-indigo-600 dark:data-active:after:bg-indigo-400"
+              >
                 {label}
               </TabsTrigger>
             ))}
@@ -263,17 +281,50 @@ export function DashboardPage({
           {/* Base UI unmounts inactive panels, so paid detail queries load only on opening their tab. */}
           <TabsContent
             value="overview"
-            className="grid gap-5 lg:grid-cols-2"
+            className="flex flex-col gap-5"
             keepMounted={false}
           >
-            <div className="lg:col-span-2">
-              <OpportunitiesPanel projectId={projectId} />
+            <SearchOverview
+              projectId={projectId}
+              tab="overview"
+              source={source}
+              period={period}
+              granularity={granularity}
+              country={search.country}
+              onSearchChange={onSearchChange}
+            />
+            <OpportunitiesPanel projectId={projectId} />
+            <div className="grid gap-5 lg:grid-cols-2">
+              {sort(cards, (a, b) => Number(b.hasData) - Number(a.hasData)).map(
+                (card) => (
+                  <Fragment key={card.key}>{card.node}</Fragment>
+                ),
+              )}
             </div>
-            {sort(cards, (a, b) => Number(b.hasData) - Number(a.hasData)).map(
-              (card) => (
-                <Fragment key={card.key}>{card.node}</Fragment>
-              ),
-            )}
+          </TabsContent>
+
+          <TabsContent value="growth" keepMounted={false}>
+            <SearchOverview
+              projectId={projectId}
+              tab="growth"
+              source={source}
+              period={period}
+              granularity={granularity}
+              country={search.country}
+              onSearchChange={onSearchChange}
+            />
+          </TabsContent>
+
+          <TabsContent value="countries" keepMounted={false}>
+            <SearchOverview
+              projectId={projectId}
+              tab="countries"
+              source={source}
+              period={period}
+              granularity={granularity}
+              country={search.country}
+              onSearchChange={onSearchChange}
+            />
           </TabsContent>
 
           <TabsContent value="keywords" keepMounted={false}>
@@ -284,6 +335,7 @@ export function DashboardPage({
               siteUrl={activation.gsc.siteUrl}
             />
           </TabsContent>
+
           <TabsContent value="backlinks" keepMounted={false}>
             {activation.domain ? (
               <DashboardBacklinks
