@@ -5,6 +5,7 @@ import { QueryError } from "@/client/components/QueryState";
 import { Alert, AlertDescription } from "@/client/components/ui/alert";
 import { Skeleton } from "@/client/components/ui/skeleton";
 import { downloadFile } from "@/client/lib/download";
+import { MARKET } from "@/shared/market";
 import { getSearchOverview } from "@/serverFunctions/searchOverview";
 import type {
   DashboardSearch,
@@ -14,22 +15,14 @@ import type {
   SearchOverviewTab,
 } from "@/types/schemas/dashboard";
 import type { SearchOverview as SearchOverviewData } from "@/types/schemas/searchOverview";
-import { CountriesTable } from "./Countries";
 import { DistributionCitedSources, DistributionDonut } from "./Distribution";
 import { MovementsTable } from "./MovementsTable";
-import { SearchOverviewCountryCompare } from "./SearchOverviewCountryCompare";
 import {
   buildSearchOverviewCsv,
   buildSearchOverviewCsvFilename,
 } from "./SearchOverviewCsv";
 import { SearchOverviewGrowth } from "./SearchOverviewGrowth";
-import {
-  buildCountryFilterOptions,
-  parseCountryParam,
-  resolveLocationCodeFilter,
-  resolveSearchOverviewPeriod,
-  serializeCountryParam,
-} from "./SearchOverviewModel";
+import { resolveSearchOverviewPeriod } from "./SearchOverviewModel";
 import { SearchOverviewToolbar } from "./SearchOverviewToolbar";
 import { SearchOverviewSummary } from "./SummaryCards";
 import { TrendsAiLines, TrendsRankBands, TrendsTrafficLines } from "./Trends";
@@ -40,7 +33,6 @@ interface SearchOverviewProps {
   source: SearchOverviewSourceMode;
   period: SearchOverviewPeriod;
   granularity: SearchOverviewGranularity;
-  country?: string;
   onSearchChange: (patch: Partial<DashboardSearch>) => void;
 }
 
@@ -81,9 +73,9 @@ function summarizePartialCoverage(overview: SearchOverviewData): string | null {
 }
 
 /**
- * Main Search Overview panel uniting SummaryCards (058), Trends/Countries/
- * Distribution (059), MovementsTable (060), Growth comparison, and Country
- * comparison with URL-synced filters and safe CSV export.
+ * Main Search Overview panel uniting SummaryCards (058), Trends/
+ * Distribution (059), MovementsTable (060), and Growth comparison
+ * with URL-synced filters and safe CSV export.
  */
 export function SearchOverview({
   projectId,
@@ -91,7 +83,6 @@ export function SearchOverview({
   source,
   period,
   granularity,
-  country,
   onSearchChange,
 }: SearchOverviewProps) {
   const [selectedCitedDomain, setSelectedCitedDomain] = useState<string | null>(
@@ -102,26 +93,12 @@ export function SearchOverview({
     () => resolveSearchOverviewPeriod(period),
     [period],
   );
-  const selectedCountries = useMemo(
-    () => parseCountryParam(country),
-    [country],
-  );
-  const activeLocationCode = useMemo(
-    () => resolveLocationCodeFilter(selectedCountries),
-    [selectedCountries],
-  );
-  // Keep all countries/markets loaded on the comparison tab so markets remain
-  // visible side-by-side while the URL country param controls which ones show.
-  const queryLocationCode =
-    tab === "countries" ? undefined : activeLocationCode;
-
   const overviewQuery = useQuery({
     queryKey: [
       "searchOverview",
       projectId,
       resolvedPeriod.startDate,
       resolvedPeriod.endDate,
-      queryLocationCode ?? null,
     ],
     queryFn: () =>
       getSearchOverview({
@@ -129,25 +106,11 @@ export function SearchOverview({
           projectId,
           startDate: resolvedPeriod.startDate,
           endDate: resolvedPeriod.endDate,
-          locationCode: queryLocationCode,
         },
       }),
   });
 
   const overview = overviewQuery.data;
-
-  const countryOptions = useMemo(
-    () => buildCountryFilterOptions(overview, source, selectedCountries),
-    [overview, source, selectedCountries],
-  );
-
-  const handleCountriesChange = (next: Set<string>) => {
-    onSearchChange({ country: serializeCountryParam(next) });
-  };
-
-  const handleSelectSingleCountry = (value: string) => {
-    onSearchChange({ country: value === "all" ? undefined : value });
-  };
 
   const handleExportCsv = () => {
     if (!overview) return;
@@ -157,7 +120,6 @@ export function SearchOverview({
       source,
       period,
       granularity,
-      selectedCountries,
     });
     const filename = buildSearchOverviewCsvFilename(
       tab,
@@ -174,17 +136,12 @@ export function SearchOverview({
       period={period}
       granularity={granularity}
       periodClamped={resolvedPeriod.clamped}
-      countryOptions={countryOptions}
-      selectedCountries={selectedCountries}
       canExport={Boolean(overview)}
-      showCountrySelect={tab !== "countries"}
       onSourceChange={(nextSource) => onSearchChange({ source: nextSource })}
       onPeriodChange={(nextPeriod) => onSearchChange({ period: nextPeriod })}
       onGranularityChange={(nextGranularity) =>
         onSearchChange({ granularity: nextGranularity })
       }
-      onSelectSingleCountry={handleSelectSingleCountry}
-      onClearCountries={() => onSearchChange({ country: undefined })}
       onExportCsv={handleExportCsv}
     />
   );
@@ -240,13 +197,6 @@ export function SearchOverview({
           {tab === "overview" ? (
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
               <div className="flex min-w-0 flex-col gap-4 lg:col-span-4">
-                <CountriesTable
-                  countries={overview.countries}
-                  aiMarkets={overview.aiMarkets}
-                  mode={source}
-                  selected={selectedCountries}
-                  onSelectedChange={handleCountriesChange}
-                />
                 <DistributionCitedSources
                   sources={overview.citedSources}
                   selectedDomain={selectedCitedDomain}
@@ -277,15 +227,6 @@ export function SearchOverview({
           {tab === "growth" ? (
             <SearchOverviewGrowth overview={overview} />
           ) : null}
-
-          {tab === "countries" ? (
-            <SearchOverviewCountryCompare
-              overview={overview}
-              source={source}
-              selectedCountries={selectedCountries}
-              onSelectedCountriesChange={handleCountriesChange}
-            />
-          ) : null}
         </div>
       </>
     );
@@ -294,12 +235,10 @@ export function SearchOverview({
   return (
     <div className="space-y-5">
       {renderMainBody()}
-      {tab !== "countries" ? (
-        <MovementsTable
-          projectId={projectId}
-          defaultLocationCode={activeLocationCode}
-        />
-      ) : null}
+      <MovementsTable
+        projectId={projectId}
+        defaultLocationCode={MARKET.locationCode}
+      />
     </div>
   );
 }

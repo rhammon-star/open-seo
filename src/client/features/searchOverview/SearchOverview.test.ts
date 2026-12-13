@@ -1,7 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { load } from "cheerio";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   dashboardSearchSchema,
   mergeDashboardSearch,
@@ -11,17 +10,13 @@ import {
   type SearchOverview,
   type SearchOverviewIndicator,
 } from "@/types/schemas/searchOverview";
-import { SearchOverviewCountryCompare } from "./SearchOverviewCountryCompare";
 import {
   buildSearchOverviewCsv,
   buildSearchOverviewCsvFilename,
 } from "./SearchOverviewCsv";
 import { SearchOverviewGrowth } from "./SearchOverviewGrowth";
 import {
-  buildCountryComparison,
   buildGrowthComparison,
-  parseCountryParam,
-  resolveLocationCodeFilter,
   resolveSearchOverviewPeriod,
 } from "./SearchOverviewModel";
 
@@ -202,11 +197,11 @@ describe("dashboard search params", () => {
   it("preserves sibling filters when merging updates and removes cleared keys", () => {
     const merged = mergeDashboardSearch(
       { tab: "overview", source: "ai", period: "1A", country: "bra" },
-      { tab: "countries", country: undefined },
+      { tab: "growth", country: undefined },
     );
 
     expect(merged).toEqual({
-      tab: "countries",
+      tab: "growth",
       source: "ai",
       period: "1A",
     });
@@ -234,14 +229,6 @@ describe("SearchOverview period and location resolution", () => {
         endDate: twoYears.endDate,
       }).success,
     ).toBe(true);
-  });
-
-  it("maps single ISO or numeric country filter to locationCode and leaves multi-select unfiltered", () => {
-    expect(resolveLocationCodeFilter(parseCountryParam("bra"))).toBe(2076);
-    expect(resolveLocationCodeFilter(parseCountryParam("2076"))).toBe(2076);
-    expect(
-      resolveLocationCodeFilter(parseCountryParam("bra,prt")),
-    ).toBeUndefined();
   });
 });
 
@@ -274,42 +261,6 @@ describe("SearchOverviewGrowth", () => {
   });
 });
 
-describe("SearchOverviewCountryCompare", () => {
-  it("merges GSC countries and AI markets side-by-side, honors selection, and keeps missing sources distinct from zero", () => {
-    const overview = makeOverview();
-    const full = buildCountryComparison(overview, new Set());
-    expect(full.comparedRows.map((r) => r.code)).toEqual(["BR", "PT", "CO"]);
-
-    const br = full.comparedRows[0];
-    expect(br.clicks).toBe(420);
-    expect(br.aiVisibility).toBe(41);
-
-    const co = full.comparedRows[2];
-    expect(co.clicks).toBeNull();
-    expect(co.aiVisibility).toBe(20);
-    expect(full.leaders.aiVisibility).toBe("BR");
-    expect(full.leaders.averagePosition).toBe("BR");
-
-    const filteredHtml = renderToStaticMarkup(
-      createElement(SearchOverviewCountryCompare, {
-        overview,
-        source: "ai",
-        selectedCountries: new Set(["BR", "CO"]),
-        onSelectedCountriesChange: vi.fn(),
-      }),
-    );
-    const $ = load(filteredHtml);
-    const headerCodes = $("table thead th")
-      .map((_, el) => $(el).text().trim())
-      .get();
-    expect(headerCodes.some((h) => h.includes("BR"))).toBe(true);
-    expect(headerCodes.some((h) => h.includes("CO"))).toBe(true);
-    expect(headerCodes.some((h) => h.includes("PT"))).toBe(false);
-    // CO has no GSC clicks -> rendered as "—" rather than "0".
-    expect(filteredHtml).toContain("—");
-  });
-});
-
 describe("SearchOverviewCsv", () => {
   it("matches active filters/granularity and neutralizes CSV formula injection payloads", () => {
     const overview = makeOverview({
@@ -329,7 +280,6 @@ describe("SearchOverviewCsv", () => {
       source: "ai",
       period: "6M",
       granularity: "month",
-      selectedCountries: new Set(["2076"]),
     });
 
     // Monthly aggregation merges 2026-02-10 (20/6) + 2026-02-20 (30/15) -> 50 answers, 21 mentions, 42%.
@@ -338,18 +288,6 @@ describe("SearchOverviewCsv", () => {
     expect(aiMonthlyCsv).toContain('"\'+HYPERLINK(""http://x"")"');
     expect(aiMonthlyCsv).toContain('"\'@evil.example"');
     expect(aiMonthlyCsv).toContain('"Meses"');
-    expect(aiMonthlyCsv).toContain('"2076"');
-
-    const countriesCsv = buildSearchOverviewCsv({
-      overview,
-      tab: "countries",
-      source: "google",
-      period: "1A",
-      granularity: "day",
-      selectedCountries: new Set(["prt"]),
-    });
-    expect(countriesCsv).toContain('"PT"');
-    expect(countriesCsv).not.toContain('"BR"');
 
     const growthCsv = buildSearchOverviewCsv({
       overview,
@@ -357,7 +295,6 @@ describe("SearchOverviewCsv", () => {
       source: "ai",
       period: "1M",
       granularity: "day",
-      selectedCountries: new Set(),
     });
     expect(growthCsv).toContain('"Posição monitorada","Ganhador"');
     expect(growthCsv).toContain('"Posição média no Search Console","Perdedor"');

@@ -44,7 +44,6 @@ import { DashboardOnboarding } from "./DashboardOnboarding";
 const DASHBOARD_TABS = [
   ["overview", "Visão geral"],
   ["growth", "Crescimento"],
-  ["countries", "Comparação por país"],
   ["keywords", "Palavras-chave"],
   ["backlinks", "Backlinks"],
 ] as const;
@@ -291,7 +290,6 @@ export function DashboardPage({
               source={source}
               period={period}
               granularity={granularity}
-              country={search.country}
               onSearchChange={onSearchChange}
             />
             <OpportunitiesPanel projectId={projectId} />
@@ -312,19 +310,6 @@ export function DashboardPage({
               source={source}
               period={period}
               granularity={granularity}
-              country={search.country}
-              onSearchChange={onSearchChange}
-            />
-          </TabsContent>
-
-          <TabsContent value="countries" keepMounted={false}>
-            <SearchOverview
-              projectId={projectId}
-              tab="countries"
-              source={source}
-              period={period}
-              granularity={granularity}
-              country={search.country}
               onSearchChange={onSearchChange}
             />
           </TabsContent>

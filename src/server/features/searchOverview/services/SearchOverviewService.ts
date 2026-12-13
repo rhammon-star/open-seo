@@ -1,5 +1,6 @@
 import { Ga4OrganicOverviewService } from "@/server/features/ga4/services/Ga4OrganicOverviewService";
 import { GscService } from "@/server/features/gsc/services/GscService";
+import { MARKET } from "@/shared/market";
 import { GscNotConnectedError } from "@/server/lib/gscErrors";
 import { Ga4ReportError } from "@/server/lib/ga4Errors";
 import { SearchOverviewRepository } from "@/server/features/searchOverview/repositories/SearchOverviewRepository";
@@ -81,15 +82,22 @@ async function getOverview(input: {
       startDate,
       endDate,
       rowLimit: 1000,
-      filters: filters.device
-        ? [
-            {
-              dimension: "device",
-              operator: "equals",
-              expression: filters.device.toUpperCase(),
-            },
-          ]
-        : undefined,
+      filters: [
+        {
+          dimension: "country",
+          operator: "equals",
+          expression: MARKET.gscCountry,
+        },
+        ...(filters.device
+          ? [
+              {
+                dimension: "device" as const,
+                operator: "equals" as const,
+                expression: filters.device.toUpperCase(),
+              },
+            ]
+          : []),
+      ],
     });
 
   const [aiRows, rankRuns, backlinksNow, backlinksBefore, gsc, gscBefore, ga4] =
@@ -99,13 +107,13 @@ async function getOverview(input: {
         fromIso: period.previousStart.toISOString(),
         toIso: period.end.toISOString(),
         engine: filters.engine,
-        locationCode: filters.locationCode,
+        locationCode: MARKET.locationCode,
       }),
       SearchOverviewRepository.listRankRuns({
         projectId,
         from: period.previousStart,
         to: period.end,
-        locationCode: filters.locationCode,
+        locationCode: MARKET.locationCode,
       }),
       SearchOverviewRepository.getBacklinkSnapshotAt(projectId, period.end),
       SearchOverviewRepository.getBacklinkSnapshotAt(
