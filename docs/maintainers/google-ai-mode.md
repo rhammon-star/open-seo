@@ -68,3 +68,15 @@ Antes de criar um motor `google_ai_mode`:
 - Estrutura da resposta (`items` de texto, referências) não foi inspecionada com chamada real; o contrato atual de AI Overviews em `src/server/features/ai-visibility/providers/dataforseoEvidence.ts` não serve de modelo direto.
 - SerpApi: sem preço e sem cobertura confirmados.
 - Nenhuma consulta paga foi executada nesta pesquisa.
+
+## Amostra paga (2026-12-13, autorizada)
+
+Duas chamadas `POST /v3/serp/google/ai_mode/live/advanced`, sem dados de clientes:
+
+| Mercado | Parâmetros | Resultado | Custo | JSON |
+|---|---|---|---|---|
+| Brasil | `location_name: Brazil`, `language_code: pt-BR` | `20000 Ok`, `location_code 2076`, resposta em português | $0,004 | ~34 KB |
+| EUA | `location_name: United States`, `language_code: en` | `20000 Ok`, `location_code 2840` | $0,004 | ~27 KB |
+
+- Brasil/`pt-BR` é suportado (resolve o conflito de cobertura acima). Custo live confirmado em $0,004 por tarefa.
+- Formato: `result[0].items` traz um item `type: "ai_overview"` (mesmo tipo de AI Overviews) com `markdown` (texto completo), `references[]` (`domain`, `url`, `title`, `source`, `text`) e `items[]` com subtipos `ai_overview_element` e `ai_overview_shopping`.
