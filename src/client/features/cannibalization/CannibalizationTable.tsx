@@ -12,6 +12,8 @@ import {
   TableRow,
 } from "@/client/components/ui/table";
 import {
+  CaseStatusBadge,
+  CaseTrendBadge,
   ClassificationBadge,
   ConfidenceBadge,
   HypothesisBadge,
@@ -92,7 +94,7 @@ export function CannibalizationTable({
               <TableHead>
                 URLs envolvidas ({items.length > 0 ? "links e métricas" : "0"})
               </TableHead>
-              <TableHead>Classificação e gravidade</TableHead>
+              <TableHead>Classificação e status</TableHead>
               <TableHead className="text-right">Métricas GSC</TableHead>
               <TableHead className="text-right">
                 Alternância ({lookbackDays}d)
@@ -157,16 +159,46 @@ export function CannibalizationTable({
                     )}
                   </TableCell>
                   <TableCell className="align-top">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <ClassificationBadge
-                        classification={item.classification}
-                      />
-                      <SeverityBadge severity={item.severity} />
-                      <ConfidenceBadge
-                        level={item.confidence.level}
-                        score={item.confidence.score}
-                      />
-                      {item.isHypothesis ? <HypothesisBadge /> : null}
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <ClassificationBadge
+                          classification={item.classification}
+                        />
+                        <SeverityBadge severity={item.severity} />
+                        <ConfidenceBadge
+                          level={item.confidence.level}
+                          score={item.confidence.score}
+                        />
+                        {item.isHypothesis ? <HypothesisBadge /> : null}
+                      </div>
+                      {item.caseState ? (
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                          <CaseStatusBadge
+                            status={item.caseState.status}
+                            reopenedCount={item.caseState.reopenedCount}
+                          />
+                          <CaseTrendBadge trend={item.caseState.trend} />
+                          {item.caseState.responsible ? (
+                            <span className="text-muted-foreground">
+                              Resp.: {item.caseState.responsible}
+                            </span>
+                          ) : null}
+                          {item.caseState.interventionsCount > 0 ? (
+                            <span className="text-muted-foreground">
+                              · {item.caseState.interventionsCount}{" "}
+                              intervenção(ões)
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
+                      {item.caseState?.primaryUrl ? (
+                        <div className="max-w-xs truncate text-[11px] text-muted-foreground">
+                          Principal:{" "}
+                          <span className="font-mono text-foreground">
+                            {formatCompactUrl(item.caseState.primaryUrl)}
+                          </span>
+                        </div>
+                      ) : null}
                     </div>
                   </TableCell>
                   <TableCell className="text-right align-top tabular-nums">
@@ -219,7 +251,7 @@ export function CannibalizationTable({
                       onClick={() => onSelectItem(item)}
                     >
                       <Eye />
-                      Ver evidências
+                      {item.caseState ? "Revisar / Histórico" : "Ver evidências"}
                     </Button>
                   </TableCell>
                 </TableRow>

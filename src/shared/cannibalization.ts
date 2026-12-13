@@ -5,11 +5,15 @@ import {
 } from "@/shared/keyword-locations";
 import {
   CANNIBALIZATION_LOOKBACK_DAYS,
+  type CannibalizationCaseStatus,
+  type CannibalizationCaseTrend,
   type CannibalizationClassification,
   type CannibalizationConfidenceLevel,
   type CannibalizationDateRange,
   type CannibalizationDevice,
   type CannibalizationEvidenceAxis,
+  type CannibalizationHumanDecision,
+  type CannibalizationInterventionType,
   type CannibalizationMarket,
   type CannibalizationPageRole,
   type CannibalizationSeverity,
@@ -182,3 +186,180 @@ export function normalizeQueryText(value: string): string {
     .trim()
     .replace(/\s+/g, " ");
 }
+
+export const CASE_STATUS_LABELS: Record<CannibalizationCaseStatus, string> = {
+  open: "Em aberto",
+  in_progress: "Em tratamento",
+  monitoring: "Em monitoramento",
+  resolved: "Resolvido",
+  reopened: "Reaberto",
+  ignored: "Variante aceita",
+};
+
+export const HUMAN_DECISION_LABELS: Record<
+  CannibalizationHumanDecision,
+  string
+> = {
+  confirm_conflict: "Confirmar conflito",
+  apply_intervention: "Registrar intervenção",
+  mark_legitimate_variant: "Confirmar variante legítima",
+  mark_resolved: "Marcar como resolvido",
+  monitor: "Manter em monitoramento",
+  reopen: "Reabrir caso",
+  dismiss: "Ignorar caso",
+};
+
+export const INTERVENTION_TYPE_LABELS: Record<
+  CannibalizationInterventionType,
+  string
+> = {
+  none: "Sem intervenção técnica",
+  redirect_301: "Redirecionamento 301",
+  canonical: "Tag canonical",
+  differentiate_intent: "Diferenciar intenção/conteúdo",
+  internal_linking: "Ajustar linkagem interna",
+  noindex: "Aplicar noindex",
+  keep_variants: "Manter variantes úteis",
+  monitor: "Apenas monitorar",
+  other: "Outra ação",
+};
+
+export const CASE_TREND_LABELS: Record<CannibalizationCaseTrend, string> = {
+  new: "Novo",
+  worsened: "Piorou",
+  improved: "Melhorou",
+  stable: "Estável",
+  reopened: "Reaberto",
+};
+
+const DECISION_TO_STATUS: Record<
+  CannibalizationHumanDecision,
+  CannibalizationCaseStatus
+> = {
+  confirm_conflict: "in_progress",
+  apply_intervention: "in_progress",
+  mark_legitimate_variant: "ignored",
+  mark_resolved: "resolved",
+  monitor: "monitoring",
+  reopen: "reopened",
+  dismiss: "ignored",
+};
+
+export function defaultNextStatusForDecision(
+  decision: CannibalizationHumanDecision,
+): CannibalizationCaseStatus {
+  return DECISION_TO_STATUS[decision];
+}
+
+export function buildCannibalizationCaseKey(input: {
+  configId: string | null;
+  locationCode: number;
+  languageCode: string;
+  device: CannibalizationDevice;
+  query: string;
+}): string {
+  const marketPart =
+    input.configId ?? `market:${input.locationCode}:${input.languageCode}`;
+  return `${marketPart}::${input.device}::${normalizeQueryText(input.query)}`;
+}
+
+const CLASSIFICATION_RISK_RANK: Record<CannibalizationClassification, number> =
+  {
+    inconclusive: 0,
+    legitimate_variant: 1,
+    duplication: 2,
+    probable_conflict: 3,
+  };
+
+export function deriveCaseTrend(input: {
+  status: CannibalizationCaseStatus;
+  latest: {
+    classification: CannibalizationClassification;
+    secondaryUrlShare: number | null;
+    switchCount: number;
+  };
+  previous: {
+    classification: CannibalizationClassification;
+    secondaryUrlShare: number | null;
+    switchCount: number;
+  } | null;
+}): CannibalizationCaseTrend {
+  if (input.status === "reopened") {
+    return "reopened";
+  }
+  if (!input.previous) {
+    return "new";
+  }
+
+  const currentRisk = CLASSIFICATION_RISK_RANK[input.latest.classification];
+  const previousRisk = CLASSIFICATION_RISK_RANK[input.previous.classification];
+  if (currentRisk > previousRisk) return "worsened";
+  if (currentRisk < previousRisk) return "improved";
+
+  if (
+    input.latest.secondaryUrlShare !== null &&
+    input.previous.secondaryUrlShare !== null
+  ) {
+    const shareDelta =
+      input.latest.secondaryUrlShare - input.previous.secondaryUrlShare;
+    if (shareDelta >= 0.05) return "worsened";
+    if (shareDelta <= -0.05) return "improved";
+  }
+
+  const switchDelta = input.latest.switchCount - input.previous.switchCount;
+  if (switchDelta >= 1) return "worsened";
+  if (switchDelta <= -1) return "improved";
+
+  return "stable";
+}
+
+export type CannibalizationGscStatus = {
+  connected: boolean;
+  reason: "connected" | "not_connected" | "grant_error";
+  siteUrl: string | null;
+  range: { startDate: string; endDate: string } | null;
+};
+
+export type CannibalizationSummary = {
+  totalAnalyzed: number;
+  probableConflictCount: number;
+  duplicationCount: number;
+  legitimateVariantCount: number;
+  inconclusiveCount: number;
+  hypothesisCount: number;
+};
+
+export type CannibalizationHealthStatus =
+  | "healthy"
+  | "warning"
+  | "critical"
+  | "unavailable";
+
+export type CannibalizationHealth = {
+  available: boolean;
+  status: CannibalizationHealthStatus;
+  score: number | null;
+  formula: string;
+  substitutedFormula: string | null;
+  evaluableQueriesCount: number;
+  probableConflictQueriesCount: number;
+  duplicationQueriesCount: number;
+  legitimateVariantQueriesCount: number;
+  inconclusiveQueriesCount: number;
+  affectedQueriesCount: number;
+  affectedUrlsCount: number;
+  probableConflictUrlsCount: number;
+};
+
+export type CannibalizationCoverage = {
+  totalAnalyzedQueriesCount: number;
+  totalObservedUrlsCount: number;
+  evaluableQueriesCount: number;
+  gscQueriesCount: number;
+  gscMultiUrlQueriesCount: number;
+  trackedKeywordsCount: number;
+  bothSourcesQueriesCount: number;
+  gscOnlyQueriesCount: number;
+  rankOnlyQueriesCount: number;
+  coverageRatio: number | null;
+};

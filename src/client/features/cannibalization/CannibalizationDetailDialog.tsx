@@ -1,9 +1,5 @@
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@/client/components/ui/alert";
-import { Badge } from "@/client/components/ui/badge";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   Dialog,
   DialogContent,
@@ -12,214 +8,205 @@ import {
   DialogTitle,
 } from "@/client/components/ui/dialog";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
-import { SafeExternalLink } from "@/client/components/SafeExternalLink";
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/client/components/ui/tabs";
+import { QueryState } from "@/client/components/QueryState";
 import {
+  CaseStatusBadge,
+  CaseTrendBadge,
   ClassificationBadge,
   ConfidenceBadge,
   HypothesisBadge,
-  PageRoleBadge,
   SeverityBadge,
 } from "@/client/features/cannibalization/CannibalizationBadges";
+import { CannibalizationCaseEvolutionSection } from "@/client/features/cannibalization/CannibalizationCaseEvolutionSection";
 import {
-  AXIS_LABELS,
-  DEVICE_LABELS,
-  formatMarketLabel,
-} from "@/shared/cannibalization";
-import type { CannibalizationQueryDiagnostic } from "@/types/schemas/cannibalization";
+  LiveDiagnosisTabContent,
+  PersistedUrlsTabContent,
+} from "@/client/features/cannibalization/CannibalizationDiagnosisTab";
+import { CannibalizationReviewForm } from "@/client/features/cannibalization/CannibalizationReviewForm";
+import { getCannibalizationCaseDetail } from "@/serverFunctions/cannibalization";
+import { DEVICE_LABELS, formatMarketLabel } from "@/shared/cannibalization";
+import type {
+  CannibalizationCaseDetail,
+  CannibalizationQueryDiagnostic,
+} from "@/types/schemas/cannibalization";
 
-function formatPct(value: number | null): string {
-  if (value === null) return "—";
-  return `${Math.round(value * 100)}%`;
-}
+function CannibalizationDialogHeader({
+  item,
+  caseDetail,
+}: {
+  item: CannibalizationQueryDiagnostic | null;
+  caseDetail: CannibalizationCaseDetail | null;
+}) {
+  const title = item?.query ?? caseDetail?.query ?? "Caso de canibalização";
+  const market = item?.market ?? caseDetail?.market ?? null;
+  const device = item?.device ?? caseDetail?.device ?? null;
+  const classification =
+    item?.classification ?? caseDetail?.latestClassification ?? null;
+  const severity = item?.severity ?? caseDetail?.latestSeverity ?? null;
+  const isHypothesis =
+    item?.isHypothesis ?? caseDetail?.latestIsHypothesis ?? false;
+  const statusInfo = caseDetail ?? item?.caseState ?? null;
 
-function formatPosition(value: number | null): string {
-  if (value === null) return "—";
-  return Number.isInteger(value) ? `#${value}` : `#${value.toFixed(1)}`;
+  return (
+    <DialogHeader>
+      <div className="flex flex-wrap items-center gap-2 pr-8">
+        <DialogTitle className="text-lg">{title}</DialogTitle>
+        {classification ? (
+          <ClassificationBadge classification={classification} />
+        ) : null}
+        {severity ? <SeverityBadge severity={severity} /> : null}
+        {item ? (
+          <ConfidenceBadge
+            level={item.confidence.level}
+            score={item.confidence.score}
+          />
+        ) : null}
+        {isHypothesis ? <HypothesisBadge /> : null}
+        {statusInfo ? (
+          <CaseStatusBadge
+            status={statusInfo.status}
+            reopenedCount={statusInfo.reopenedCount}
+          />
+        ) : null}
+        {item?.caseState ? (
+          <CaseTrendBadge trend={item.caseState.trend} />
+        ) : null}
+      </div>
+      <DialogDescription>
+        {market ? formatMarketLabel(market) : ""}
+        {device ? ` · ${DEVICE_LABELS[device]}` : ""}
+        {item ? ` · ${item.confidence.reason}` : ""}
+      </DialogDescription>
+    </DialogHeader>
+  );
 }
 
 export function CannibalizationDetailDialog({
+  projectId,
   item,
+  caseId: explicitCaseId,
   open,
   onOpenChange,
 }: {
+  projectId: string;
   item: CannibalizationQueryDiagnostic | null;
+  caseId?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  if (!item) return null;
+  const [activeTab, setActiveTab] = useState("diagnosis");
+  const resolvedCaseId = explicitCaseId ?? item?.caseState?.caseId ?? null;
+
+  const detailQuery = useQuery({
+    queryKey: ["cannibalizationCaseDetail", projectId, resolvedCaseId],
+    queryFn: () => {
+      if (!resolvedCaseId) throw new Error("Caso não identificado");
+      return getCannibalizationCaseDetail({
+        data: { projectId, caseId: resolvedCaseId },
+      });
+    },
+    enabled: open && resolvedCaseId !== null,
+  });
+
+  if (!item && !resolvedCaseId) return null;
+
+  const caseDetail = detailQuery.data ?? null;
+  const primaryUrl =
+    caseDetail?.primaryUrl ?? item?.caseState?.primaryUrl ?? null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl">
-        <DialogHeader>
-          <div className="flex flex-wrap items-center gap-2 pr-8">
-            <DialogTitle className="text-lg">{item.query}</DialogTitle>
-            <ClassificationBadge classification={item.classification} />
-            <SeverityBadge severity={item.severity} />
-            <ConfidenceBadge
-              level={item.confidence.level}
-              score={item.confidence.score}
-            />
-            {item.isHypothesis ? <HypothesisBadge /> : null}
-          </div>
-          <DialogDescription>
-            {formatMarketLabel(item.market)} · {DEVICE_LABELS[item.device]} ·{" "}
-            {item.confidence.reason}
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent className="sm:max-w-4xl">
+        <CannibalizationDialogHeader item={item} caseDetail={caseDetail} />
 
-        <div className="space-y-4">
-          <Alert
-            variant={
-              item.classification === "probable_conflict" ? "warning" : "info"
+        <Tabs
+          value={activeTab}
+          onValueChange={(value: unknown) => {
+            if (
+              value === "diagnosis" ||
+              value === "review" ||
+              value === "history"
+            ) {
+              setActiveTab(value);
             }
-          >
-            <AlertTitle>Recomendação</AlertTitle>
-            <AlertDescription>{item.recommendation}</AlertDescription>
-          </Alert>
+          }}
+        >
+          <TabsList>
+            <TabsTrigger value="diagnosis">Diagnóstico e URLs</TabsTrigger>
+            {resolvedCaseId ? (
+              <>
+                <TabsTrigger value="review">
+                  Decisão humana e intervenção
+                </TabsTrigger>
+                <TabsTrigger value="history">
+                  Evolução e histórico
+                  {caseDetail
+                    ? ` (${caseDetail.snapshots.length + caseDetail.reviews.length})`
+                    : ""}
+                </TabsTrigger>
+              </>
+            ) : null}
+          </TabsList>
 
-          <div>
-            <h3 className="mb-2 text-sm font-medium">
-              Evidências por eixo de análise
-            </h3>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {item.evidences.map((evidence, index) => (
-                <div
-                  key={`${evidence.axis}-${index}`}
-                  className="rounded-lg border border-border bg-card p-3"
+          <TabsContent value="diagnosis" className="mt-4">
+            {item ? (
+              <LiveDiagnosisTabContent item={item} primaryUrl={primaryUrl} />
+            ) : (
+              <QueryState
+                query={detailQuery}
+                errorFallback="Não foi possível carregar os detalhes do caso."
+              >
+                {(detail) => <PersistedUrlsTabContent detail={detail} />}
+              </QueryState>
+            )}
+          </TabsContent>
+
+          {resolvedCaseId ? (
+            <>
+              <TabsContent value="review" className="mt-4">
+                <QueryState
+                  query={detailQuery}
+                  errorFallback="Não foi possível carregar o caso para revisão."
                 >
-                  <div className="mb-1 flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-muted-foreground">
-                      {AXIS_LABELS[evidence.axis]}
-                    </span>
-                    <Badge
-                      size="sm"
-                      variant={
-                        evidence.severity === "high"
-                          ? "destructive"
-                          : evidence.severity === "medium"
-                            ? "warning"
-                            : "outline"
+                  {(detail) => (
+                    <CannibalizationReviewForm
+                      key={`${detail.id}:${detail.lastReviewedAt ?? "none"}`}
+                      projectId={projectId}
+                      caseId={detail.id}
+                      availableUrls={detail.urls.map((u) => u.url)}
+                      initialPrimaryUrl={detail.primaryUrl}
+                      initialResponsible={detail.responsible}
+                      initialSuggestedAction={
+                        detail.suggestedAction ?? item?.recommendation ?? null
                       }
-                    >
-                      {evidence.label}
-                    </Badge>
-                  </div>
-                  <p className="text-xs leading-relaxed text-foreground">
-                    {evidence.detail}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h3 className="mb-2 text-sm font-medium">
-              URLs observadas ({item.urls.length})
-            </h3>
-            <div className="overflow-x-auto rounded-lg border border-border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>URL e papel</TableHead>
-                    <TableHead className="text-right">Impressões</TableHead>
-                    <TableHead className="text-right">Cliques</TableHead>
-                    <TableHead className="text-right">Pos. GSC</TableHead>
-                    <TableHead className="text-right">Rank-tracking</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {item.urls.map((urlItem) => (
-                    <TableRow key={urlItem.url}>
-                      <TableCell className="max-w-xs">
-                        <div className="space-y-1">
-                          <SafeExternalLink
-                            url={urlItem.url}
-                            label={urlItem.url}
-                            className="inline-flex max-w-full items-center gap-1 truncate font-mono text-xs text-primary hover:underline"
-                          />
-                          <div className="flex flex-wrap items-center gap-1">
-                            <PageRoleBadge role={urlItem.pageRole} />
-                            {urlItem.rankTracking?.isLatestWinner ? (
-                              <Badge variant="soft" size="sm">
-                                Atual no SERP
-                              </Badge>
-                            ) : null}
-                            {urlItem.variantAttributes.colors.map((color) => (
-                              <Badge
-                                key={`c-${color}`}
-                                variant="outline"
-                                size="sm"
-                              >
-                                cor: {color}
-                              </Badge>
-                            ))}
-                            {urlItem.variantAttributes.sizes.map((size) => (
-                              <Badge
-                                key={`s-${size}`}
-                                variant="outline"
-                                size="sm"
-                              >
-                                tam: {size}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {urlItem.gsc ? (
-                          <div>
-                            <div>
-                              {urlItem.gsc.impressions.toLocaleString("pt-BR")}
-                            </div>
-                            <div className="text-xs text-muted-foreground">
-                              {formatPct(urlItem.gsc.impressionShare)}
-                            </div>
-                          </div>
-                        ) : (
-                          "—"
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {urlItem.gsc
-                          ? urlItem.gsc.clicks.toLocaleString("pt-BR")
-                          : "—"}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {urlItem.gsc
-                          ? formatPosition(urlItem.gsc.position)
-                          : "—"}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {urlItem.rankTracking ? (
-                          <div>
-                            <div>
-                              {formatPosition(
-                                urlItem.rankTracking.currentPosition,
-                              )}
-                            </div>
-                            <div className="text-xs text-muted-foreground">
-                              {urlItem.rankTracking.appearances} coleta(s)
-                            </div>
-                          </div>
-                        ) : (
-                          "—"
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </div>
-        </div>
+                      initialDecision={detail.latestHumanDecision}
+                      currentStatus={detail.status}
+                      onSaved={() => setActiveTab("history")}
+                    />
+                  )}
+                </QueryState>
+              </TabsContent>
+              <TabsContent value="history" className="mt-4">
+                <QueryState
+                  query={detailQuery}
+                  errorFallback="Não foi possível carregar a evolução do caso."
+                >
+                  {(detail) => (
+                    <CannibalizationCaseEvolutionSection
+                      snapshots={detail.snapshots}
+                      reviews={detail.reviews}
+                    />
+                  )}
+                </QueryState>
+              </TabsContent>
+            </>
+          ) : null}
+        </Tabs>
       </DialogContent>
     </Dialog>
   );

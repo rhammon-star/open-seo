@@ -12,16 +12,19 @@ import {
 import type { ExportFormat } from "@/client/lib/exportRows";
 import {
   CANNIBALIZATION_DATE_RANGE_LABELS,
+  CASE_STATUS_LABELS,
   CLASSIFICATION_LABELS,
   DEVICE_LABELS,
   SEVERITY_LABELS,
   formatMarketLabel,
 } from "@/shared/cannibalization";
 import {
+  CANNIBALIZATION_CASE_STATUSES,
   CANNIBALIZATION_CLASSIFICATIONS,
   CANNIBALIZATION_DATE_RANGES,
   CANNIBALIZATION_DEVICES,
   CANNIBALIZATION_SEVERITIES,
+  type CannibalizationCaseStatus,
   type CannibalizationClassification,
   type CannibalizationDateRange,
   type CannibalizationDeviceFilter,
@@ -45,6 +48,10 @@ function isClassification(
   return CANNIBALIZATION_CLASSIFICATIONS.some((item) => item === value);
 }
 
+function isCaseStatus(value: string): value is CannibalizationCaseStatus {
+  return CANNIBALIZATION_CASE_STATUSES.some((item) => item === value);
+}
+
 export function CannibalizationFiltersBar({
   markets,
   configId,
@@ -57,6 +64,8 @@ export function CannibalizationFiltersBar({
   onClassificationChange,
   severity,
   onSeverityChange,
+  caseStatus,
+  onCaseStatusChange,
   queryInput,
   onQueryInputChange,
   urlInput,
@@ -83,6 +92,10 @@ export function CannibalizationFiltersBar({
   ) => void;
   severity: CannibalizationSeverity | typeof ALL_VALUE;
   onSeverityChange: (value: CannibalizationSeverity | typeof ALL_VALUE) => void;
+  caseStatus: CannibalizationCaseStatus | typeof ALL_VALUE;
+  onCaseStatusChange: (
+    value: CannibalizationCaseStatus | typeof ALL_VALUE,
+  ) => void;
   queryInput: string;
   onQueryInputChange: (value: string) => void;
   urlInput: string;
@@ -119,6 +132,14 @@ export function CannibalizationFiltersBar({
     ...CANNIBALIZATION_SEVERITIES.map((value) => ({
       value,
       label: `Gravidade ${SEVERITY_LABELS[value].toLowerCase()}`,
+    })),
+  ];
+
+  const caseStatusOptions = [
+    { value: ALL_VALUE, label: "Todos os status" },
+    ...CANNIBALIZATION_CASE_STATUSES.map((value) => ({
+      value,
+      label: CASE_STATUS_LABELS[value],
     })),
   ];
 
@@ -194,6 +215,28 @@ export function CannibalizationFiltersBar({
           </SelectTrigger>
           <SelectContent>
             {classificationOptions.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select
+          items={caseStatusOptions}
+          value={caseStatus}
+          onValueChange={(value) => {
+            if (value === ALL_VALUE) onCaseStatusChange(ALL_VALUE);
+            else if (value != null && isCaseStatus(value)) {
+              onCaseStatusChange(value);
+            }
+          }}
+        >
+          <SelectTrigger size="sm" className="w-48" aria-label="Status do caso">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {caseStatusOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
               </SelectItem>

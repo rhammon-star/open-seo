@@ -14,18 +14,27 @@ import { Button } from "@/client/components/ui/button";
 import { CannibalizationDetailDialog } from "@/client/features/cannibalization/CannibalizationDetailDialog";
 import { CannibalizationFiltersBar } from "@/client/features/cannibalization/CannibalizationFiltersBar";
 import { CannibalizationHealthCard } from "@/client/features/cannibalization/CannibalizationHealthCard";
+import { CannibalizationHistoryTab } from "@/client/features/cannibalization/CannibalizationHistoryTab";
 import { CannibalizationSummaryCards } from "@/client/features/cannibalization/CannibalizationSummaryCards";
 import { CannibalizationTable } from "@/client/features/cannibalization/CannibalizationTable";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/client/components/ui/tabs";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { exportRows, type ExportFormat } from "@/client/lib/exportRows";
 import { getCannibalizationReport } from "@/serverFunctions/cannibalization";
 import {
+  CASE_STATUS_LABELS,
   CLASSIFICATION_LABELS,
   DEVICE_LABELS,
   SEVERITY_LABELS,
   formatMarketLabel,
 } from "@/shared/cannibalization";
 import type {
+  CannibalizationCaseStatus,
   CannibalizationClassification,
   CannibalizationDateRange,
   CannibalizationDeviceFilter,
@@ -59,7 +68,12 @@ async function exportCannibalizationReport(
       "Trocas (rank-tracking)",
       "Coletas",
       "Posição atual",
-      "Recomendação",
+      "Status do caso",
+      "URL principal",
+      "Responsável",
+      "Reaberturas",
+      "Intervenções",
+      "Recomendação / ação",
     ],
     rows: report.items.map((item) => [
       item.query,
@@ -78,7 +92,12 @@ async function exportCannibalizationReport(
       item.metrics.rankTrackingSwitchCount,
       item.metrics.rankTrackingSnapshotCount,
       item.metrics.rankTrackingLatestPosition ?? "",
-      item.recommendation,
+      item.caseState ? CASE_STATUS_LABELS[item.caseState.status] : "",
+      item.caseState?.primaryUrl ?? "",
+      item.caseState?.responsible ?? "",
+      item.caseState?.reopenedCount ?? 0,
+      item.caseState?.interventionsCount ?? 0,
+      item.caseState?.suggestedAction ?? item.recommendation,
     ]),
   });
 }
@@ -108,10 +127,15 @@ export function CannibalizationPage({
   const [severity, setSeverity] = useState<
     CannibalizationSeverity | typeof ALL_VALUE
   >(ALL_VALUE);
+  const [caseStatus, setCaseStatus] = useState<
+    CannibalizationCaseStatus | typeof ALL_VALUE
+  >(ALL_VALUE);
+  const [activeView, setActiveView] = useState<"report" | "history">("report");
   const [queryInput, setQueryInput] = useState("");
   const [urlInput, setUrlInput] = useState("");
   const [selectedItem, setSelectedItem] =
     useState<CannibalizationQueryDiagnostic | null>(null);
+  const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
 
   const dateRange = controlledDateRange ?? internalDateRange;
@@ -133,6 +157,7 @@ export function CannibalizationPage({
       dateRange,
       classification: classification === ALL_VALUE ? undefined : classification,
       severity: severity === ALL_VALUE ? undefined : severity,
+      caseStatus: caseStatus === ALL_VALUE ? undefined : caseStatus,
       queryFilter: trimmedQuery.length > 0 ? trimmedQuery : undefined,
       urlFilter: trimmedUrl.length > 0 ? trimmedUrl : undefined,
       limit: 200,
@@ -144,6 +169,7 @@ export function CannibalizationPage({
       dateRange,
       classification,
       severity,
+      caseStatus,
       trimmedQuery,
       trimmedUrl,
     ],
@@ -160,6 +186,7 @@ export function CannibalizationPage({
     trimmedUrl.length > 0 ||
     classification !== ALL_VALUE ||
     severity !== ALL_VALUE ||
+    caseStatus !== ALL_VALUE ||
     device !== "all" ||
     configId !== ALL_VALUE ||
     dateRange !== "last_3_months";
@@ -169,6 +196,7 @@ export function CannibalizationPage({
     setUrlInput("");
     setClassification(ALL_VALUE);
     setSeverity(ALL_VALUE);
+    setCaseStatus(ALL_VALUE);
     setDevice("all");
     setConfigId(ALL_VALUE);
     setDateRange("last_3_months");
@@ -211,124 +239,164 @@ export function CannibalizationPage({
         />
       ) : null}
 
-      <QueryState
-        query={reportQuery}
-        errorFallback="Não foi possível carregar a análise de conflitos entre URLs."
+      <Tabs
+        value={activeView}
+        onValueChange={(value: unknown) => {
+          if (value === "report" || value === "history") setActiveView(value);
+        }}
       >
-        {(report) => (
-          <div className="space-y-5">
-            {!report.gscStatus.connected ? (
-              <Alert variant="warning">
-                <AlertTriangle />
-                <AlertTitle>
-                  Google Search Console não conectado — modo hipótese ativo
-                </AlertTitle>
-                <AlertDescription>
-                  Sem dados do GSC, os diagnósticos usam apenas URLs e trocas de
-                  posição do rank-tracking nos últimos {report.lookbackDays}{" "}
-                  dias. Cliques e impressões não são estimados nem inventados.
-                </AlertDescription>
-              </Alert>
-            ) : null}
+        <TabsList>
+          <TabsTrigger value="report">Relatório de conflitos</TabsTrigger>
+          <TabsTrigger value="history">
+            Histórico e evolução dos casos
+          </TabsTrigger>
+        </TabsList>
 
-            <CannibalizationHealthCard
-              health={report.health}
-              coverage={report.coverage}
-              lookbackDays={report.lookbackDays}
-              gscConnected={report.gscStatus.connected}
-            />
+        <TabsContent value="report" className="mt-4">
+          <QueryState
+            query={reportQuery}
+            errorFallback="Não foi possível carregar a análise de conflitos entre URLs."
+          >
+            {(report) => (
+              <div className="space-y-5">
+                {!report.gscStatus.connected ? (
+                  <Alert variant="warning">
+                    <AlertTriangle />
+                    <AlertTitle>
+                      Google Search Console não conectado — modo hipótese ativo
+                    </AlertTitle>
+                    <AlertDescription>
+                      Sem dados do GSC, os diagnósticos usam apenas URLs e
+                      trocas de posição do rank-tracking nos últimos{" "}
+                      {report.lookbackDays} dias. Cliques e impressões não são
+                      estimados nem inventados.
+                    </AlertDescription>
+                  </Alert>
+                ) : null}
 
-            <CannibalizationSummaryCards
-              summary={report.summary}
-              activeClassification={classification}
-              onSelectClassification={setClassification}
-            />
-
-            <CannibalizationFiltersBar
-              markets={report.markets}
-              configId={configId}
-              onConfigIdChange={setConfigId}
-              device={device}
-              onDeviceChange={setDevice}
-              dateRange={dateRange}
-              onDateRangeChange={setDateRange}
-              classification={classification}
-              onClassificationChange={setClassification}
-              severity={severity}
-              onSeverityChange={setSeverity}
-              queryInput={queryInput}
-              onQueryInputChange={setQueryInput}
-              urlInput={urlInput}
-              onUrlInputChange={setUrlInput}
-              hasActiveFilters={hasActiveFilters}
-              onClearFilters={clearFilters}
-              embedded={embedded}
-              isFetching={reportQuery.isFetching}
-              onRefresh={() => void reportQuery.refetch()}
-              isExporting={isExporting}
-              canExport={
-                !reportQuery.isPlaceholderData && report.items.length > 0
-              }
-              onExport={(format) => void handleExport(report, format)}
-            />
-
-            {report.items.length === 0 ? (
-              <EmptyState
-                kind={hasActiveFilters ? "filtered" : "no-data"}
-                title="Nenhuma consulta encontrada para os filtros atuais"
-                description={
-                  report.markets.length === 0 && !report.gscStatus.connected
-                    ? "Configure palavras-chave no rank-tracking ou conecte o Google Search Console para iniciar a detecção de conflitos entre URLs."
-                    : "Tente limpar ou ajustar os filtros de termo, URL, gravidade, classificação ou período."
-                }
-              />
-            ) : (
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                  <span>
-                    Exibindo {report.items.length.toLocaleString("pt-BR")} de{" "}
-                    {report.totalMatchingCount.toLocaleString("pt-BR")}{" "}
-                    combinação(ões) correspondente(s)
-                    {report.totalMatchingCount !== report.summary.totalAnalyzed
-                      ? ` (${report.summary.totalAnalyzed.toLocaleString("pt-BR")} na análise completa)`
-                      : ""}
-                  </span>
-                  {report.gscStatus.range ? (
-                    <span>
-                      Janela GSC: {report.gscStatus.range.startDate} a{" "}
-                      {report.gscStatus.range.endDate}
-                    </span>
-                  ) : null}
-                </div>
-                <CannibalizationTable
-                  items={report.items}
+                <CannibalizationHealthCard
+                  health={report.health}
+                  coverage={report.coverage}
                   lookbackDays={report.lookbackDays}
-                  onSelectItem={setSelectedItem}
+                  gscConnected={report.gscStatus.connected}
                 />
+
+                <CannibalizationSummaryCards
+                  summary={report.summary}
+                  activeClassification={classification}
+                  onSelectClassification={setClassification}
+                />
+
+                <CannibalizationFiltersBar
+                  markets={report.markets}
+                  configId={configId}
+                  onConfigIdChange={setConfigId}
+                  device={device}
+                  onDeviceChange={setDevice}
+                  dateRange={dateRange}
+                  onDateRangeChange={setDateRange}
+                  classification={classification}
+                  onClassificationChange={setClassification}
+                  severity={severity}
+                  onSeverityChange={setSeverity}
+                  caseStatus={caseStatus}
+                  onCaseStatusChange={setCaseStatus}
+                  queryInput={queryInput}
+                  onQueryInputChange={setQueryInput}
+                  urlInput={urlInput}
+                  onUrlInputChange={setUrlInput}
+                  hasActiveFilters={hasActiveFilters}
+                  onClearFilters={clearFilters}
+                  embedded={embedded}
+                  isFetching={reportQuery.isFetching}
+                  onRefresh={() => void reportQuery.refetch()}
+                  isExporting={isExporting}
+                  canExport={
+                    !reportQuery.isPlaceholderData && report.items.length > 0
+                  }
+                  onExport={(format) => void handleExport(report, format)}
+                />
+
+                {report.items.length === 0 ? (
+                  <EmptyState
+                    kind={hasActiveFilters ? "filtered" : "no-data"}
+                    title="Nenhuma consulta encontrada para os filtros atuais"
+                    description={
+                      report.markets.length === 0 && !report.gscStatus.connected
+                        ? "Configure palavras-chave no rank-tracking ou conecte o Google Search Console para iniciar a detecção de conflitos entre URLs."
+                        : "Tente limpar ou ajustar os filtros de termo, URL, gravidade, classificação, status ou período."
+                    }
+                  />
+                ) : (
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                      <span>
+                        Exibindo {report.items.length.toLocaleString("pt-BR")}{" "}
+                        de {report.totalMatchingCount.toLocaleString("pt-BR")}{" "}
+                        combinação(ões) correspondente(s)
+                        {report.totalMatchingCount !==
+                        report.summary.totalAnalyzed
+                          ? ` (${report.summary.totalAnalyzed.toLocaleString("pt-BR")} na análise completa)`
+                          : ""}
+                      </span>
+                      {report.gscStatus.range ? (
+                        <span>
+                          Janela GSC: {report.gscStatus.range.startDate} a{" "}
+                          {report.gscStatus.range.endDate}
+                        </span>
+                      ) : null}
+                    </div>
+                    <CannibalizationTable
+                      items={report.items}
+                      lookbackDays={report.lookbackDays}
+                      onSelectItem={(item) => {
+                        setSelectedCaseId(null);
+                        setSelectedItem(item);
+                      }}
+                    />
+                  </div>
+                )}
+
+                {report.limitations.length > 0 ? (
+                  <div className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+                    <div className="mb-1 font-medium text-foreground">
+                      Limitações e cobertura da análise
+                    </div>
+                    <ul className="list-disc space-y-1 pl-4">
+                      {report.limitations.map((limitation) => (
+                        <li key={limitation}>{limitation}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
               </div>
             )}
+          </QueryState>
+        </TabsContent>
 
-            {report.limitations.length > 0 ? (
-              <div className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
-                <div className="mb-1 font-medium text-foreground">
-                  Limitações e cobertura da análise
-                </div>
-                <ul className="list-disc space-y-1 pl-4">
-                  {report.limitations.map((limitation) => (
-                    <li key={limitation}>{limitation}</li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-          </div>
-        )}
-      </QueryState>
+        <TabsContent value="history" className="mt-4">
+          <CannibalizationHistoryTab
+            projectId={projectId}
+            configId={configId === ALL_VALUE ? undefined : configId}
+            onSelectCaseId={(caseId) => {
+              setSelectedItem(null);
+              setSelectedCaseId(caseId);
+            }}
+          />
+        </TabsContent>
+      </Tabs>
 
       <CannibalizationDetailDialog
+        key={selectedItem?.id ?? selectedCaseId ?? "closed"}
+        projectId={projectId}
         item={selectedItem}
-        open={selectedItem !== null}
+        caseId={selectedCaseId}
+        open={selectedItem !== null || selectedCaseId !== null}
         onOpenChange={(open) => {
-          if (!open) setSelectedItem(null);
+          if (!open) {
+            setSelectedItem(null);
+            setSelectedCaseId(null);
+          }
         }}
       />
     </div>

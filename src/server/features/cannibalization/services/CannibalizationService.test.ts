@@ -9,11 +9,13 @@ const {
   getTrackedKeywordsForConfigs,
   getCompletedSnapshotsForProjectSince,
   getPerformance,
+  syncAnalyzedWindow,
 } = vi.hoisted(() => ({
   getActiveConfigsForProject: vi.fn(),
   getTrackedKeywordsForConfigs: vi.fn(),
   getCompletedSnapshotsForProjectSince: vi.fn(),
   getPerformance: vi.fn(),
+  syncAnalyzedWindow: vi.fn(),
 }));
 
 vi.mock(
@@ -23,6 +25,16 @@ vi.mock(
       getActiveConfigsForProject,
       getTrackedKeywordsForConfigs,
       getCompletedSnapshotsForProjectSince,
+    },
+  }),
+);
+
+vi.mock(
+  "@/server/features/cannibalization/services/CannibalizationHistoryService",
+  () => ({
+    CannibalizationHistoryService: {
+      buildLatestRankSignalByKey: () => new Map<string, string>(),
+      syncAnalyzedWindow,
     },
   }),
 );
@@ -73,6 +85,7 @@ describe("CannibalizationService.getReport", () => {
       request: { startDate: "2026-09-10", endDate: "2026-12-10" },
       rows: [],
     });
+    syncAnalyzedWindow.mockResolvedValue(new Map());
   });
 
   it("queries GSC last_3_months by country and device for the project market", async () => {
