@@ -330,6 +330,13 @@
       "when": 1797184551035,
       "tag": "0046_futuristic_mongoose",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797191640279,
+      "tag": "0047_wise_lethal_legion",
+      "breakpoints": true
     }
   ]
 }

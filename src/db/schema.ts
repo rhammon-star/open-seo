@@ -16,6 +16,7 @@ import * as sqliteCannibalization from "./cannibalization.schema";
 import * as sqliteRankingSubscriptions from "./ranking-subscriptions.schema";
 import * as sqliteCompetitorHistory from "./competitor-history.schema";
 import * as sqliteStrategy from "./strategy.schema";
+import * as sqliteEditorial from "./editorial.schema";
 import * as pgApp from "./pg/app.schema";
 import * as pgProjectContext from "./pg/project-context.schema";
 import * as pgReports from "./pg/reports.schema";
@@ -33,6 +34,7 @@ import * as pgCannibalization from "./pg/cannibalization.schema";
 import * as pgRankingSubscriptions from "./pg/ranking-subscriptions.schema";
 import * as pgCompetitorHistory from "./pg/competitor-history.schema";
 import * as pgStrategy from "./pg/strategy.schema";
+import * as pgEditorial from "./pg/editorial.schema";
 
 // Canonical schema barrel. Repositories import their tables from here and the
 // provider-aware `db` from "@/db", so each repository is written ONCE for both
@@ -60,7 +62,8 @@ type AppSchema = typeof sqliteApp &
   typeof sqliteCannibalization &
   typeof sqliteRankingSubscriptions &
   typeof sqliteCompetitorHistory &
-  typeof sqliteStrategy;
+  typeof sqliteStrategy &
+  typeof sqliteEditorial;
 
 const runtimeSchema =
   getDatabaseProvider() === "postgres"
@@ -82,6 +85,7 @@ const runtimeSchema =
         ...pgRankingSubscriptions,
         ...pgCompetitorHistory,
         ...pgStrategy,
+        ...pgEditorial,
       }
     : {
         ...sqliteApp,
@@ -101,6 +105,7 @@ const runtimeSchema =
         ...sqliteRankingSubscriptions,
         ...sqliteCompetitorHistory,
         ...sqliteStrategy,
+        ...sqliteEditorial,
       };
 
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- guarded by schema-parity.test.ts
@@ -172,4 +177,5 @@ export const {
   competitorSeriesPoints,
   strategyGroups,
   strategyGroupKeywords,
+  editorialCalendarItems,
 } = schema;

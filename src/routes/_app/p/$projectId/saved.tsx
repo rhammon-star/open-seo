@@ -10,10 +10,11 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import type { OnChangeFn, SortingState } from "@tanstack/react-table";
-import { Layers, List, Newspaper } from "lucide-react";
+import { CalendarDays, Layers, List, Newspaper } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Tabs, TabsList, TabsTrigger } from "@/client/components/ui/tabs";
+import { EditorialCalendarPanel } from "@/client/features/editorial/EditorialCalendarPanel";
 import { SavedKeywordsHeader } from "@/client/features/saved-keywords/SavedKeywordsHeader";
 import { SavedKeywordsListSection } from "@/client/features/saved-keywords/SavedKeywordsListSection";
 import {
@@ -74,7 +75,7 @@ function SavedKeywordsPage() {
     [],
   );
   // Local tab: the page's search schema belongs to the strategy planner.
-  const [topicsOpen, setTopicsOpen] = useState(false);
+  const [localTab, setLocalTab] = useState<"topics" | "calendar" | null>(null);
 
   const setSearch = (update: Partial<SavedPageSearch>) => {
     void navigate({
@@ -227,9 +228,11 @@ function SavedKeywordsPage() {
         />
 
         <Tabs
-          value={topicsOpen ? "topics" : activeView}
+          value={localTab ?? activeView}
           onValueChange={(nextView) => {
-            setTopicsOpen(nextView === "topics");
+            if (nextView === "topics") setLocalTab("topics");
+            else if (nextView === "calendar") setLocalTab("calendar");
+            else setLocalTab(null);
             if (nextView === "list") setSearch({ view: undefined });
             else if (nextView === "planner") setSearch({ view: "planner" });
           }}
@@ -247,11 +250,17 @@ function SavedKeywordsPage() {
               <Newspaper className="size-3.5" />
               Pautas do blog
             </TabsTrigger>
+            <TabsTrigger value="calendar">
+              <CalendarDays className="size-3.5" />
+              Calendário editorial
+            </TabsTrigger>
           </TabsList>
         </Tabs>
 
-        {topicsOpen ? (
+        {localTab === "topics" ? (
           <TopicResearchPanel projectId={projectId} />
+        ) : localTab === "calendar" ? (
+          <EditorialCalendarPanel projectId={projectId} />
         ) : activeView === "planner" ? (
           <StrategyPlannerPanel
             projectId={projectId}
