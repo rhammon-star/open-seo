@@ -65,6 +65,8 @@ vi.mock("@/server/billing/subscription", async (importOriginal) => {
 
 vi.mock("@/server/lib/runtime-env", () => ({
   isHostedServerAuthMode: isHostedServerAuthModeMock,
+  // No self-hosted budget limits configured.
+  getOptionalEnvValue: async () => undefined,
 }));
 
 vi.mock("@/server/lib/posthog", () => ({

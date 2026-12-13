@@ -11,7 +11,7 @@ const BILLING_SIGNALS = [
   "recharged",
 ];
 
-const BILLING_STATUS_CODES = new Set([40200, 40210, 402]);
+const BILLING_STATUS_CODES = new Set([40200, 40203, 40210, 402]);
 
 type DataforseoBillingClassifier = (
   status: number | undefined,
