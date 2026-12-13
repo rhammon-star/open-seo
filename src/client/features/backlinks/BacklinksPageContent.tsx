@@ -18,6 +18,7 @@ import type { BacklinksDomainExpansion } from "./useBacklinksDomainExpansion";
 import type { BacklinksFiltersState } from "./useBacklinksFilters";
 import type { BacklinksPageData } from "./useBacklinksPageData";
 import { SearchTabStrip } from "@/client/features/search-tabs/SearchTabStrip";
+import { BacklinkGapPanel } from "@/client/features/backlinkGap/BacklinkGapPanel";
 import { BacklinkRiskPanel } from "@/client/features/backlinkRisk/BacklinkRiskPanel";
 import { QueryError } from "@/client/components/QueryState";
 import { Card } from "@/client/components/ui/card";
@@ -158,6 +159,11 @@ export function BacklinksBody({
       {tabControls}
       <BacklinksScopeAlert scope={overviewData.scope} />
       <BacklinkRiskPanel
+        projectId={projectId}
+        target={searchState.target}
+        scope={searchState.scope}
+      />
+      <BacklinkGapPanel
         projectId={projectId}
         target={searchState.target}
         scope={searchState.scope}
