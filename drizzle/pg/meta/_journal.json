@@ -302,6 +302,13 @@
       "when": 1797173015351,
       "tag": "0042_watery_scarlet_witch",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797178753096,
+      "tag": "0043_new_sharon_ventura",
+      "breakpoints": true
     }
   ]
 }
