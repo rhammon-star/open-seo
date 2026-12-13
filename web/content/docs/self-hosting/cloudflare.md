@@ -48,6 +48,8 @@ Copy the template and set `DATAFORSEO_API_KEY`; everything else is optional:
 cp deploy/.env.selfhost.example .env.selfhost
 ```
 
+If you access OpenSEO through your own HTTPS domain, set `BETTER_AUTH_URL` in `.env.selfhost` to that public origin before deploying (for example, `https://seo.example.com`). Login and MCP OAuth use this URL. Leave it unset when you use the generated workers.dev address.
+
 ## 4) Deploy
 
 ```bash

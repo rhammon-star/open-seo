@@ -90,7 +90,7 @@ function SignInPage() {
           return;
         }
 
-        if (result.error.status === 403) {
+        if (result.error.code === "EMAIL_NOT_VERIFIED") {
           captureClientEvent("auth:sign_in_block_unverified", {
             redirect_to: redirectTo,
           });

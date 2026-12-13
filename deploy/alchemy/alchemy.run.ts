@@ -275,6 +275,8 @@ const dataEnv = {
   // and OPENSEO_OPERATOR_SECRET are stage-dependent and set in the stack body
   // below, which also replaces an unset BETTER_AUTH_SECRET in password mode.
   DATAFORSEO_API_KEY: Config.redacted("DATAFORSEO_API_KEY"),
+  DATAFORSEO_BUDGET_DAILY_USD: optionalVar("DATAFORSEO_BUDGET_DAILY_USD"),
+  DATAFORSEO_BUDGET_MONTHLY_USD: optionalVar("DATAFORSEO_BUDGET_MONTHLY_USD"),
   BYPASS_EMAIL_VERIFICATION: optionalVar("BYPASS_EMAIL_VERIFICATION"),
   BETTER_AUTH_SECRET: optionalSecret("BETTER_AUTH_SECRET"),
   CRAWLER_ACCESS_SECRET: optionalSecret("CRAWLER_ACCESS_SECRET"),
@@ -283,6 +285,8 @@ const dataEnv = {
   GOOGLE_CLIENT_SECRET: optionalSecret("GOOGLE_CLIENT_SECRET"),
   GOOGLE_MAPS_API_KEY: optionalSecret("GOOGLE_MAPS_API_KEY"),
   OPENROUTER_API_KEY: optionalSecret("OPENROUTER_API_KEY"),
+  OPENROUTER_BUDGET_DAILY_USD: optionalVar("OPENROUTER_BUDGET_DAILY_USD"),
+  OPENROUTER_BUDGET_MONTHLY_USD: optionalVar("OPENROUTER_BUDGET_MONTHLY_USD"),
   OPENROUTER_BASE_URL: optionalVar("OPENROUTER_BASE_URL"),
   OPENROUTER_MODEL: optionalVar("OPENROUTER_MODEL"),
   CONTEXT_API_KEY: optionalSecret("CONTEXT_API_KEY"),
@@ -348,13 +352,14 @@ export default Alchemy.Stack(
       );
     }
     const workersSubdomain = yield* readWorkersSubdomain({ required: false });
+    const configuredAuthUrl = yield* optionalVar("BETTER_AUTH_URL");
 
     // Auth needs an absolute BETTER_AUTH_URL. Prod sets it explicitly;
-    // previews always derive it from the deterministic worker name — a wrong
-    // WORKERS_SUBDOMAIN surfaces in CI's post-deploy Access verify step.
+    // password self-hosting may use a custom public hostname. Hosted previews
+    // derive it from the deterministic worker name.
     let authUrl: string;
     if (prod) {
-      authUrl = yield* optionalVar("BETTER_AUTH_URL");
+      authUrl = configuredAuthUrl;
       if (!authUrl) {
         return yield* Effect.die(
           new Error(
@@ -362,6 +367,8 @@ export default Alchemy.Stack(
           ),
         );
       }
+    } else if (authMode === "password" && configuredAuthUrl) {
+      authUrl = configuredAuthUrl;
     } else if (workersSubdomain) {
       authUrl = `https://${workerName(stage)}.${workersSubdomain}`;
     } else if (authMode === "password") {
