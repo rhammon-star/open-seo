@@ -53,6 +53,13 @@ export const captureCompetitorSeriesInputSchema = z.object({
   limit: z.number().int().min(1).max(500).default(500),
 });
 
+export const competitorSeriesOverviewInputSchema = z.object({
+  projectId: z.string().uuid(),
+  locationCode: z.number().int().positive().optional(),
+  languageCode: z.string().trim().min(2).max(16).optional(),
+  device: z.enum(KEYWORD_GAP_DEVICES).default("all"),
+});
+
 export const competitorSeriesChangesInputSchema = z
   .object({
     projectId: z.string().uuid(),
@@ -62,12 +69,45 @@ export const competitorSeriesChangesInputSchema = z
     languageCode: z.string().trim().min(2).max(16).optional(),
     device: z.enum(KEYWORD_GAP_DEVICES).default("all"),
     domains: z.array(z.string().trim().min(1).max(255)).max(10).optional(),
+    tagId: z.string().uuid().optional(),
     limit: z.number().int().min(1).max(1000).default(500),
   })
   .refine((data) => data.fromDate <= data.toDate, {
     message: "fromDate must be on or before toDate",
     path: ["toDate"],
   });
+
+export type CompetitorChangeDisplayCategory =
+  | "gain"
+  | "loss"
+  | "entered"
+  | "exited"
+  | "url_changed"
+  | "collection_failed"
+  | "unknown";
+
+export type CompetitorDomainOption = {
+  domain: string;
+  isTarget: boolean;
+  label: string | null;
+};
+
+export type CompetitorTermGroupOption = {
+  id: string;
+  name: string;
+  color: string | null;
+  keywordCount: number;
+};
+
+export type CompetitorSeriesOverview = {
+  locationCode: number;
+  languageCode: string;
+  device: (typeof KEYWORD_GAP_DEVICES)[number];
+  targetDomain: string | null;
+  dates: string[];
+  domains: CompetitorDomainOption[];
+  termGroups: CompetitorTermGroupOption[];
+};
 
 export type CompetitorSeriesChange = {
   domain: string;
