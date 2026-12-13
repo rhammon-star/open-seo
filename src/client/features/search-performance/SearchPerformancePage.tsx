@@ -34,11 +34,13 @@ import {
   type TextFilters,
 } from "@/client/features/search-performance/SearchPerformanceTextFilters";
 import {
-  exportDimensionRows,
+  exportDimension,
   exportStriking,
+  type ExportTarget,
+} from "@/client/features/search-performance/searchPerformanceExport";
+import {
   StrikingDistanceTable,
   TotalsTable,
-  type ExportTarget,
 } from "@/client/features/search-performance/SearchPerformanceParts";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import {
@@ -202,16 +204,18 @@ export function SearchPerformancePage({
         await exportStriking(report, target);
         return;
       }
-      const data = await exportSearchPerformanceTable({
-        data: { projectId, dimension, ...filterInput },
-      });
-      await exportDimensionRows(
+      await exportDimension({
         dimension,
-        data.rows,
-        report.range,
+        range: report.range,
         target,
-        isWeb,
-      );
+        showPosition: isWeb,
+        fetchPage: async (paging) => {
+          const result = await exportSearchPerformanceTable({
+            data: { projectId, dimension, ...filterInput, ...paging },
+          });
+          return result.rows;
+        },
+      });
     } catch (error) {
       toast.error(getStandardErrorMessage(error, "Falha na exportação"));
     } finally {

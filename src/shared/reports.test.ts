@@ -75,4 +75,21 @@ describe("exportReportCsv", () => {
     expect(summary.truncated).toBe(true);
     expect(summary.notice).toContain("incompleto");
   });
+
+  it("flags truncation when a final page exceeds maxRows even without a next cursor", async () => {
+    const summary = await exportReportCsv({
+      columns,
+      getKey: (r: { id: number }) => String(r.id),
+      maxRows: 2,
+      fetchPage: async () => ({
+        rows: [{ id: 1 }, { id: 2 }, { id: 3 }],
+        nextCursor: null,
+        total: null,
+      }),
+      onChunk: () => {},
+    });
+    expect(summary.rowCount).toBe(2);
+    expect(summary.truncated).toBe(true);
+    expect(summary.notice).toContain("incompleto");
+  });
 });

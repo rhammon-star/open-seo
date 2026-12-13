@@ -2,8 +2,8 @@
 // to one page: rows are turned into CSV text per page and handed to the caller
 // as they arrive, never accumulated.
 
-export const REPORT_EXPORT_PAGE_SIZE = 1_000;
-export const REPORT_EXPORT_MAX_ROWS = 50_000;
+const REPORT_EXPORT_PAGE_SIZE = 1_000;
+const REPORT_EXPORT_MAX_ROWS = 50_000;
 
 export type ReportPage<Row> = {
   rows: Row[];
@@ -13,7 +13,7 @@ export type ReportPage<Row> = {
   total: number | null;
 };
 
-export type ReportExportSummary = {
+type ReportExportSummary = {
   rowCount: number;
   /** True when the export stopped at the row cap with more data available. */
   truncated: boolean;
@@ -68,16 +68,20 @@ export async function exportReportCsv<Row>(params: {
     );
     total = page.total ?? total;
     let chunk = "";
+    let hitCapInPage = false;
     for (const row of page.rows) {
-      if (seen.size >= maxRows) break;
       const key = params.getKey(row);
       if (seen.has(key)) continue;
+      if (seen.size >= maxRows) {
+        hitCapInPage = true;
+        break;
+      }
       seen.add(key);
       chunk += `${params.columns.map((c) => csvCell(c.value(row))).join(",")}\r\n`;
     }
     if (chunk) await params.onChunk(chunk);
     cursor = page.nextCursor;
-    hasMore = cursor !== null;
+    hasMore = hitCapInPage || cursor !== null;
   } while (hasMore && seen.size < maxRows);
 
   const truncated = hasMore;
