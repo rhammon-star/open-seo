@@ -1,7 +1,7 @@
 import { and, desc, eq, gt, inArray, notInArray, sql } from "drizzle-orm";
 import { reverse } from "remeda";
 import { db } from "@/db";
-import { aiMatches, aiObservations, aiRuns } from "@/db/schema";
+import { aiMatches, aiObservations, aiPrompts, aiRuns } from "@/db/schema";
 
 /** Finished runs from every trigger created after `since`, oldest first. */
 export async function listTrendRuns(projectId: string, since: string) {
@@ -50,6 +50,40 @@ export async function getTrendObservations(runIds: string[]) {
             eq(aiMatches.own, true),
           ),
         )
+        .where(
+          inArray(aiObservations.runId, runIds.slice(offset, offset + 20)),
+        )),
+    );
+  }
+  return rows;
+}
+
+/** One row per answer and tracked brand, with the prompt's topic, for participation. */
+export async function getShareObservations(runIds: string[]) {
+  const rows = [];
+  for (let offset = 0; offset < runIds.length; offset += 20) {
+    rows.push(
+      ...(await db
+        .select({
+          observationId: aiObservations.id,
+          runId: aiObservations.runId,
+          engine: aiObservations.engine,
+          topic: aiPrompts.topic,
+          branded: aiObservations.branded,
+          status: aiObservations.status,
+          hasAnswer:
+            sql<number>`CASE WHEN ${aiObservations.answerMarkdown} IS NULL THEN 0 ELSE 1 END`.mapWith(
+              Number,
+            ),
+          brandName: aiMatches.name,
+          brandDomain: aiMatches.domain,
+          own: aiMatches.own,
+          mentioned: aiMatches.mentioned,
+          cited: aiMatches.cited,
+        })
+        .from(aiObservations)
+        .innerJoin(aiPrompts, eq(aiPrompts.id, aiObservations.promptId))
+        .leftJoin(aiMatches, eq(aiMatches.observationId, aiObservations.id))
         .where(
           inArray(aiObservations.runId, runIds.slice(offset, offset + 20)),
         )),

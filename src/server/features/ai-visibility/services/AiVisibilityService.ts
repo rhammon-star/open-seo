@@ -11,6 +11,7 @@ import {
 } from "./aiVisibilityResults";
 import { exportAiData } from "./aiVisibilityExport";
 import { loadAiTrend } from "./aiVisibilityTrend";
+import { loadAiShare } from "./aiVisibilityShare";
 import { listAiResearchKeywords, researchAiPrompts } from "./aiPromptResearch";
 import type { GenerateAiPromptsInput } from "@/types/schemas/aiPromptSuggestions";
 import type { BillingCustomerContext } from "@/server/billing/subscription";
@@ -44,6 +45,7 @@ export const AiVisibilityService = {
   getPageResults: loadAiPageResults,
   getSources: loadAiSources,
   getTrend: loadAiTrend,
+  getShare: loadAiShare,
   getAnswer: loadAiAnswer,
   exportData: exportAiData,
 };

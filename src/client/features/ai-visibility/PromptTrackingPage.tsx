@@ -29,6 +29,7 @@ import {
 import { TrackerEditor, TrackerEditorMode } from "./TrackerEditor";
 import { prefetchRunNowCost, TrackingCostReview } from "./TrackingCostReview";
 import { VisibilityTrend } from "./VisibilityTrend";
+import { ShareOfVoice } from "./ShareOfVoice";
 import { RunStatusLine } from "./RunStatusLine";
 import { TrackingScheduleSummary } from "./TrackingScheduleSummary";
 import { PromptEditor, TrackerPatchReview } from "./TrackerPatchReview";
@@ -240,6 +241,7 @@ function PromptTrackingContent({
               )}
             </div>
             <VisibilityTrend projectId={projectId} collecting={busy} />
+            <ShareOfVoice projectId={projectId} />
             <PromptTrackingTabs projectId={projectId} tab={tab} />
             {tab === "prompts" && (
               <PromptList
