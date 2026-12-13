@@ -470,6 +470,13 @@
       "when": 1797179787246,
       "tag": "0066_wide_millenium_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "6",
+      "when": 1797182636843,
+      "tag": "0067_shiny_hellion",
+      "breakpoints": true
     }
   ]
 }

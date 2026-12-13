@@ -17,3 +17,4 @@ export * from "../local-seo.schema";
 export * from "../cannibalization.schema";
 export * from "../ranking-subscriptions.schema";
 export * from "../competitor-history.schema";
+export * from "../strategy.schema";
