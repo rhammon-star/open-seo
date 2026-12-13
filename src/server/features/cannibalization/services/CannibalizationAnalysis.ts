@@ -20,6 +20,7 @@ import {
   normalizeQueryText,
 } from "@/shared/cannibalization";
 import {
+  type CannibalizationCaseStatus,
   type CannibalizationClassification,
   type CannibalizationDateRange,
   type CannibalizationDeviceFilter,
@@ -51,6 +52,7 @@ export type AnalyzeCannibalizationParams = {
     urlFilter?: string;
     classification?: CannibalizationClassification;
     severity?: CannibalizationSeverity;
+    caseStatus?: CannibalizationCaseStatus;
     limit: number;
   };
 };
@@ -109,9 +111,24 @@ function summarizeDiagnostics(
   );
 }
 
-export function analyzeCannibalization(
+export type ComputedCannibalizationAnalysis = {
+  projectId: string;
+  dateRange: CannibalizationDateRange;
+  lookbackDays: number;
+  gscStatus: CannibalizationGscStatus;
+  markets: CannibalizationMarket[];
+  selectedConfigId: string | null;
+  summary: CannibalizationSummary;
+  health: CannibalizationReport["health"];
+  coverage: CannibalizationReport["coverage"];
+  baseDiagnostics: CannibalizationQueryDiagnostic[];
+  singleUrlGscDiagnostics: CannibalizationQueryDiagnostic[];
+  baseLimitations: string[];
+};
+
+export function computeCannibalizationAnalysis(
   params: AnalyzeCannibalizationParams,
-): CannibalizationReport {
+): ComputedCannibalizationAnalysis {
   const {
     projectId,
     dateRange = "last_3_months",
@@ -151,13 +168,6 @@ export function analyzeCannibalization(
     list.push(kw);
     keywordsByConfig.set(kw.configId, list);
   }
-
-  const normalizedQueryFilter = filters.queryFilter
-    ? normalizeQueryText(filters.queryFilter)
-    : null;
-  const normalizedUrlFilter = filters.urlFilter
-    ? filters.urlFilter.trim().toLowerCase()
-    : null;
 
   const baseDiagnostics: CannibalizationQueryDiagnostic[] = [];
   const singleUrlGscDiagnostics: CannibalizationQueryDiagnostic[] = [];
@@ -241,10 +251,55 @@ export function analyzeCannibalization(
     requestedDevice: filters.device,
   });
 
+  const baseLimitations: string[] = [];
+  if (!gscConnected) {
+    baseLimitations.push(
+      "Google Search Console não conectado ou sem autorização: todas as análises sem GSC são exibidas como hipótese sem cliques ou impressões estimados.",
+    );
+  }
+  if (configs.length === 0) {
+    baseLimitations.push(
+      "Nenhuma configuração ativa de rank-tracking encontrada neste projeto; o cruzamento de alternância histórica e posições SERP por mercado/dispositivo fica indisponível.",
+    );
+  }
+  if (configs.some((c) => c.locationName !== null)) {
+    baseLimitations.push(
+      "Mercados locais por cidade no rank-tracking são cruzados com o GSC no nível de país, pois a API do GSC não segmenta por cidade.",
+    );
+  }
+
+  return {
+    projectId,
+    dateRange,
+    lookbackDays,
+    gscStatus,
+    markets,
+    selectedConfigId: filters.configId ?? null,
+    summary: summarizeDiagnostics(baseDiagnostics),
+    health,
+    coverage,
+    baseDiagnostics,
+    singleUrlGscDiagnostics,
+    baseLimitations,
+  };
+}
+
+export function finalizeCannibalizationReport(
+  computed: ComputedCannibalizationAnalysis,
+  filters: AnalyzeCannibalizationParams["filters"],
+): CannibalizationReport {
+  const normalizedQueryFilter = filters.queryFilter
+    ? normalizeQueryText(filters.queryFilter)
+    : null;
+  const normalizedUrlFilter = filters.urlFilter
+    ? filters.urlFilter.trim().toLowerCase()
+    : null;
+
   const tableCandidates =
     normalizedQueryFilter || normalizedUrlFilter
-      ? [...baseDiagnostics, ...singleUrlGscDiagnostics]
-      : baseDiagnostics;
+      ? [...computed.baseDiagnostics, ...computed.singleUrlGscDiagnostics]
+      : computed.baseDiagnostics;
+
   const filtered = tableCandidates.filter((d) => {
     if (
       normalizedQueryFilter &&
@@ -268,6 +323,9 @@ export function analyzeCannibalization(
     if (filters.severity && d.severity !== filters.severity) {
       return false;
     }
+    if (filters.caseStatus && d.caseState?.status !== filters.caseStatus) {
+      return false;
+    }
     return true;
   });
 
@@ -284,22 +342,7 @@ export function analyzeCannibalization(
       a.query.localeCompare(b.query),
   );
 
-  const limitations: string[] = [];
-  if (!gscConnected) {
-    limitations.push(
-      "Google Search Console não conectado ou sem autorização: todas as análises sem GSC são exibidas como hipótese sem cliques ou impressões estimados.",
-    );
-  }
-  if (configs.length === 0) {
-    limitations.push(
-      "Nenhuma configuração ativa de rank-tracking encontrada neste projeto; o cruzamento de alternância histórica e posições SERP por mercado/dispositivo fica indisponível.",
-    );
-  }
-  if (configs.some((c) => c.locationName !== null)) {
-    limitations.push(
-      "Mercados locais por cidade no rank-tracking são cruzados com o GSC no nível de país, pois a API do GSC não segmenta por cidade.",
-    );
-  }
+  const limitations = [...computed.baseLimitations];
   if (sorted.length > filters.limit) {
     limitations.push(
       `Exibindo os primeiros ${filters.limit} resultados de ${sorted.length} combinações analisadas.`,
@@ -307,17 +350,26 @@ export function analyzeCannibalization(
   }
 
   return {
-    projectId,
-    dateRange,
-    lookbackDays,
-    gscStatus,
-    markets,
-    selectedConfigId: filters.configId ?? null,
-    summary: summarizeDiagnostics(baseDiagnostics),
-    health,
-    coverage,
+    projectId: computed.projectId,
+    dateRange: computed.dateRange,
+    lookbackDays: computed.lookbackDays,
+    gscStatus: computed.gscStatus,
+    markets: computed.markets,
+    selectedConfigId: computed.selectedConfigId,
+    summary: computed.summary,
+    health: computed.health,
+    coverage: computed.coverage,
     totalMatchingCount: sorted.length,
     items: sorted.slice(0, filters.limit),
     limitations,
   };
+}
+
+export function analyzeCannibalization(
+  params: AnalyzeCannibalizationParams,
+): CannibalizationReport {
+  return finalizeCannibalizationReport(
+    computeCannibalizationAnalysis(params),
+    params.filters,
+  );
 }

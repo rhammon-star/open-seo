@@ -11,12 +11,18 @@ import {
   CannibalizationRepository,
   type CannibalizationConfigRow,
 } from "@/server/features/cannibalization/repositories/CannibalizationRepository";
-import { analyzeCannibalization } from "@/server/features/cannibalization/services/CannibalizationAnalysis";
 import {
+  computeCannibalizationAnalysis,
+  finalizeCannibalizationReport,
+} from "@/server/features/cannibalization/services/CannibalizationAnalysis";
+import { CannibalizationHistoryService } from "@/server/features/cannibalization/services/CannibalizationHistoryService";
+import {
+  buildCannibalizationCaseKey,
   getCannibalizationLookbackDays,
   getGscCountryCode,
 } from "@/shared/cannibalization";
 import type {
+  CannibalizationCaseStatus,
   CannibalizationClassification,
   CannibalizationDateRange,
   CannibalizationDeviceFilter,
@@ -90,7 +96,9 @@ async function getReport(input: {
   urlFilter?: string;
   classification?: CannibalizationClassification;
   severity?: CannibalizationSeverity;
+  caseStatus?: CannibalizationCaseStatus;
   limit: number;
+  now?: Date;
 }): Promise<CannibalizationReport> {
   const dateRange = input.dateRange ?? "last_3_months";
   const lookbackDays = getCannibalizationLookbackDays(dateRange);
@@ -111,8 +119,9 @@ async function getReport(input: {
   }
 
   const selectedConfigIds = selectedConfigs.map((c) => c.id);
+  const now = input.now ?? new Date();
   const sinceTimestamp = toRankTrackingTimestamp(
-    new Date(Date.now() - lookbackDays * 24 * 60 * 60 * 1000),
+    new Date(now.getTime() - lookbackDays * 24 * 60 * 60 * 1000),
   );
 
   const [trackedKeywords, rankSnapshots] = await Promise.all([
@@ -193,7 +202,18 @@ async function getReport(input: {
     }
   }
 
-  const report = analyzeCannibalization({
+  const filters = {
+    configId: input.configId,
+    device: input.device,
+    queryFilter: input.queryFilter,
+    urlFilter: input.urlFilter,
+    classification: input.classification,
+    severity: input.severity,
+    caseStatus: input.caseStatus,
+    limit: input.limit,
+  };
+
+  const computed = computeCannibalizationAnalysis({
     projectId: input.projectId,
     dateRange,
     configs: selectedConfigs,
@@ -206,16 +226,48 @@ async function getReport(input: {
       locationCode: input.projectMarket.locationCode,
       languageCode: input.projectMarket.languageCode,
     },
-    filters: {
-      configId: input.configId,
-      device: input.device,
-      queryFilter: input.queryFilter,
-      urlFilter: input.urlFilter,
-      classification: input.classification,
-      severity: input.severity,
-      limit: input.limit,
-    },
+    filters,
   });
+
+  const caseSummaries = await CannibalizationHistoryService.syncAnalyzedWindow({
+    projectId: input.projectId,
+    dateRange,
+    lookbackDays,
+    gscStatus,
+    diagnostics: [
+      ...computed.baseDiagnostics,
+      ...computed.singleUrlGscDiagnostics,
+    ],
+    latestRankSignalByKey:
+      CannibalizationHistoryService.buildLatestRankSignalByKey(rankSnapshots),
+    now,
+  });
+
+  const attachCaseState = <T extends (typeof computed.baseDiagnostics)[number]>(
+    diag: T,
+  ): T => {
+    const caseKey = buildCannibalizationCaseKey({
+      configId: diag.market.configId,
+      locationCode: diag.market.locationCode,
+      languageCode: diag.market.languageCode,
+      device: diag.device,
+      query: diag.query,
+    });
+    return {
+      ...diag,
+      caseState: caseSummaries.get(caseKey) ?? null,
+    };
+  };
+
+  const report = finalizeCannibalizationReport(
+    {
+      ...computed,
+      baseDiagnostics: computed.baseDiagnostics.map(attachCaseState),
+      singleUrlGscDiagnostics:
+        computed.singleUrlGscDiagnostics.map(attachCaseState),
+    },
+    filters,
+  );
 
   if (hitGscRowCeiling) {
     report.limitations.push(
