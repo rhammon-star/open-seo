@@ -10,7 +10,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import type { OnChangeFn, SortingState } from "@tanstack/react-table";
-import { Layers, List } from "lucide-react";
+import { Layers, List, Newspaper } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Tabs, TabsList, TabsTrigger } from "@/client/components/ui/tabs";
@@ -24,6 +24,7 @@ import { toSavedKeywordSort } from "@/client/features/saved-keywords/savedKeywor
 import { useSavedKeywordsExport } from "@/client/features/saved-keywords/useSavedKeywordsExport";
 import { useSavedKeywordsFilters } from "@/client/features/saved-keywords/useSavedKeywordsFilters";
 import { StrategyPlannerPanel } from "@/client/features/strategy/StrategyPlannerPanel";
+import { TopicResearchPanel } from "@/client/features/topicResearch/TopicResearchPanel";
 import {
   filterValuesFromSearch,
   filterValuesToSearch,
@@ -72,6 +73,8 @@ function SavedKeywordsPage() {
   const [pendingPlanKeywordIds, setPendingPlanKeywordIds] = useState<string[]>(
     [],
   );
+  // Local tab: the page's search schema belongs to the strategy planner.
+  const [topicsOpen, setTopicsOpen] = useState(false);
 
   const setSearch = (update: Partial<SavedPageSearch>) => {
     void navigate({
@@ -224,8 +227,9 @@ function SavedKeywordsPage() {
         />
 
         <Tabs
-          value={activeView}
+          value={topicsOpen ? "topics" : activeView}
           onValueChange={(nextView) => {
+            setTopicsOpen(nextView === "topics");
             if (nextView === "list") setSearch({ view: undefined });
             else if (nextView === "planner") setSearch({ view: "planner" });
           }}
@@ -239,10 +243,16 @@ function SavedKeywordsPage() {
               <Layers className="size-3.5" />
               Planejador de páginas
             </TabsTrigger>
+            <TabsTrigger value="topics">
+              <Newspaper className="size-3.5" />
+              Pautas do blog
+            </TabsTrigger>
           </TabsList>
         </Tabs>
 
-        {activeView === "planner" ? (
+        {topicsOpen ? (
+          <TopicResearchPanel projectId={projectId} />
+        ) : activeView === "planner" ? (
           <StrategyPlannerPanel
             projectId={projectId}
             initialSelectedKeywordIds={pendingPlanKeywordIds}
