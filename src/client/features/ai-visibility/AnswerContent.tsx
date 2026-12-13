@@ -21,6 +21,7 @@ import {
 } from "@/client/components/ui/tabs";
 import { getAiVisibilityAnswer } from "@/serverFunctions/ai-visibility";
 import { type AiAnswer } from "@/shared/ai-visibility";
+import { SentimentReview } from "./SentimentReview";
 import { DomainFavicon } from "./DomainFavicon";
 import {
   AiLoading,
@@ -191,10 +192,10 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
                 </p>
               )}
               {answer.observation.brands.map((brand) => {
-                const spans =
-                  answer.mentions.find(
-                    (mention) => mention.domain === brand.domain,
-                  )?.spans ?? [];
+                const mention = answer.mentions.find(
+                  (item) => item.domain === brand.domain,
+                );
+                const spans = mention?.spans ?? [];
                 return (
                   <div
                     key={brand.domain}
@@ -214,6 +215,12 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
                         <AiMatchBadge value={brand.mentioned} />
                         <AiMatchBadge value={brand.cited} positive="Cited" />
                       </div>
+                    )}
+                    {answered && mention && answer.answerText && (
+                      <SentimentReview
+                        sentiment={mention.sentiment}
+                        text={answer.answerText}
+                      />
                     )}
                     {spans.length > 0 && answer.answerText && (
                       <Accordion>

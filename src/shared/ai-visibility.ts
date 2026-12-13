@@ -227,14 +227,34 @@ export interface AiSource {
   title: string | null;
   position: number;
 }
+/** Absent brands and failed collections have no sentiment, never "neutral". */
+export type AiSentimentPolarity =
+  | "positive"
+  | "neutral"
+  | "negative"
+  | "mixed"
+  | "indeterminate";
+export interface AiMentionSentiment {
+  polarity: AiSentimentPolarity;
+  /** Worked out from cue words around each mention; meant for human review. */
+  method: "lexical";
+  /** 0–1; 0 when the polarity is indeterminate. */
+  confidence: number;
+  /** The sentence around each mention in answerText, judged on its own. */
+  excerpts: { start: number; end: number; polarity: AiSentimentPolarity }[];
+}
 export interface AiAnswer {
   observation: AiObservationRow;
   answerText: string | null;
   answerMarkdown: string | null;
   /** Cited pages, in the engine's order. */
   sources: AiSource[];
-  /** Where each mentioned brand appears in answerText. */
-  mentions: { domain: string; spans: { start: number; end: number }[] }[];
+  /** Where each mentioned brand appears in answerText, and how it is framed. */
+  mentions: {
+    domain: string;
+    spans: { start: number; end: number }[];
+    sentiment: AiMentionSentiment;
+  }[];
   requestedLocationCode: number;
   requestedLanguageCode: string;
   truncated: boolean;

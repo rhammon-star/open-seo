@@ -248,7 +248,11 @@ describe("AI visibility results", () => {
     });
     expect(answer.answerText).toBe("Use OpenSEO.");
     expect(answer.mentions).toEqual([
-      { domain: "openseo.so", spans: [{ start: 4, end: 11 }] },
+      expect.objectContaining({
+        domain: "openseo.so",
+        spans: [{ start: 4, end: 11 }],
+        sentiment: expect.objectContaining({ polarity: "neutral" }),
+      }),
     ]);
   });
 });
