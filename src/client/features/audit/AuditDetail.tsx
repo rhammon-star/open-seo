@@ -29,6 +29,7 @@ import {
 } from "@/serverFunctions/audit";
 import { OnPagePanel } from "@/client/features/onPage/OnPagePanel";
 import { InternalLinksPanel } from "@/client/features/internalLinks/InternalLinksPanel";
+import { AiAuditPanel } from "@/client/features/aiAudit/AiAuditPanel";
 import { ResultsView } from "@/client/features/audit/results/ResultsView";
 import {
   BotProtectionAdvice,
@@ -215,6 +216,9 @@ export function AuditDetail({
                   />
                   {isComplete && (
                     <OnPagePanel projectId={projectId} auditId={auditId} />
+                  )}
+                  {isComplete && (
+                    <AiAuditPanel projectId={projectId} auditId={auditId} />
                   )}
                   {isComplete && (
                     <InternalLinksPanel
