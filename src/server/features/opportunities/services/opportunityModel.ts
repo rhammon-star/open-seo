@@ -199,12 +199,8 @@ function mergeTwoCandidates(
           [
             ...existing.conflictUrls,
             ...incoming.conflictUrls,
-            ...(existing.action !== "create" && existing.suggestedUrl
-              ? [existing.suggestedUrl]
-              : []),
-            ...(incoming.action !== "create" && incoming.suggestedUrl
-              ? [incoming.suggestedUrl]
-              : []),
+            ...(existing.action !== "create" && existing.suggestedUrl ? [existing.suggestedUrl] : []),
+            ...(incoming.action !== "create" && incoming.suggestedUrl ? [incoming.suggestedUrl] : []),
           ],
           primaryUrl,
         )
@@ -217,16 +213,10 @@ function mergeTwoCandidates(
     action: lead.action,
     searchVolume: maxNullable(existing.searchVolume, incoming.searchVolume),
     generalKd: minNullable(existing.generalKd, incoming.generalKd),
-    targetPosition: minNullable(
-      existing.targetPosition,
-      incoming.targetPosition,
-    ),
+    targetPosition: minNullable(existing.targetPosition, incoming.targetPosition),
     competitor: pickBetterCompetitor(existing.competitor, incoming.competitor),
     gapCertainty: maxNullable(existing.gapCertainty, incoming.gapCertainty),
-    conflictConfidence: maxNullable(
-      existing.conflictConfidence,
-      incoming.conflictConfidence,
-    ),
+    conflictConfidence: maxNullable(existing.conflictConfidence, incoming.conflictConfidence),
     suggestedUrl: primaryUrl,
     suggestedUrlReason: lead.suggestedUrlReason,
     conflictUrls: combinedConflictUrls,

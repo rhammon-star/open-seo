@@ -54,8 +54,7 @@ export function OpportunityRevenueCell({
               /mês
             </span>
             <Badge variant={CONFIDENCE_VARIANT[estimate.confidence]} size="sm">
-              Confiança{" "}
-              {OPPORTUNITY_REVENUE_CONFIDENCE_LABELS[estimate.confidence]}
+              Confiança {OPPORTUNITY_REVENUE_CONFIDENCE_LABELS[estimate.confidence]}
             </Badge>
           </div>
           <span className="text-[11px] tabular-nums text-muted-foreground">
@@ -65,12 +64,12 @@ export function OpportunityRevenueCell({
             {currencyCode}
           </span>
           <span className="text-[11px] text-muted-foreground">
-            Premissas (
-            {OPPORTUNITY_REVENUE_RATE_SOURCE_LABELS[estimate.rateSource]}
-            ): +{estimate.incrementalClicks.min.toLocaleString("pt-BR")} a +
+            Premissas ({OPPORTUNITY_REVENUE_RATE_SOURCE_LABELS[estimate.rateSource]}
+            ): +
+            {estimate.incrementalClicks.min.toLocaleString("pt-BR")} a +
             {estimate.incrementalClicks.max.toLocaleString("pt-BR")} cliques/mês
-            · CVR {(estimate.conversionRate * 100).toFixed(1).replace(".", ",")}
-            % · Ticket{" "}
+            · CVR {(estimate.conversionRate * 100).toFixed(1).replace(".", ",")}%
+            · Ticket{" "}
             {formatOpportunityCurrency(estimate.averageTicket, currencyCode)}
           </span>
         </div>

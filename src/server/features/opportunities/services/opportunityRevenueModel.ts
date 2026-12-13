@@ -129,17 +129,13 @@ function matchGscForItem(
     impressions,
     ctr: impressions > 0 ? clicks / impressions : 0,
     position:
-      impressions > 0
-        ? Math.round((weightedPos / impressions) * 10) / 10
-        : null,
+      impressions > 0 ? Math.round((weightedPos / impressions) * 10) / 10 : null,
   };
 }
 
 function expectedCtrAtPosition(position: number | null): number {
   if (position === null || position <= 0) return 0.003;
-  const table = [
-    0.28, 0.15, 0.1, 0.07, 0.055, 0.042, 0.032, 0.025, 0.02, 0.016,
-  ];
+  const table = [0.28, 0.15, 0.1, 0.07, 0.055, 0.042, 0.032, 0.025, 0.02, 0.016];
   const rounded = Math.round(position);
   if (rounded <= 10) return table[Math.max(0, rounded - 1)] ?? 0.016;
   if (rounded <= 20) return Math.max(0.005, 0.014 - (rounded - 11) * 0.001);
@@ -150,10 +146,8 @@ function targetCtrBand(position: number | null, currentCtr: number) {
   if (position === null || position > 10) {
     return { min: 0.032, base: 0.055, max: 0.1, label: "top 7–3" };
   }
-  if (position > 5)
-    return { min: 0.055, base: 0.1, max: 0.15, label: "top 5–2" };
-  if (position > 3)
-    return { min: 0.1, base: 0.15, max: 0.28, label: "top 3–1" };
+  if (position > 5) return { min: 0.055, base: 0.1, max: 0.15, label: "top 5–2" };
+  if (position > 3) return { min: 0.1, base: 0.15, max: 0.28, label: "top 3–1" };
   if (position > 1) {
     const stepUp = expectedCtrAtPosition(Math.max(1, Math.floor(position) - 1));
     return {
@@ -318,9 +312,7 @@ export function buildItemRevenue(input: {
         incrementalClicks: clicks.range,
         revenue: {
           min: roundCurrency(clicks.range.min * conversionRate * averageTicket),
-          base: roundCurrency(
-            clicks.range.base * conversionRate * averageTicket,
-          ),
+          base: roundCurrency(clicks.range.base * conversionRate * averageTicket),
           max: roundCurrency(clicks.range.max * conversionRate * averageTicket),
         },
         conversionRate,
