@@ -25,5 +25,8 @@ export const getProjectOpportunities = createServerFn({ method: "POST" })
         },
       },
       limit: data.limit,
+      sortBy: data.sortBy,
+      startDate: data.startDate,
+      endDate: data.endDate,
     }),
   );

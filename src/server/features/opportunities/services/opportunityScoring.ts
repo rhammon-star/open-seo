@@ -1,4 +1,5 @@
 import { sort } from "remeda";
+import { sortOpportunityItems } from "@/shared/opportunities";
 import { domainsMatch } from "@/shared/personalDifficulty";
 import type {
   PersonalDifficultyEstimate,
@@ -248,26 +249,11 @@ export function scoreOpportunity(
     conflictUrls: c.conflictUrls,
     auditGaps,
     sources,
+    revenue: null,
   };
-}
-
-function factorScoreOrNeg(
-  item: OpportunityItem,
-  key: OpportunityFactor["key"],
-): number {
-  return item.factors.find((f) => f.key === key)?.score ?? -1;
 }
 
 /** Sorts by weighted priority, breaking ties by demand, chance, confidence. */
 export function sortOpportunities(items: OpportunityItem[]): OpportunityItem[] {
-  return sort(
-    items,
-    (a, b) =>
-      b.priority - a.priority ||
-      factorScoreOrNeg(b, "demand") - factorScoreOrNeg(a, "demand") ||
-      factorScoreOrNeg(b, "chance") - factorScoreOrNeg(a, "chance") ||
-      factorScoreOrNeg(b, "confidence") - factorScoreOrNeg(a, "confidence") ||
-      (b.searchVolume ?? -1) - (a.searchVolume ?? -1) ||
-      a.keyword.localeCompare(b.keyword, "pt-BR"),
-  );
+  return sortOpportunityItems(items, "seo_priority");
 }
