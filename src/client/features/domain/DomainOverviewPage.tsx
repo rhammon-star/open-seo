@@ -28,6 +28,7 @@ import { RecentSearches } from "@/client/components/RecentSearches";
 import { QueryError } from "@/client/components/QueryState";
 import { DomainSearchCard } from "@/client/features/domain/components/DomainSearchCard";
 import { KeywordsTab } from "@/client/features/domain/components/KeywordsTab";
+import { KeywordGapPanel } from "@/client/features/keywordGap/KeywordGapPanel";
 import { PagesTab } from "@/client/features/domain/components/PagesTab";
 import { HelpLabel } from "@/client/components/HelpLabel";
 import { MetricsTable } from "@/client/components/MetricsTable";
@@ -702,6 +703,7 @@ export function DomainOverviewPage({
             </Card>
           </>
         )}
+        <KeywordGapPanel projectId={projectId} />
       </div>
     </div>
   );
