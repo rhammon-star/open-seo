@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import {
   GscNotConnectedError,
   GscService,
@@ -27,9 +28,16 @@ const STRIKING_DISTANCE_FETCH_LIMIT = 1000;
 // dimensions:["date"] returns one row per day; the longest range is ~92 days.
 const DAILY_ROW_LIMIT = 200;
 const COUNTRY_ROW_LIMIT = 25;
-// Export pulls the whole dimension in one shot, capped at GSC's per-call max
-// (GSC_MAX_ROW_LIMIT). Large stores get everything up to this ceiling.
+// Default export page when the caller sends no rowLimit (Sheets export).
+// CSV export pages through `startRow`/`rowLimit` instead.
 const EXPORT_ROW_LIMIT = 1000;
+const GSC_EXPORT_MAX_ROW_LIMIT = 25_000;
+
+const exportSearchPerformanceTableInputSchema =
+  searchPerformanceTableExportInputSchema.extend({
+    startRow: z.number().int().min(0).optional(),
+    rowLimit: z.number().int().min(1).max(GSC_EXPORT_MAX_ROW_LIMIT).optional(),
+  });
 
 /** Build GSC filter groups shared by every call. Device, page, and query apply everywhere;
  *  country applies everywhere except the country breakdown itself (so the
@@ -203,12 +211,13 @@ export const getSearchPerformanceTable = createServerFn({ method: "POST" })
   });
 
 /**
- * The full queries/pages dataset for CSV/Sheets export (capped at
- * EXPORT_ROW_LIMIT), rather than only the visible page.
+ * One page of the full queries/pages dataset for export, rather than only the
+ * visible page. The client walks it with `startRow`/`rowLimit` (GSC allows up
+ * to 25k rows per call); the same filters and project scope apply per page.
  */
 export const exportSearchPerformanceTable = createServerFn({ method: "POST" })
   .middleware(requireProjectContext)
-  .validator(searchPerformanceTableExportInputSchema)
+  .validator(exportSearchPerformanceTableInputSchema)
   .handler(async ({ data, context }) => {
     const { startDate, endDate } = resolveDateRange({
       dateRange: data.dateRange,
@@ -222,7 +231,8 @@ export const exportSearchPerformanceTable = createServerFn({ method: "POST" })
       type: data.searchType,
       dimensions: [data.dimension],
       filters,
-      rowLimit: EXPORT_ROW_LIMIT,
+      rowLimit: data.rowLimit ?? EXPORT_ROW_LIMIT,
+      startRow: data.startRow,
     });
 
     return {

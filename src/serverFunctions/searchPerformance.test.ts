@@ -111,6 +111,18 @@ describe("Search Performance combined filters", () => {
     },
   );
 
+  it("exports a requested page with startRow and rowLimit on the same filters", async () => {
+    await exportSearchPerformanceTable({
+      data: { ...data, dimension: "query", startRow: 5000, rowLimit: 5000 },
+    });
+    expect(getPerformance.mock.calls[0][0]).toMatchObject({
+      projectId: "authorized-project",
+      filters,
+      startRow: 5000,
+      rowLimit: 5000,
+    });
+  });
+
   it("reports the last-page row count instead of a full page for narrow filters", async () => {
     getPerformance.mockResolvedValue({
       rows: [
