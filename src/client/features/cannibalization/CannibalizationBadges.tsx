@@ -4,8 +4,10 @@ import {
   CASE_TREND_LABELS,
   CLASSIFICATION_LABELS,
   CONFIDENCE_LABELS,
+  IMPACT_OUTCOME_LABELS,
   PAGE_ROLE_LABELS,
   SEVERITY_LABELS,
+  type CannibalizationImpactOutcome,
 } from "@/shared/cannibalization";
 import type {
   CannibalizationCaseStatus,
@@ -139,6 +141,27 @@ export function PageRoleBadge({ role }: { role: CannibalizationPageRole }) {
   return (
     <Badge variant="secondary" size="sm">
       {PAGE_ROLE_LABELS[role]}
+    </Badge>
+  );
+}
+
+const IMPACT_OUTCOME_VARIANTS: Record<
+  CannibalizationImpactOutcome,
+  "success" | "destructive" | "outline"
+> = {
+  resolved: "success",
+  persistent: "destructive",
+  insufficient_data: "outline",
+};
+
+export function ImpactOutcomeBadge({
+  outcome,
+}: {
+  outcome: CannibalizationImpactOutcome;
+}) {
+  return (
+    <Badge variant={IMPACT_OUTCOME_VARIANTS[outcome]} size="sm">
+      {IMPACT_OUTCOME_LABELS[outcome]}
     </Badge>
   );
 }

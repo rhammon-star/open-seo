@@ -1,9 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { CannibalizationHistoryService } from "@/server/features/cannibalization/services/CannibalizationHistoryService";
+import { CannibalizationImpactService } from "@/server/features/cannibalization/services/CannibalizationImpactService";
 import { CannibalizationService } from "@/server/features/cannibalization/services/CannibalizationService";
 import { requireProjectContext } from "@/serverFunctions/middleware";
 import {
   cannibalizationCaseDetailInputSchema,
+  cannibalizationCaseImpactInputSchema,
   cannibalizationHistoryListInputSchema,
   cannibalizationReportInputSchema,
   cannibalizationReviewInputSchema,
@@ -67,6 +69,22 @@ export const getCannibalizationCaseDetail = createServerFn({ method: "POST" })
     return CannibalizationHistoryService.getCaseDetail({
       projectId: context.projectId,
       caseId: data.caseId,
+    });
+  });
+
+/**
+ * Compares equivalent 28-day and 56-day before/after windows around a human
+ * intervention for a project-scoped cannibalization case using GSC and
+ * rank-tracking signals, without asserting causality.
+ */
+export const getCannibalizationCaseImpact = createServerFn({ method: "POST" })
+  .middleware(requireProjectContext)
+  .validator(cannibalizationCaseImpactInputSchema)
+  .handler(async ({ data, context }) => {
+    return CannibalizationImpactService.getCaseImpact({
+      projectId: context.projectId,
+      caseId: data.caseId,
+      reviewId: data.reviewId,
     });
   });
 

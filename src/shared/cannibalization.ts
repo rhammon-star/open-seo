@@ -363,3 +363,81 @@ export type CannibalizationCoverage = {
   rankOnlyQueriesCount: number;
   coverageRatio: number | null;
 };
+
+export type CannibalizationImpactOutcome =
+  | "resolved"
+  | "persistent"
+  | "insufficient_data";
+
+export const IMPACT_OUTCOME_LABELS: Record<
+  CannibalizationImpactOutcome,
+  string
+> = {
+  resolved: "Resolvido",
+  persistent: "Persistente",
+  insufficient_data: "Dados insuficientes",
+};
+
+export type CannibalizationImpactPeriodMetrics = {
+  windowStart: string;
+  windowEnd: string;
+  hasGscData: boolean;
+  hasRankData: boolean;
+  gscClicks: number | null;
+  gscImpressions: number | null;
+  gscPosition: number | null;
+  gscWinningUrl: string | null;
+  secondaryUrlShare: number | null;
+  urlCount: number;
+  rankSnapshotsCount: number;
+  rankSwitchCount: number;
+  rankLatestPosition: number | null;
+  rankWinningUrl: string | null;
+  winningUrl: string | null;
+  classification: CannibalizationClassification | null;
+};
+
+export type CannibalizationImpactDeltas = {
+  clicks: number | null;
+  clicksPct: number | null;
+  impressions: number | null;
+  impressionsPct: number | null;
+  gscPosition: number | null;
+  rankPosition: number | null;
+  secondaryUrlShare: number | null;
+  winningUrlChanged: boolean | null;
+  matchesPrimaryUrl: boolean | null;
+};
+
+export type CannibalizationImpactWindowComparison = {
+  horizonDays: 28 | 56;
+  outcome: CannibalizationImpactOutcome;
+  outcomeReason: string;
+  before: CannibalizationImpactPeriodMetrics;
+  after: CannibalizationImpactPeriodMetrics;
+  deltas: CannibalizationImpactDeltas;
+};
+
+export type CannibalizationImpactInterventionOption = {
+  reviewId: string;
+  reviewedAt: string;
+  responsible: string;
+  humanDecision: CannibalizationHumanDecision;
+  interventionType: CannibalizationInterventionType;
+  primaryUrl: string | null;
+  suggestedAction: string;
+};
+
+export type CannibalizationCaseImpactReport = {
+  projectId: string;
+  caseId: string;
+  query: string;
+  primaryUrl: string | null;
+  gscStatus: CannibalizationGscStatus;
+  hasIntervention: boolean;
+  selectedIntervention: CannibalizationImpactInterventionOption | null;
+  availableInterventions: CannibalizationImpactInterventionOption[];
+  windows: CannibalizationImpactWindowComparison[];
+  disclaimer: string;
+  limitations: string[];
+};
