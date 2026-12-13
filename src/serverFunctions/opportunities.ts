@@ -1,9 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { OpportunitiesService } from "@/server/features/opportunities/services/OpportunitiesService";
 import { requireProjectContext } from "@/serverFunctions/middleware";
+import { RecommendationBatchService } from "@/server/features/opportunities/services/recommendationBatches";
 import { SeoGeoService } from "@/server/features/opportunities/services/seoGeoComparison";
 import {
   opportunitiesInputSchema,
+  recommendationBatchInputSchema,
   seoGeoInputSchema,
 } from "@/types/schemas/opportunities";
 
@@ -45,17 +47,47 @@ export const getSeoGeoComparison = createServerFn({ method: "POST" })
   .validator(seoGeoInputSchema)
   .handler(({ data, context }) =>
     SeoGeoService.getSeoGeoComparison({
-      context: {
-        userId: context.userId,
-        userEmail: context.userEmail,
-        organizationId: context.organizationId,
-        projectId: context.projectId,
-        project: {
-          domain: context.project.domain,
-          locationCode: context.project.locationCode,
-          languageCode: context.project.languageCode,
-        },
-      },
+      context: opportunityContext(context),
       days: data.days,
+    }),
+  );
+
+function opportunityContext(context: {
+  userId: string;
+  userEmail: string;
+  organizationId: string;
+  projectId: string;
+  project: {
+    domain: string | null;
+    locationCode: number;
+    languageCode: string;
+  };
+}) {
+  return {
+    userId: context.userId,
+    userEmail: context.userEmail,
+    organizationId: context.organizationId,
+    projectId: context.projectId,
+    project: {
+      domain: context.project.domain,
+      locationCode: context.project.locationCode,
+      languageCode: context.project.languageCode,
+    },
+  };
+}
+
+/**
+ * The month's evidence-backed recommendations in resumable batches, deduped by
+ * month, URL, term and action. Reads only: no paid provider calls.
+ */
+export const getRecommendationBatch = createServerFn({ method: "POST" })
+  .middleware(requireProjectContext)
+  .validator(recommendationBatchInputSchema)
+  .handler(({ data, context }) =>
+    RecommendationBatchService.getRecommendationBatch({
+      context: opportunityContext(context),
+      days: data.days,
+      cursor: data.cursor,
+      batchSize: data.batchSize,
     }),
   );

@@ -17,6 +17,7 @@ import {
   TableRow,
 } from "@/client/components/ui/table";
 import { getSeoGeoComparison } from "@/serverFunctions/opportunities";
+import { RecommendationBatches } from "./RecommendationBatches";
 import type {
   SeoGeoGap,
   SeoGeoInput,
@@ -168,6 +169,9 @@ export function SeoGeoPanel({ projectId }: { projectId: string }) {
           );
         }}
       </QueryState>
+      <div className="mt-4 flex flex-col">
+        <RecommendationBatches projectId={projectId} days={days} />
+      </div>
     </CardShell>
   );
 }

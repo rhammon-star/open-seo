@@ -231,3 +231,59 @@ export type SeoGeoComparison = {
   rows: SeoGeoRow[];
   limitations: string[];
 };
+
+export const recommendationBatchInputSchema = z.object({
+  projectId: z.string().min(1),
+  days: z.union([z.literal(7), z.literal(28), z.literal(90)]).default(28),
+  /** Key of the last recommendation already processed; omit to start over. */
+  cursor: z.string().max(2000).optional(),
+  batchSize: z.number().int().min(1).max(200).default(100),
+});
+
+export type RecommendationBatchInput = z.infer<
+  typeof recommendationBatchInputSchema
+>;
+
+export type RecommendationKind =
+  | "create_page"
+  | "improve_page"
+  | "consolidate_pages"
+  | "earn_ai_citation";
+
+/** One evidence-backed suggestion; `key` dedupes by month, URL, term and action. */
+export type Recommendation = {
+  key: string;
+  kind: RecommendationKind;
+  term: string;
+  url: string | null;
+  month: string;
+  gap: SeoGeoGap;
+  evidence: {
+    clicks: number | null;
+    position: number | null;
+    aiAnswers: number;
+    aiCitations: number;
+  };
+};
+
+export type RecommendationBatch = {
+  month: string;
+  periodStart: string;
+  periodEnd: string;
+  /** Monthly capacity the pipeline is sized for. */
+  target: number;
+  distinct: number;
+  duplicates: number;
+  /** Opportunities skipped because one of the sources had no sample. */
+  withoutEvidence: number;
+  /** insufficient_data: fewer distinct recommendations than the target. */
+  status: "ready" | "insufficient_data";
+  shortfall: number;
+  /** Recommendations already returned before this batch. */
+  processed: number;
+  batch: Recommendation[];
+  /** Pass back as `cursor` to resume; null when nothing is left. */
+  nextCursor: string | null;
+  /** Paid provider calls made to build the batch (always 0: reads only). */
+  paidCalls: 0;
+};

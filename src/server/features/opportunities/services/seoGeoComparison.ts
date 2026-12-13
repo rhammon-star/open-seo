@@ -23,7 +23,7 @@ import type {
   SeoGeoSeoState,
 } from "@/types/schemas/opportunities";
 
-type SeoGeoContext = BillingCustomerContext & {
+export type SeoGeoContext = BillingCustomerContext & {
   projectId: string;
   project: {
     domain: string | null;
@@ -37,7 +37,6 @@ const GSC_RANGE = {
   28: "last_28_days",
   90: "last_3_months",
 } as const;
-const OPPORTUNITY_LIMIT = 30;
 const SMALL_AI_SAMPLE = 5;
 const SMALL_GSC_SAMPLE = 10;
 const PROMPT_EVIDENCE_LIMIT = 5;
@@ -48,7 +47,7 @@ const words = (value: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim()} `;
 /** Protocol-free URL key, so http and https citations match the same page. */
-const pageKey = (url: string | null) =>
+export const pageKey = (url: string | null) =>
   normalizeUrlForMatch(url)?.replace(/^https?:\/\//, "") ?? null;
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
@@ -156,6 +155,8 @@ function gapOf(
 async function getSeoGeoComparison(input: {
   context: SeoGeoContext;
   days: SeoGeoInput["days"];
+  /** Prioritized opportunities to compare; the dashboard card shows 30. */
+  limit?: number;
 }): Promise<SeoGeoComparison> {
   const { context } = input;
   const { projectId } = context;
@@ -173,7 +174,7 @@ async function getSeoGeoComparison(input: {
   const [report, gsc, answers, brands, sources, aiMarket] = await Promise.all([
     OpportunitiesService.getOpportunities({
       context,
-      limit: OPPORTUNITY_LIMIT,
+      limit: input.limit ?? 30,
     }),
     loadGsc(projectId, startDate, endDate),
     SeoGeoRepository.listAiAnswers(scope),
