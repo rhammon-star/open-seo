@@ -3,15 +3,17 @@ import type { z } from "zod";
 import {
   captureCompetitorSeries,
   getCompetitorSeriesChanges,
+  getCompetitorSeriesOverview,
 } from "@/serverFunctions/competitorHistory";
 
-const { capture, getChanges } = vi.hoisted(() => ({
+const { capture, getChanges, getOverview } = vi.hoisted(() => ({
   capture: vi.fn(),
   getChanges: vi.fn(),
+  getOverview: vi.fn(),
 }));
 
 vi.mock("@/server/features/competitorHistory/CompetitorHistoryService", () => ({
-  CompetitorHistoryService: { capture, getChanges },
+  CompetitorHistoryService: { capture, getChanges, getOverview },
 }));
 vi.mock("@/serverFunctions/middleware", () => ({ requireProjectContext: [] }));
 vi.mock("@tanstack/react-start", () => ({
@@ -97,5 +99,39 @@ describe("competitorHistory server functions", () => {
         },
       }),
     ).rejects.toThrow();
+  });
+
+  it("loads overview and forwards tagId filter using authorized project context", async () => {
+    const tagId = "33333333-3333-4333-8333-333333333333";
+
+    await getCompetitorSeriesOverview({
+      data: { projectId: OTHER_PROJECT, device: "desktop" },
+    });
+    expect(getOverview).toHaveBeenCalledWith({
+      projectId: AUTHORIZED_PROJECT,
+      projectDefaults: {
+        domain: "jaleca.com.br",
+        locationCode: 2076,
+        languageCode: "pt",
+      },
+      locationCode: undefined,
+      languageCode: undefined,
+      device: "desktop",
+    });
+
+    await getCompetitorSeriesChanges({
+      data: {
+        projectId: OTHER_PROJECT,
+        fromDate: "2026-12-01",
+        toDate: "2026-12-08",
+        tagId,
+      },
+    });
+    expect(getChanges).toHaveBeenCalledWith(
+      expect.objectContaining({
+        projectId: AUTHORIZED_PROJECT,
+        tagId,
+      }),
+    );
   });
 });

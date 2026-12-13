@@ -29,6 +29,7 @@ import { QueryError } from "@/client/components/QueryState";
 import { DomainSearchCard } from "@/client/features/domain/components/DomainSearchCard";
 import { KeywordsTab } from "@/client/features/domain/components/KeywordsTab";
 import { KeywordGapPanel } from "@/client/features/keywordGap/KeywordGapPanel";
+import { CompetitorEvolutionPanel } from "@/client/features/competitorHistory/CompetitorEvolutionPanel";
 import { PagesTab } from "@/client/features/domain/components/PagesTab";
 import { HelpLabel } from "@/client/components/HelpLabel";
 import { MetricsTable } from "@/client/components/MetricsTable";
@@ -704,6 +705,7 @@ export function DomainOverviewPage({
           </>
         )}
         <KeywordGapPanel projectId={projectId} />
+        <CompetitorEvolutionPanel projectId={projectId} />
       </div>
     </div>
   );

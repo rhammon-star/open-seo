@@ -4,6 +4,7 @@ import { requireProjectContext } from "@/serverFunctions/middleware";
 import {
   captureCompetitorSeriesInputSchema,
   competitorSeriesChangesInputSchema,
+  competitorSeriesOverviewInputSchema,
 } from "@/types/schemas/competitorHistory";
 
 /**
@@ -37,6 +38,24 @@ export const captureCompetitorSeries = createServerFn({ method: "POST" })
     }),
   );
 
+/** Available collection dates, rival domains, and keyword groups for the project. */
+export const getCompetitorSeriesOverview = createServerFn({ method: "POST" })
+  .middleware(requireProjectContext)
+  .validator(competitorSeriesOverviewInputSchema)
+  .handler(async ({ data, context }) =>
+    CompetitorHistoryService.getOverview({
+      projectId: context.projectId,
+      projectDefaults: {
+        domain: context.project.domain,
+        locationCode: context.project.locationCode,
+        languageCode: context.project.languageCode,
+      },
+      locationCode: data.locationCode,
+      languageCode: data.languageCode,
+      device: data.device,
+    }),
+  );
+
 /** Position and URL changes between two collection dates. */
 export const getCompetitorSeriesChanges = createServerFn({ method: "POST" })
   .middleware(requireProjectContext)
@@ -54,6 +73,7 @@ export const getCompetitorSeriesChanges = createServerFn({ method: "POST" })
       languageCode: data.languageCode,
       device: data.device,
       domains: data.domains,
+      tagId: data.tagId,
       limit: data.limit,
     }),
   );

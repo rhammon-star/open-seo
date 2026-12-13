@@ -1,5 +1,6 @@
 import { sort } from "remeda";
 import type { BillingCustomerContext } from "@/server/billing/subscription";
+import { CompetitorHistoryOverviewRepository } from "@/server/features/competitorHistory/CompetitorHistoryOverviewRepository";
 import {
   CompetitorHistoryRepository,
   type SeriesPointInsert,
@@ -12,7 +13,9 @@ import { KeywordGapService } from "@/server/features/keywordGap/services/Keyword
 import { resolveLabsMarket } from "@/shared/keyword-locations";
 import { normalizeGapDomain, normalizeGapKeyword } from "@/shared/keywordGap";
 import type {
+  CompetitorDomainOption,
   CompetitorSeriesChange,
+  CompetitorSeriesOverview,
   CompetitorSeriesStatus,
 } from "@/types/schemas/competitorHistory";
 import type {
@@ -187,6 +190,92 @@ async function capture(input: CaptureInput) {
   };
 }
 
+async function getOverview(input: {
+  projectId: string;
+  projectDefaults?: {
+    domain?: string | null;
+    locationCode: number;
+    languageCode: string;
+  };
+  locationCode?: number;
+  languageCode?: string;
+  device: KeywordGapDevice;
+}): Promise<CompetitorSeriesOverview> {
+  const market = resolveLabsMarket(
+    {
+      locationCode: input.locationCode,
+      languageCode: input.languageCode,
+    },
+    input.projectDefaults ?? {
+      locationCode: input.locationCode ?? 2840,
+      languageCode: input.languageCode ?? "en",
+    },
+  );
+  const targetDomain = normalizeGapDomain(input.projectDefaults?.domain);
+
+  const [dates, seriesDomains, savedCompetitors, termGroups] =
+    await Promise.all([
+      CompetitorHistoryOverviewRepository.listCapturedDates({
+        projectId: input.projectId,
+        locationCode: market.locationCode,
+        languageCode: market.languageCode,
+        device: input.device,
+      }),
+      CompetitorHistoryOverviewRepository.listSeriesDomains({
+        projectId: input.projectId,
+        locationCode: market.locationCode,
+        languageCode: market.languageCode,
+        device: input.device,
+      }),
+      CompetitorHistoryOverviewRepository.listProjectCompetitors(
+        input.projectId,
+      ),
+      CompetitorHistoryOverviewRepository.listTermGroups(input.projectId),
+    ]);
+
+  const byDomain = new Map<string, CompetitorDomainOption>();
+  if (targetDomain) {
+    byDomain.set(targetDomain, {
+      domain: targetDomain,
+      isTarget: true,
+      label: null,
+    });
+  }
+  for (const rival of savedCompetitors) {
+    const normalized = normalizeGapDomain(rival.domain);
+    if (!normalized) continue;
+    byDomain.set(normalized, {
+      domain: normalized,
+      isTarget: normalized === targetDomain,
+      label: rival.name,
+    });
+  }
+  for (const rawDomain of seriesDomains) {
+    const normalized = normalizeGapDomain(rawDomain);
+    if (!normalized || byDomain.has(normalized)) continue;
+    byDomain.set(normalized, {
+      domain: normalized,
+      isTarget: normalized === targetDomain,
+      label: null,
+    });
+  }
+
+  const domains = sort([...byDomain.values()], (a, b) => {
+    if (a.isTarget !== b.isTarget) return a.isTarget ? -1 : 1;
+    return a.domain.localeCompare(b.domain);
+  });
+
+  return {
+    locationCode: market.locationCode,
+    languageCode: market.languageCode,
+    device: input.device,
+    targetDomain,
+    dates,
+    domains,
+    termGroups,
+  };
+}
+
 async function getChanges(input: {
   projectId: string;
   projectDefaults?: {
@@ -199,6 +288,7 @@ async function getChanges(input: {
   languageCode?: string;
   device: KeywordGapDevice;
   domains?: string[];
+  tagId?: string;
   limit: number;
 }): Promise<CompetitorSeriesChange[]> {
   const market = resolveLabsMarket(
@@ -211,6 +301,15 @@ async function getChanges(input: {
       languageCode: input.languageCode ?? "en",
     },
   );
+
+  const allowedKeywords = input.tagId
+    ? await CompetitorHistoryOverviewRepository.listTagNormalizedKeywords(
+        input.projectId,
+        input.tagId,
+      )
+    : null;
+  if (allowedKeywords && allowedKeywords.size === 0) return [];
+
   const rows = await CompetitorHistoryRepository.listPoints({
     projectId: input.projectId,
     locationCode: market.locationCode,
@@ -219,8 +318,11 @@ async function getChanges(input: {
     dates: [input.fromDate, input.toDate],
     domains: input.domains,
   });
+  const filteredRows = allowedKeywords
+    ? rows.filter((row) => allowedKeywords.has(row.normalizedKeyword))
+    : rows;
   const toPoints = (date: string): SeriesPoint[] =>
-    rows.filter((row) => row.capturedDate === date);
+    filteredRows.filter((row) => row.capturedDate === date);
   return diffSeriesPoints(
     toPoints(input.fromDate),
     toPoints(input.toDate),
@@ -231,5 +333,6 @@ export const CompetitorHistoryService = {
   saveFromGapReport,
   syncTrackerHistory,
   capture,
+  getOverview,
   getChanges,
 };
