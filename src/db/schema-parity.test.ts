@@ -22,6 +22,7 @@ import * as sqliteCannibalization from "./cannibalization.schema";
 import * as sqliteRankingSubscriptions from "./ranking-subscriptions.schema";
 import * as sqliteCompetitorHistory from "./competitor-history.schema";
 import * as sqliteStrategy from "./strategy.schema";
+import * as sqliteEditorial from "./editorial.schema";
 import * as pgApp from "./pg/app.schema";
 import * as pgProjectContext from "./pg/project-context.schema";
 import * as pgReports from "./pg/reports.schema";
@@ -39,6 +40,7 @@ import * as pgCannibalization from "./pg/cannibalization.schema";
 import * as pgRankingSubscriptions from "./pg/ranking-subscriptions.schema";
 import * as pgCompetitorHistory from "./pg/competitor-history.schema";
 import * as pgStrategy from "./pg/strategy.schema";
+import * as pgEditorial from "./pg/editorial.schema";
 
 // Guards the ONE structural artifact `db:generate` does not regenerate: the
 // hand-written Postgres schema. The provider-aware `db`/`@/db/schema` barrel
@@ -177,6 +179,7 @@ const sqliteAppTables = tablesFrom(
   sqliteRankingSubscriptions,
   sqliteCompetitorHistory,
   sqliteStrategy,
+  sqliteEditorial,
 );
 const pgAppTables = tablesFrom(
   pgApp,
@@ -195,6 +198,7 @@ const pgAppTables = tablesFrom(
   pgRankingSubscriptions,
   pgCompetitorHistory,
   pgStrategy,
+  pgEditorial,
 );
 const sqliteAuthTables = tablesFrom(sqliteAuth);
 const pgAuthTables = tablesFrom(pgAuth);
