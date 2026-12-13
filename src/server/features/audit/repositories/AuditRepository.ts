@@ -1,8 +1,9 @@
 /**
  * Data access layer for site audit tables.
  * Provider-aware (D1 or Postgres) via the `@/db` handle. Covers audits,
- * audit_pages, audit_issues, and stored Lighthouse results. Link edges live
- * in the per-audit scratchpad Durable Object, not here.
+ * audit_pages, audit_page_links, audit_issues, and stored Lighthouse results.
+ * The per-audit scratchpad Durable Object keeps its own transient copy of the
+ * link edges for finalize checks.
  */
 import { and, count, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -15,6 +16,7 @@ import {
 } from "@/db/schema";
 import { executeInBatches } from "@/db/runBatch";
 import { insertIssues } from "./auditIssueWrites";
+import { insertPageLinks } from "./auditLinkWrites";
 import { deterministicAuditRowId } from "@/server/lib/audit/ids";
 import type { DetectedIssue } from "@/server/lib/audit/issues/page-reporters";
 import type {
@@ -208,6 +210,7 @@ async function insertCrawledBatch(
   });
 
   await insertIssues(auditId, issues);
+  await insertPageLinks(auditId, pages);
 }
 
 async function insertLighthouseResults(
