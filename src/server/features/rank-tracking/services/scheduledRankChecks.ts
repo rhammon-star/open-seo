@@ -12,8 +12,8 @@ import { describeError } from "@/server/lib/errors";
 
 // Work admitted per tick, in task units (keywords × devices). Admission
 // control, not a hard rate limit: the first start of a tick is always
-// admitted, so a config bigger than the budget (legal max: 1,000 keywords ×
-// 2 devices = 2,000 units) can never starve. Sized against DataForSEO's
+// admitted, so a config bigger than the budget (legal max: 1,500 keywords ×
+// 2 devices = 3,000 units) can never starve. Sized against DataForSEO's
 // 2,000 requests/min account cap, where task_get polling is the binding
 // term: one call per unit per poll round, rounds wake synchronized per tick,
 // and up to three ticks' dense first 15 minutes of polling overlap the */5

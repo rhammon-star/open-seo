@@ -16,14 +16,14 @@ const inputSchema = {
     .number()
     .int()
     .min(0)
-    .max(1000)
+    .max(1500)
     .optional()
     .describe(
       "Number of keywords you plan to add, priced as plain keywords. Prefer additionalKeywords when you know them.",
     ),
   additionalKeywords: z
     .array(z.string())
-    .max(1000)
+    .max(1500)
     .optional()
     .describe(
       "Keywords you plan to add. Include these before adding to a scheduled tracker so the response projects its recurring per-check and monthly cost; keywords with search operators such as site: cost 5x. Overrides additionalKeywordCount.",
