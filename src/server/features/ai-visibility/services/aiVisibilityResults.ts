@@ -23,6 +23,7 @@ import {
 } from "../repositories/AiVisibilityRepository";
 import type { ObservationWithPrompt } from "../repositories/AiVisibilityRepository";
 import { markdownToText } from "../providers/dataforseoEvidence";
+import { aiMentionSentiment } from "./aiVisibilitySentiment";
 import { AiVisibilityError, publicAiAnswerError } from "./aiVisibilityErrors";
 import {
   aiBrandNames,
@@ -273,19 +274,34 @@ function answerView(
     })),
     // Highlights are worked out for the open answer, not stored.
     mentions: answerText
-      ? row.brands
-          .filter((b) => b.mentioned)
-          .map((b) => ({
-            domain: b.domain,
-            spans: aiMentionSpans(answerText, aiBrandNames(b)).filter(
-              (span) => span.end <= limit,
-            ),
-          }))
+      ? brandSpans(answerText, row.brands, limit).map((brand, _, all) => ({
+          ...brand,
+          sentiment: aiMentionSentiment(
+            answerText.slice(0, limit),
+            brand.spans,
+            all.filter((o) => o !== brand).flatMap((o) => o.spans),
+          ),
+        }))
       : [],
     requestedLocationCode: run.locationCode,
     requestedLanguageCode: run.languageCode,
     truncated: (markdown?.length ?? 0) > limit,
   };
+}
+
+function brandSpans(
+  answerText: string,
+  brands: AiObservationRow["brands"],
+  limit: number,
+) {
+  return brands
+    .filter((b) => b.mentioned)
+    .map((b) => ({
+      domain: b.domain,
+      spans: aiMentionSpans(answerText, aiBrandNames(b)).filter(
+        (span) => span.end <= limit,
+      ),
+    }));
 }
 
 export async function loadAiSources(input: AiSourcesInput): Promise<AiSources> {
