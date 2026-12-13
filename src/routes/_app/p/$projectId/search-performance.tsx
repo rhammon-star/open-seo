@@ -13,7 +13,6 @@ export const Route = createFileRoute("/_app/p/$projectId/search-performance")({
     middlewares: [
       stripSearchParams({
         tab: "striking",
-        range: "last_28_days",
         page: 1,
         size: SEARCH_PERFORMANCE_DEFAULT_PAGE_SIZE,
       }),

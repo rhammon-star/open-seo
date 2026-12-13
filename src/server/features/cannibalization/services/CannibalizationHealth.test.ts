@@ -145,31 +145,61 @@ describe("analyzeCannibalization — health score, distinct counts, coverage, an
     expect(report.lookbackDays).toBe(28);
 
     expect(report.health.available).toBe(true);
-    expect(report.health.evaluableQueriesCount).toBe(4);
+    expect(report.health.evaluableQueriesCount).toBe(5);
     expect(report.health.probableConflictQueriesCount).toBe(1);
     expect(report.health.duplicationQueriesCount).toBe(1);
     expect(report.health.legitimateVariantQueriesCount).toBe(1);
-    expect(report.health.inconclusiveQueriesCount).toBe(1);
-    expect(report.health.score).toBe(75);
+    expect(report.health.inconclusiveQueriesCount).toBe(2);
+    expect(report.health.score).toBe(80);
     expect(report.health.status).toBe("warning");
     expect(report.health.formula).toBe(
       "100 × (1 − consultas em provável conflito / consultas avaliáveis)",
     );
-    expect(report.health.substitutedFormula).toBe("100 × (1 − 1 / 4) = 75");
+    expect(report.health.substitutedFormula).toBe("100 × (1 − 1 / 5) = 80");
 
     expect(report.health.affectedQueriesCount).toBe(2);
     expect(report.health.affectedUrlsCount).toBe(4);
     expect(report.health.probableConflictUrlsCount).toBe(2);
 
-    expect(report.coverage.totalAnalyzedQueriesCount).toBe(5);
-    expect(report.coverage.evaluableQueriesCount).toBe(4);
+    expect(report.coverage.totalAnalyzedQueriesCount).toBe(6);
+    expect(report.coverage.evaluableQueriesCount).toBe(5);
     expect(report.coverage.gscQueriesCount).toBe(5);
     expect(report.coverage.gscMultiUrlQueriesCount).toBe(3);
     expect(report.coverage.trackedKeywordsCount).toBe(4);
     expect(report.coverage.bothSourcesQueriesCount).toBe(2);
-    expect(report.coverage.gscOnlyQueriesCount).toBe(2);
+    expect(report.coverage.gscOnlyQueriesCount).toBe(3);
     expect(report.coverage.rankOnlyQueriesCount).toBe(0);
-    expect(report.coverage.coverageRatio).toBeCloseTo(0.8);
+    expect(report.coverage.coverageRatio).toBeCloseTo(5 / 6);
+  });
+
+  it("uses Search Console single-page queries for health without a rank tracker", () => {
+    const report = analyzeCannibalization({
+      projectId: "proj-jaleca",
+      configs: [],
+      trackedKeywords: [],
+      rankSnapshots: [],
+      gscRowsByCountry: new Map([
+        [
+          "bra",
+          [
+            gsc(
+              "jaleco bordado",
+              "https://jaleca.com.br/bordado",
+              "DESKTOP",
+              300,
+              20,
+            ),
+          ],
+        ],
+      ]),
+      gscStatus: CONNECTED_GSC,
+      fallbackProjectMarket: FALLBACK_MARKET,
+      filters: { device: "all", limit: 100 },
+    });
+
+    expect(report.health.evaluableQueriesCount).toBe(1);
+    expect(report.health.score).toBe(100);
+    expect(report.items).toEqual([]);
   });
 
   it("reports health as unavailable when there is no evaluable sample", () => {

@@ -290,6 +290,7 @@ export function SearchPerformancePage({
 
       {isCannibalization ? (
         <CannibalizationPage
+          key={projectId}
           projectId={projectId}
           embedded
           dateRange={range ?? "last_3_months"}

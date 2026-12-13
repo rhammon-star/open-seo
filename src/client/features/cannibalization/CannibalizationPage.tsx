@@ -178,7 +178,7 @@ export function CannibalizationPage({
     report: CannibalizationReport,
     format: ExportFormat,
   ) => {
-    if (isExporting) return;
+    if (isExporting || reportQuery.isPlaceholderData) return;
     setIsExporting(true);
     try {
       await exportCannibalizationReport(report, format);
@@ -266,7 +266,9 @@ export function CannibalizationPage({
               isFetching={reportQuery.isFetching}
               onRefresh={() => void reportQuery.refetch()}
               isExporting={isExporting}
-              canExport={report.items.length > 0}
+              canExport={
+                !reportQuery.isPlaceholderData && report.items.length > 0
+              }
               onExport={(format) => void handleExport(report, format)}
             />
 

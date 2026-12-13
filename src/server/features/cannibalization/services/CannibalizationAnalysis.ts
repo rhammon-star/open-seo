@@ -160,7 +160,7 @@ export function analyzeCannibalization(
     : null;
 
   const baseDiagnostics: CannibalizationQueryDiagnostic[] = [];
-  const extraSingleUrlGscDiagnostics: CannibalizationQueryDiagnostic[] = [];
+  const singleUrlGscDiagnostics: CannibalizationQueryDiagnostic[] = [];
   const coveredGscKeys = new Set<string>();
 
   for (const config of configs) {
@@ -215,49 +215,36 @@ export function analyzeCannibalization(
         if (filters.device !== "all" && gscEntry.device !== filters.device)
           continue;
 
-        if (gscEntry.urls.length >= 2) {
-          baseDiagnostics.push(
-            diagnoseQuerySlice({
-              id: `gsc:${countryKey}:${gscEntry.device}:${gscEntry.normalizedQuery}`,
-              query: gscEntry.displayQuery,
-              market,
-              device: gscEntry.device,
-              lookbackDays,
-              gscConnected,
-              gscUrls: gscEntry.urls,
-              rankSnapshots: [],
-            }),
-          );
-        } else if (
-          normalizedQueryFilter &&
-          gscEntry.normalizedQuery.includes(normalizedQueryFilter)
-        ) {
-          extraSingleUrlGscDiagnostics.push(
-            diagnoseQuerySlice({
-              id: `gsc:${countryKey}:${gscEntry.device}:${gscEntry.normalizedQuery}`,
-              query: gscEntry.displayQuery,
-              market,
-              device: gscEntry.device,
-              lookbackDays,
-              gscConnected,
-              gscUrls: gscEntry.urls,
-              rankSnapshots: [],
-            }),
-          );
-        }
+        const diagnostics =
+          gscEntry.urls.length >= 2 ? baseDiagnostics : singleUrlGscDiagnostics;
+        diagnostics.push(
+          diagnoseQuerySlice({
+            id: `gsc:${countryKey}:${gscEntry.device}:${gscEntry.normalizedQuery}`,
+            query: gscEntry.displayQuery,
+            market,
+            device: gscEntry.device,
+            lookbackDays,
+            gscConnected,
+            gscUrls: gscEntry.urls,
+            rankSnapshots: [],
+          }),
+        );
       }
     }
   }
 
   const { health, coverage } = computeHealthAndCoverage({
-    diagnostics: baseDiagnostics,
+    diagnostics: [...baseDiagnostics, ...singleUrlGscDiagnostics],
     indexedGscByCountry,
     trackedKeywords,
     configs,
     requestedDevice: filters.device,
   });
 
-  const tableCandidates = [...baseDiagnostics, ...extraSingleUrlGscDiagnostics];
+  const tableCandidates =
+    normalizedQueryFilter || normalizedUrlFilter
+      ? [...baseDiagnostics, ...singleUrlGscDiagnostics]
+      : baseDiagnostics;
   const filtered = tableCandidates.filter((d) => {
     if (
       normalizedQueryFilter &&
