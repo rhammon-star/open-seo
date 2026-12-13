@@ -8,9 +8,13 @@ import {
 export const SEARCH_PERFORMANCE_PAGE_TABS = [
   ...SEARCH_PERFORMANCE_TABS,
   "cannibalization",
+  "history",
 ] as const;
 
-export type SearchPerformancePageTab = SearchPerformanceTab | "cannibalization";
+export type SearchPerformancePageTab =
+  | SearchPerformanceTab
+  | "cannibalization"
+  | "history";
 
 export const searchPerformancePageSearchSchema =
   searchPerformanceSearchSchema.extend({

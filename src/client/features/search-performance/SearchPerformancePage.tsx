@@ -14,6 +14,7 @@ import { Spinner } from "@/client/components/ui/spinner";
 import { DataTableTabs } from "@/client/components/table/DataTableToolbar";
 import { TabsTrigger } from "@/client/components/ui/tabs";
 import { CannibalizationPage } from "@/client/features/cannibalization/CannibalizationPage";
+import { SeoHistoryPanel } from "@/client/features/seoHistory/SeoHistoryPanel";
 import { GoogleConnectionCard } from "@/client/features/integrations/GoogleConnectionCard";
 import { DimensionSection } from "@/client/features/search-performance/SearchPerformanceDimensionSection";
 import { SearchPerformanceHeader } from "@/client/features/search-performance/SearchPerformanceHeader";
@@ -48,6 +49,11 @@ import {
   SEARCH_PERFORMANCE_DEFAULT_PAGE_SIZE,
   type SearchPerformanceTableDimension,
 } from "@/types/schemas/search-performance";
+
+const EMBEDDED_TABS: SearchPerformancePageTab[] = [
+  "cannibalization",
+  "history",
+];
 
 function tabDimension(
   tab: SearchPerformancePageTab,
@@ -119,6 +125,9 @@ export function SearchPerformancePage({
     Number(range !== undefined && range !== "last_28_days");
   const tab = isWeb ? (search.tab ?? "striking") : "pages";
   const isCannibalization = tab === "cannibalization";
+  const isHistory = tab === "history";
+  // Abas com dados próprios, que não usam o relatório do GSC desta página.
+  const isEmbeddedTab = EMBEDDED_TABS.includes(tab);
   const page = search.page ?? 1;
   const pageSize = search.size ?? SEARCH_PERFORMANCE_DEFAULT_PAGE_SIZE;
 
@@ -131,7 +140,7 @@ export function SearchPerformancePage({
     queryKey: ["searchPerformance", projectId, filterInput],
     queryFn: () =>
       getSearchPerformanceReport({ data: { projectId, ...filterInput } }),
-    enabled: !isCannibalization,
+    enabled: !isEmbeddedTab,
     placeholderData: keepPreviousData,
   });
   const report = reportQuery.data;
@@ -140,7 +149,7 @@ export function SearchPerformancePage({
   const dimension = tabDimension(tab);
   const tableQuery = useQuery({
     ...tableQueryOptions(projectId, dimension, page, pageSize, filterInput),
-    enabled: !isCannibalization && report?.connected === true && isTableTab,
+    enabled: !isEmbeddedTab && report?.connected === true && isTableTab,
     // Hold the current rows while paging or filtering, but not across a tab
     // or project change: Query rows must not render under the Pages header.
     placeholderData: (previous, previousQuery) =>
@@ -153,7 +162,7 @@ export function SearchPerformancePage({
   // Warm the Queries tab (first page) as soon as the report connects so the tab
   // opens instantly instead of showing a spinner. Free first-party GSC data.
   useEffect(() => {
-    if (isCannibalization || report?.connected !== true || !isWeb) return;
+    if (isEmbeddedTab || report?.connected !== true || !isWeb) return;
     void queryClient.prefetchQuery(
       tableQueryOptions(
         projectId,
@@ -167,7 +176,7 @@ export function SearchPerformancePage({
       ),
     );
   }, [
-    isCannibalization,
+    isEmbeddedTab,
     report?.connected,
     isWeb,
     projectId,
@@ -181,7 +190,7 @@ export function SearchPerformancePage({
 
   const handleExport = async (target: ExportTarget) => {
     if (
-      isCannibalization ||
+      isEmbeddedTab ||
       !report?.connected ||
       reportQuery.isPlaceholderData ||
       isExporting
@@ -262,7 +271,7 @@ export function SearchPerformancePage({
           if (nextTab) onSearchChange({ tab: nextTab, page: undefined });
         }}
         actions={
-          !isCannibalization && report?.connected ? (
+          !isEmbeddedTab && report?.connected ? (
             <ExportMenu
               actions={["sheets", "csv"]}
               onExport={(target) => void handleExport(target)}
@@ -286,9 +295,12 @@ export function SearchPerformancePage({
         {isWeb ? (
           <TabsTrigger value="cannibalization">Canibalização</TabsTrigger>
         ) : null}
+        <TabsTrigger value="history">Histórico</TabsTrigger>
       </DataTableTabs>
 
-      {isCannibalization ? (
+      {isHistory ? (
+        <SeoHistoryPanel key={projectId} projectId={projectId} />
+      ) : isCannibalization ? (
         <CannibalizationPage
           key={projectId}
           projectId={projectId}
@@ -377,7 +389,7 @@ export function SearchPerformancePage({
           connected={report?.connected === true}
         />
 
-        {isCannibalization ? (
+        {isEmbeddedTab ? (
           tabsCard
         ) : reportQuery.isPending ? (
           <SearchPerformanceLoadingState />
