@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { toast } from "sonner";
+import { Button } from "@/client/components/ui/button";
+import { getStandardErrorMessage } from "@/client/lib/error-messages";
+import { generateAiVisibilityReport } from "@/serverFunctions/ai-visibility";
 import { Info } from "lucide-react";
 import { SegmentedToggle } from "@/client/components/SegmentedToggle";
 import { Skeleton } from "@/client/components/ui/skeleton";
@@ -45,12 +50,42 @@ export function ShareOfVoice({ projectId }: { projectId: string }) {
   const [groupBy, setGroupBy] = useState<AiShareGroupBy>("engine");
   const query = useQuery(aiShareQueryOptions(projectId, days, groupBy));
   const share = query.data;
+  const navigate = useNavigate();
+  const report = useMutation({
+    mutationFn: () => generateAiVisibilityReport({ data: { projectId, days } }),
+    onSuccess: (result) => {
+      if (!result.ok) return toast.error(result.message);
+      toast.success(
+        result.created ? "Relatório gerado" : "Relatório de hoje atualizado",
+        {
+          action: {
+            label: "Abrir",
+            onClick: () =>
+              void navigate({
+                to: "/p/$projectId/reports/$reportId",
+                params: { projectId, reportId: result.reportId },
+              }),
+          },
+        },
+      );
+    },
+    onError: (error) => toast.error(getStandardErrorMessage(error)),
+  });
   return (
     <div className="px-4 pb-6">
       <section className="space-y-3 rounded-lg border border-border p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-medium">Participação nas respostas</h2>
           <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={report.isPending}
+              title="Usa só respostas já salvas, sem nova consulta aos mecanismos"
+              onClick={() => report.mutate()}
+            >
+              Gerar relatório
+            </Button>
             <SegmentedToggle
               showLabels
               items={dimensions}

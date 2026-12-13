@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { getPublicOrigin } from "@/server/mcp/public-origin";
 import { AiVisibilityService } from "@/server/features/ai-visibility/services/AiVisibilityService";
+import { AppError } from "@/server/lib/errors";
 import { requireProjectContext } from "@/serverFunctions/middleware";
 import { generateAiPromptsSchema } from "@/types/schemas/aiPromptSuggestions";
 import { researchAiPromptsSchema } from "@/types/schemas/aiPromptResearch";
@@ -20,6 +21,7 @@ import {
   aiShareSchema,
   aiOpportunitiesSchema,
   aiPlanOpportunitySchema,
+  aiReportSchema,
 } from "@/types/schemas/ai-visibility";
 
 export const generateAiVisibilityPrompts = createServerFn({ method: "POST" })
@@ -182,3 +184,25 @@ export const exportAiVisibilityData = createServerFn({ method: "POST" })
       getPublicOrigin(getRequest()),
     ),
   );
+
+/** Saves a report from answers already collected; never queries an engine. */
+export const generateAiVisibilityReport = createServerFn({ method: "POST" })
+  .middleware(requireProjectContext)
+  .validator(aiReportSchema)
+  .handler(async ({ data, context }) => {
+    try {
+      const saved = await AiVisibilityService.generateReport({
+        ...data,
+        projectId: context.projectId,
+        organizationId: context.organizationId,
+        userId: context.userId,
+      });
+      return { ok: true as const, ...saved };
+    } catch (error) {
+      // A refusal (no saved answers, a report cap) is the answer the button
+      // shows; thrown errors reach the client stripped to their code.
+      if (error instanceof AppError && error.code === "VALIDATION_ERROR")
+        return { ok: false as const, message: error.message };
+      throw error;
+    }
+  });

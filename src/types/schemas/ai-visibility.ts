@@ -193,6 +193,12 @@ export const aiOpportunitiesSchema = aiProjectSchema.extend({
 export const aiPlanOpportunitySchema = aiProjectSchema.extend({
   promptId: z.string().min(1).max(200),
 });
+export const aiReportSchema = aiProjectSchema.extend({
+  days: z
+    .union([z.literal(7), z.literal(28), z.literal(90)])
+    .default(28)
+    .describe("Answers saved in the latest N days."),
+});
 export const aiAnswerSchema = aiProjectSchema.extend({
   observationId: z.string().uuid(),
 });
@@ -211,6 +217,7 @@ export type AiSourcesInput = z.infer<typeof aiSourcesSchema>;
 export type AiExportInput = z.infer<typeof aiExportSchema>;
 export type AiTrendInput = z.infer<typeof aiTrendSchema>;
 export type AiShareInput = z.infer<typeof aiShareSchema>;
+export type AiReportInput = z.infer<typeof aiReportSchema>;
 export type AiOpportunitiesInput = z.infer<typeof aiOpportunitiesSchema>;
 export type AiPlanOpportunityInput = z.infer<typeof aiPlanOpportunitySchema>;
 

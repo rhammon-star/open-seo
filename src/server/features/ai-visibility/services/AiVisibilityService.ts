@@ -12,6 +12,7 @@ import {
 import { exportAiData } from "./aiVisibilityExport";
 import { loadAiTrend } from "./aiVisibilityTrend";
 import { loadAiShare } from "./aiVisibilityShare";
+import { generateAiVisibilityReport } from "./aiVisibilityReport";
 import {
   loadAiOpportunities,
   planAiOpportunity,
@@ -52,6 +53,7 @@ export const AiVisibilityService = {
   getShare: loadAiShare,
   getOpportunities: loadAiOpportunities,
   planOpportunity: planAiOpportunity,
+  generateReport: generateAiVisibilityReport,
   getAnswer: loadAiAnswer,
   exportData: exportAiData,
 };
