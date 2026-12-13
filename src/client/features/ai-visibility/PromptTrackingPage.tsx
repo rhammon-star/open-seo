@@ -30,6 +30,7 @@ import { TrackerEditor, TrackerEditorMode } from "./TrackerEditor";
 import { prefetchRunNowCost, TrackingCostReview } from "./TrackingCostReview";
 import { VisibilityTrend } from "./VisibilityTrend";
 import { ShareOfVoice } from "./ShareOfVoice";
+import { OpportunitiesTab } from "./OpportunitiesTab";
 import { RunStatusLine } from "./RunStatusLine";
 import { TrackingScheduleSummary } from "./TrackingScheduleSummary";
 import { PromptEditor, TrackerPatchReview } from "./TrackerPatchReview";
@@ -273,6 +274,9 @@ function PromptTrackingContent({
                 runId={currentRun?.id}
                 collecting={busy}
               />
+            )}
+            {tab === "opportunities" && (
+              <OpportunitiesTab projectId={projectId} />
             )}
           </div>
         </>

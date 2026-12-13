@@ -18,6 +18,8 @@ import {
   aiExportSchema,
   aiTrendSchema,
   aiShareSchema,
+  aiOpportunitiesSchema,
+  aiPlanOpportunitySchema,
 } from "@/types/schemas/ai-visibility";
 
 export const generateAiVisibilityPrompts = createServerFn({ method: "POST" })
@@ -142,6 +144,26 @@ export const getAiVisibilityShare = createServerFn({ method: "POST" })
   .validator(aiShareSchema)
   .handler(({ data, context }) =>
     AiVisibilityService.getShare({ ...data, projectId: context.projectId }),
+  );
+
+export const getAiVisibilityOpportunities = createServerFn({ method: "POST" })
+  .middleware(requireProjectContext)
+  .validator(aiOpportunitiesSchema)
+  .handler(({ data, context }) =>
+    AiVisibilityService.getOpportunities({
+      ...data,
+      projectId: context.projectId,
+    }),
+  );
+
+export const planAiVisibilityOpportunity = createServerFn({ method: "POST" })
+  .middleware(requireProjectContext)
+  .validator(aiPlanOpportunitySchema)
+  .handler(({ data, context }) =>
+    AiVisibilityService.planOpportunity({
+      ...data,
+      projectId: context.projectId,
+    }),
   );
 
 export const getAiVisibilityAnswer = createServerFn({ method: "POST" })
