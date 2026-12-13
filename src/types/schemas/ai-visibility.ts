@@ -171,6 +171,18 @@ export const aiTrendSchema = aiProjectSchema.extend({
       "Length of each period. Compares the latest N days with the N days before.",
     ),
 });
+export const aiShareSchema = aiProjectSchema.extend({
+  days: z
+    .union([z.literal(7), z.literal(28), z.literal(90)])
+    .default(28)
+    .describe("Finished runs created in the latest N days."),
+  groupBy: z
+    .enum(["engine", "topic", "market"])
+    .default("engine")
+    .describe(
+      "Split participation by engine, prompt topic or collection market.",
+    ),
+});
 export const aiAnswerSchema = aiProjectSchema.extend({
   observationId: z.string().uuid(),
 });
@@ -188,3 +200,4 @@ export type AiPageResultsInput = z.infer<typeof aiPageResultsSchema>;
 export type AiSourcesInput = z.infer<typeof aiSourcesSchema>;
 export type AiExportInput = z.infer<typeof aiExportSchema>;
 export type AiTrendInput = z.infer<typeof aiTrendSchema>;
+export type AiShareInput = z.infer<typeof aiShareSchema>;

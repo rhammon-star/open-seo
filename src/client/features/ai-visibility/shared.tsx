@@ -12,6 +12,7 @@ import {
   getAiVisibilityRun,
   getAiVisibilityTracker,
   getAiVisibilityTrend,
+  getAiVisibilityShare,
   getAiVisibilityResults,
   listAiResearchKeywords,
 } from "@/serverFunctions/ai-visibility";
@@ -86,6 +87,24 @@ export const aiTrendQueryOptions = (projectId: string, days: AiTrendDays) =>
   queryOptions({
     queryKey: [...aiVisibilityKey(projectId), "results", "trend", days],
     queryFn: () => getAiVisibilityTrend({ data: { projectId, days } }),
+  });
+
+export type AiShareGroupBy = "engine" | "topic" | "market";
+
+export const aiShareQueryOptions = (
+  projectId: string,
+  days: AiTrendDays,
+  groupBy: AiShareGroupBy,
+) =>
+  queryOptions({
+    queryKey: [
+      ...aiVisibilityKey(projectId),
+      "results",
+      "share",
+      days,
+      groupBy,
+    ],
+    queryFn: () => getAiVisibilityShare({ data: { projectId, days, groupBy } }),
   });
 
 /** Every answer in a run, so each prompt can show its per-engine result. */

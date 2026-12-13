@@ -17,6 +17,7 @@ import {
   aiAnswerSchema,
   aiExportSchema,
   aiTrendSchema,
+  aiShareSchema,
 } from "@/types/schemas/ai-visibility";
 
 export const generateAiVisibilityPrompts = createServerFn({ method: "POST" })
@@ -134,6 +135,13 @@ export const getAiVisibilityTrend = createServerFn({ method: "POST" })
   .validator(aiTrendSchema)
   .handler(({ data, context }) =>
     AiVisibilityService.getTrend({ ...data, projectId: context.projectId }),
+  );
+
+export const getAiVisibilityShare = createServerFn({ method: "POST" })
+  .middleware(requireProjectContext)
+  .validator(aiShareSchema)
+  .handler(({ data, context }) =>
+    AiVisibilityService.getShare({ ...data, projectId: context.projectId }),
   );
 
 export const getAiVisibilityAnswer = createServerFn({ method: "POST" })

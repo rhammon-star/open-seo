@@ -341,6 +341,60 @@ export interface AiTrend {
 }
 
 /**
+ * Participation of one tracked brand in answered collections. Each brand counts
+ * at most once per answer. Shares compare tracked brands only: they are not
+ * sales or real market share.
+ */
+export interface AiShareBrand {
+  name: string;
+  domain: string;
+  own: boolean;
+  /** Answers naming the brand. */
+  mentions: number;
+  /** Answers citing one of the brand's pages, counted apart from mentions. */
+  citations: number;
+  /** mentions / answers, in percent. */
+  presenceRate: number | null;
+  citationRate: number | null;
+  /** mentions / every tracked brand's mentions, in percent. */
+  mentionShare: number | null;
+  citationShare: number | null;
+}
+export interface AiShareGroup {
+  key: string;
+  label: string;
+  engine: AiEngine | null;
+  topic: string | null;
+  locationCode: number | null;
+  languageCode: string | null;
+  /** Answered collections: the denominator of every rate. */
+  answers: number;
+  noAnswer: number;
+  /** Failed collections, excluded from every rate. */
+  failed: number;
+  totalMentions: number;
+  totalCitations: number;
+  brands: AiShareBrand[];
+}
+export interface AiShare {
+  days: number;
+  groupBy: "engine" | "topic" | "market";
+  start: string;
+  end: string;
+  total: AiShareGroup;
+  groups: AiShareGroup[];
+  /** One point per finished run, oldest first, for the own brand. */
+  runs: {
+    runId: string;
+    createdAt: string;
+    answers: number;
+    failed: number;
+    presenceRate: number | null;
+    mentionShare: number | null;
+  }[];
+}
+
+/**
  * Countries from the shared market list that DataForSEO cannot collect for an
  * engine. Keep in sync with each engine's DataForSEO locations endpoint.
  */
