@@ -18,6 +18,8 @@ export {
   buildLlmTarget,
   CHATGPT_LANGUAGE_CODE,
   CHATGPT_LOCATION_CODE,
+  GOOGLE_BR_LANGUAGE_CODE,
+  GOOGLE_BR_LOCATION_CODE,
   MAX_TASKS_PER_POST,
   type LlmPlatform,
 } from "@/server/lib/dataforseo/shared";

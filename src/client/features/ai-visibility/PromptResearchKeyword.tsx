@@ -6,9 +6,13 @@ import {
   TableBulkActionBar,
   TableBulkActionButton,
 } from "@/client/components/table/TableBulkActionBar";
+import { Badge } from "@/client/components/ui/badge";
 import { researchAiVisibilityPrompts } from "@/serverFunctions/ai-visibility";
 import { normalizeAiSuggestion } from "@/shared/ai-prompt-suggestions";
-import type { AiTrackerState } from "@/shared/ai-visibility";
+import type {
+  AiPromptResearchMarket,
+  AiTrackerState,
+} from "@/shared/ai-visibility";
 import { PromptResearchTable } from "./PromptResearchTable";
 import { TopicField } from "./TopicField";
 import { TrackerPatchReview } from "./TrackerPatchReview";
@@ -18,10 +22,12 @@ export function PromptResearchKeyword({
   projectId,
   state,
   keyword,
+  market = "us",
 }: {
   projectId: string;
   state: AiTrackerState;
   keyword: string;
+  market?: AiPromptResearchMarket;
 }) {
   const queryClient = useQueryClient();
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
@@ -37,10 +43,11 @@ export function PromptResearchKeyword({
       ...aiVisibilityKey(projectId),
       "research",
       keyword,
+      market,
       state.prompts.filter((prompt) => !prompt.archived).map(({ id }) => id),
     ],
     queryFn: () =>
-      researchAiVisibilityPrompts({ data: { projectId, keyword } }),
+      researchAiVisibilityPrompts({ data: { projectId, keyword, market } }),
     retry: false,
     staleTime: 60 * 60 * 1000,
     refetchOnWindowFocus: false,
@@ -96,8 +103,30 @@ export function PromptResearchKeyword({
           description: "Tente um termo mais curto e mais amplo.",
         }}
         toolbar={
-          <div className="border-b px-4 py-3 border-border">
-            <h2 className="font-medium">Prompts sobre “{keyword}”</h2>
+          <div className="space-y-1.5 border-b px-4 py-3 border-border">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-medium">Prompts sobre “{keyword}”</h2>
+              <Badge variant={market === "br" ? "secondary" : "outline"}>
+                {market === "br" ? "Brasil · pt-BR" : "EUA · en-US"}
+              </Badge>
+            </div>
+            {research.data && (
+              <div className="space-y-1 text-xs text-muted-foreground">
+                <p>
+                  <span className="font-medium text-foreground">Origem:</span>{" "}
+                  {research.data.source}.
+                </p>
+                <p
+                  className={
+                    research.data.fallbackUsed
+                      ? "rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-foreground"
+                      : undefined
+                  }
+                >
+                  {research.data.notice}
+                </p>
+              </div>
+            )}
           </div>
         }
       />

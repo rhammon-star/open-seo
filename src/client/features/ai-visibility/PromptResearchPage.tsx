@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ChevronRight, Telescope } from "lucide-react";
+import { ChevronRight, Globe, Telescope } from "lucide-react";
 import { EmptyState } from "@/client/components/EmptyState";
 import { BackLink, PageHeader } from "@/client/components/PageHeader";
 import { SearchCard, SearchInput } from "@/client/components/SearchCard";
@@ -11,6 +11,13 @@ import {
 } from "@/client/components/SkeletonPresets";
 import { Button } from "@/client/components/ui/button";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/client/components/ui/select";
+import {
   Table,
   TableBody,
   TableCell,
@@ -18,12 +25,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/client/components/ui/table";
+import type { AiPromptResearchMarket } from "@/shared/ai-visibility";
 import { PromptResearchKeyword } from "./PromptResearchKeyword";
 import {
   AiQueryError,
   aiResearchKeywordsQueryOptions,
   useAiVisibilityTracker,
 } from "./shared";
+
+const MARKET_OPTIONS: { value: AiPromptResearchMarket; label: string }[] = [
+  { value: "us", label: "Estados Unidos · en-US (ChatGPT)" },
+  { value: "br", label: "Brasil · pt-BR (Google / derivadas)" },
+];
 
 export function PromptResearchPage({
   projectId,
@@ -32,6 +45,7 @@ export function PromptResearchPage({
   projectId: string;
   keyword: string | undefined;
 }) {
+  const [market, setMarket] = useState<AiPromptResearchMarket>("us");
   const trackerQuery = useAiVisibilityTracker(projectId);
   const state = trackerQuery.data;
   if (trackerQuery.isPending) return <SkeletonPageContent />;
@@ -85,13 +99,16 @@ export function PromptResearchPage({
             key={`search:${keyword ?? ""}`}
             projectId={projectId}
             keyword={keyword}
+            market={market}
+            onMarketChange={setMarket}
           />
           {keyword ? (
             <PromptResearchKeyword
-              key={keyword}
+              key={`${keyword}:${market}`}
               projectId={projectId}
               state={state}
               keyword={keyword}
+              market={market}
             />
           ) : (
             <KeywordList projectId={projectId} />
@@ -179,9 +196,13 @@ function KeywordList({ projectId }: { projectId: string }) {
 function KeywordSearch({
   projectId,
   keyword,
+  market,
+  onMarketChange,
 }: {
   projectId: string;
   keyword: string | undefined;
+  market: AiPromptResearchMarket;
+  onMarketChange: (market: AiPromptResearchMarket) => void;
 }) {
   const navigate = useNavigate();
   const [draft, setDraft] = useState(keyword ?? "");
@@ -207,7 +228,9 @@ function KeywordSearch({
           id="ai-keyword-research-cost"
           className="text-xs text-muted-foreground"
         >
-          Cerca de US$ 0,25 em créditos por palavra-chave.
+          {market === "br"
+            ? "Brasil (pt-BR): usa perguntas sugeridas do Google ou sugestões derivadas em português com origem explícita (nunca cai para inglês). Cerca de US$ 0,25 por palavra-chave na consulta inicial; o volume de prompts reais é desconhecido."
+            : "EUA (en-US): cerca de US$ 0,25 em créditos por palavra-chave. O volume de prompts reais é desconhecido."}
         </p>
       }
     >
@@ -227,6 +250,28 @@ function KeywordSearch({
         }
         maxLength={100}
       />
+      <Select
+        items={MARKET_OPTIONS}
+        value={market}
+        onValueChange={(next) => {
+          if (next === "br" || next === "us") onMarketChange(next);
+        }}
+      >
+        <SelectTrigger
+          className="w-full lg:w-72"
+          aria-label="Mercado da pesquisa"
+        >
+          <Globe className="size-3.5" />
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {MARKET_OPTIONS.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </SearchCard>
   );
 }
