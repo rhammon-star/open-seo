@@ -4,13 +4,11 @@ import {
   useNavigate,
 } from "@tanstack/react-router";
 import { SearchPerformancePage } from "@/client/features/search-performance/SearchPerformancePage";
-import {
-  SEARCH_PERFORMANCE_DEFAULT_PAGE_SIZE,
-  searchPerformanceSearchSchema,
-} from "@/types/schemas/search-performance";
+import { searchPerformancePageSearchSchema } from "@/client/features/search-performance/searchPerformanceSearch";
+import { SEARCH_PERFORMANCE_DEFAULT_PAGE_SIZE } from "@/types/schemas/search-performance";
 
 export const Route = createFileRoute("/_app/p/$projectId/search-performance")({
-  validateSearch: searchPerformanceSearchSchema,
+  validateSearch: searchPerformancePageSearchSchema,
   search: {
     middlewares: [
       stripSearchParams({

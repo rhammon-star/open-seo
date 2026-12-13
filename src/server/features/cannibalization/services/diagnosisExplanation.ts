@@ -140,6 +140,7 @@ function classifySubstituteRivalry(
 
 export function buildEvidences(input: {
   classification: CannibalizationClassification;
+  lookbackDays?: number;
   gscConnected: boolean;
   hasGscData: boolean;
   hasRankData: boolean;
@@ -162,6 +163,8 @@ export function buildEvidences(input: {
 }): CannibalizationEvidence[] {
   const evidences: CannibalizationEvidence[] = [];
 
+  const lookbackDays = input.lookbackDays ?? 90;
+
   if (!input.gscConnected || !input.hasGscData) {
     evidences.push({
       axis: "data_coverage",
@@ -169,7 +172,7 @@ export function buildEvidences(input: {
         ? "Sem dados do GSC para esta consulta/mercado"
         : "GSC não conectado (hipótese)",
       detail: input.gscConnected
-        ? "Não há impressões no GSC nos últimos 90 dias para esta combinação de consulta, mercado e dispositivo. Classificação emitida como hipótese sem estimar cliques."
+        ? `Não há impressões no GSC nos últimos ${lookbackDays} dias para esta combinação de consulta, mercado e dispositivo. Classificação emitida como hipótese sem estimar cliques.`
         : "Google Search Console desconectado neste projeto. A análise usa apenas URLs e posições do rank-tracking e não inventa cliques ou impressões.",
       severity: "info",
     });
@@ -186,7 +189,7 @@ export function buildEvidences(input: {
           : "low";
     evidences.push({
       axis: "impressions",
-      label: "Divisão de impressões no GSC (90 dias)",
+      label: `Divisão de impressões no GSC (${lookbackDays} dias)`,
       detail:
         input.urlDetails.length > 1
           ? `Total de ${input.gscTotalImpressionsValue.toLocaleString("pt-BR")} impressões e ${input.gscTotalClicksValue.toLocaleString("pt-BR")} cliques. A URL líder concentra ${primaryPct}, enquanto URLs secundárias recebem ${secondaryPct}.`
@@ -195,7 +198,7 @@ export function buildEvidences(input: {
     });
   }
 
-  evidences.push(buildAlternationEvidence(input));
+  evidences.push(buildAlternationEvidence({ ...input, lookbackDays }));
 
   if (
     input.gscVsRankLeaderDivergence &&
@@ -216,6 +219,7 @@ export function buildEvidences(input: {
 
 function buildAlternationEvidence(input: {
   hasRankData: boolean;
+  lookbackDays: number;
   switchCount: number;
   snapshotsWithUrlCount: number;
   distinctRankUrls: number;
@@ -242,15 +246,14 @@ function buildAlternationEvidence(input: {
     return {
       axis: "alternation",
       label: "URL estável no rank-tracking",
-      detail: `Nenhuma troca de URL em ${input.snapshotsWithUrlCount} coleta(s) dos últimos 90 dias.`,
+      detail: `Nenhuma troca de URL em ${input.snapshotsWithUrlCount} coleta(s) dos últimos ${input.lookbackDays} dias.`,
       severity: "low",
     };
   }
   return {
     axis: "alternation",
     label: "Sem URL ranqueada no rank-tracking",
-    detail:
-      "As coletas dos últimos 90 dias não encontraram o domínio dentro da profundidade monitorada.",
+    detail: `As coletas dos últimos ${input.lookbackDays} dias não encontraram o domínio dentro da profundidade monitorada.`,
     severity: "info",
   };
 }

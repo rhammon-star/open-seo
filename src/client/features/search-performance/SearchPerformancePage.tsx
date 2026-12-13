@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import {
   keepPreviousData,
   useQuery,
@@ -14,10 +13,17 @@ import { Button } from "@/client/components/ui/button";
 import { Spinner } from "@/client/components/ui/spinner";
 import { DataTableTabs } from "@/client/components/table/DataTableToolbar";
 import { TabsTrigger } from "@/client/components/ui/tabs";
+import { CannibalizationPage } from "@/client/features/cannibalization/CannibalizationPage";
 import { GoogleConnectionCard } from "@/client/features/integrations/GoogleConnectionCard";
 import { DimensionSection } from "@/client/features/search-performance/SearchPerformanceDimensionSection";
+import { SearchPerformanceHeader } from "@/client/features/search-performance/SearchPerformanceHeader";
 import { SearchPerformanceSelects } from "@/client/features/search-performance/SearchPerformanceSelects";
 import { SearchPerformanceLoadingState } from "@/client/features/search-performance/SearchPerformanceLoadingState";
+import {
+  SEARCH_PERFORMANCE_PAGE_TABS,
+  type SearchPerformancePageSearch,
+  type SearchPerformancePageTab,
+} from "@/client/features/search-performance/searchPerformanceSearch";
 import {
   tableQueryOptions,
   type FilterInput,
@@ -40,14 +46,11 @@ import {
 } from "@/serverFunctions/searchPerformance";
 import {
   SEARCH_PERFORMANCE_DEFAULT_PAGE_SIZE,
-  SEARCH_PERFORMANCE_TABS,
-  type SearchPerformanceSearch,
-  type SearchPerformanceTab,
   type SearchPerformanceTableDimension,
 } from "@/types/schemas/search-performance";
 
 function tabDimension(
-  tab: SearchPerformanceTab,
+  tab: SearchPerformancePageTab,
 ): SearchPerformanceTableDimension {
   return tab === "pages" ? "page" : "query";
 }
@@ -58,7 +61,7 @@ function buildFilterInput({
   device,
   country,
 }: Pick<
-  SearchPerformanceSearch,
+  SearchPerformancePageSearch,
   "type" | "range" | "device" | "country"
 >): FilterInput {
   return {
@@ -75,8 +78,8 @@ export function SearchPerformancePage({
   onSearchChange,
 }: {
   projectId: string;
-  search: SearchPerformanceSearch;
-  onSearchChange: (update: Partial<SearchPerformanceSearch>) => void;
+  search: SearchPerformancePageSearch;
+  onSearchChange: (update: Partial<SearchPerformancePageSearch>) => void;
 }) {
   const queryClient = useQueryClient();
   const { type, range, device, country } = search;
@@ -115,6 +118,7 @@ export function SearchPerformancePage({
     Number(Boolean(device)) +
     Number(range !== undefined && range !== "last_28_days");
   const tab = isWeb ? (search.tab ?? "striking") : "pages";
+  const isCannibalization = tab === "cannibalization";
   const page = search.page ?? 1;
   const pageSize = search.size ?? SEARCH_PERFORMANCE_DEFAULT_PAGE_SIZE;
 
@@ -127,6 +131,7 @@ export function SearchPerformancePage({
     queryKey: ["searchPerformance", projectId, filterInput],
     queryFn: () =>
       getSearchPerformanceReport({ data: { projectId, ...filterInput } }),
+    enabled: !isCannibalization,
     placeholderData: keepPreviousData,
   });
   const report = reportQuery.data;
@@ -135,7 +140,7 @@ export function SearchPerformancePage({
   const dimension = tabDimension(tab);
   const tableQuery = useQuery({
     ...tableQueryOptions(projectId, dimension, page, pageSize, filterInput),
-    enabled: report?.connected === true && isTableTab,
+    enabled: !isCannibalization && report?.connected === true && isTableTab,
     // Hold the current rows while paging or filtering, but not across a tab
     // or project change: Query rows must not render under the Pages header.
     placeholderData: (previous, previousQuery) =>
@@ -148,7 +153,7 @@ export function SearchPerformancePage({
   // Warm the Queries tab (first page) as soon as the report connects so the tab
   // opens instantly instead of showing a spinner. Free first-party GSC data.
   useEffect(() => {
-    if (report?.connected !== true || !isWeb) return;
+    if (isCannibalization || report?.connected !== true || !isWeb) return;
     void queryClient.prefetchQuery(
       tableQueryOptions(
         projectId,
@@ -162,6 +167,7 @@ export function SearchPerformancePage({
       ),
     );
   }, [
+    isCannibalization,
     report?.connected,
     isWeb,
     projectId,
@@ -174,7 +180,12 @@ export function SearchPerformancePage({
   ]);
 
   const handleExport = async (target: ExportTarget) => {
-    if (!report?.connected || reportQuery.isPlaceholderData || isExporting)
+    if (
+      isCannibalization ||
+      !report?.connected ||
+      reportQuery.isPlaceholderData ||
+      isExporting
+    )
       return;
     setIsExporting(true);
     try {
@@ -240,29 +251,134 @@ export function SearchPerformancePage({
     />
   );
 
+  const tabsCard = (
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <DataTableTabs
+        value={tab}
+        onValueChange={(value) => {
+          const nextTab = SEARCH_PERFORMANCE_PAGE_TABS.find(
+            (item) => item === value,
+          );
+          if (nextTab) onSearchChange({ tab: nextTab, page: undefined });
+        }}
+        actions={
+          !isCannibalization && report?.connected ? (
+            <ExportMenu
+              actions={["sheets", "csv"]}
+              onExport={(target) => void handleExport(target)}
+              busy={isExporting}
+              disabled={reportQuery.isPlaceholderData}
+            />
+          ) : undefined
+        }
+      >
+        {isWeb ? (
+          <>
+            <TabsTrigger value="striking">
+              {report?.connected && !reportQuery.isPlaceholderData
+                ? `Quase no topo (${report.strikingDistance.length})`
+                : "Quase no topo"}
+            </TabsTrigger>
+            <TabsTrigger value="queries">Consultas</TabsTrigger>
+          </>
+        ) : null}
+        <TabsTrigger value="pages">Páginas</TabsTrigger>
+        {isWeb ? (
+          <TabsTrigger value="cannibalization">Canibalização</TabsTrigger>
+        ) : null}
+      </DataTableTabs>
+
+      {isCannibalization ? (
+        <CannibalizationPage
+          projectId={projectId}
+          embedded
+          dateRange={range ?? "last_3_months"}
+          onDateRangeChange={(nextRange) =>
+            onSearchChange({ range: nextRange })
+          }
+        />
+      ) : report?.connected ? (
+        <>
+          <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2">
+            <Button
+              type="button"
+              variant={showFilters ? "secondary" : "ghost"}
+              size="sm"
+              aria-expanded={showFilters}
+              aria-controls="search-performance-filters"
+              onClick={() => setShowFilters((current) => !current)}
+              title="Alternar filtros da tabela"
+            >
+              <SlidersHorizontal data-icon="inline-start" />
+              Filtros
+              {activeFilterCount > 0 ? (
+                <Badge size="sm">{activeFilterCount}</Badge>
+              ) : null}
+            </Button>
+            {reportQuery.isFetching && !reportQuery.isPending ? (
+              <Spinner className="size-4 text-muted-foreground" />
+            ) : null}
+            <SearchPerformanceSelects
+              search={{ type, range, device, country }}
+              countries={report.countries}
+              onSearchChange={onSearchChange}
+            />
+          </div>
+
+          {showFilters ? filtersPanel : null}
+          {reportQuery.isPlaceholderData ? (
+            <div className="p-8 text-sm" role="status">
+              Carregando resultados correspondentes…
+            </div>
+          ) : tab === "striking" ? (
+            <StrikingDistanceTable
+              projectId={projectId}
+              rows={report.strikingDistance}
+              page={page}
+              pageSize={pageSize}
+              onPageChange={(nextPage) => onSearchChange({ page: nextPage })}
+              onPageSizeChange={(size) =>
+                onSearchChange({ page: undefined, size })
+              }
+              isFiltered={activeFilterCount > 0}
+              onClearFilters={resetFilters}
+            />
+          ) : (
+            <DimensionSection
+              projectId={projectId}
+              tableQuery={tableQuery}
+              keyLabel={tab === "queries" ? "Consulta" : "Página"}
+              showPosition={isWeb}
+              page={page}
+              pageSize={pageSize}
+              onPageChange={(nextPage) => onSearchChange({ page: nextPage })}
+              onPageSizeChange={(size) =>
+                onSearchChange({ page: undefined, size })
+              }
+              isFiltered={activeFilterCount > 0}
+              onClearFilters={resetFilters}
+            />
+          )}
+        </>
+      ) : (
+        <div className="max-w-2xl p-4">
+          <GoogleConnectionCard provider="gsc" projectId={projectId} />
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <div className="overflow-auto px-4 py-4 pb-24 md:px-6 md:py-6 md:pb-8">
       <div className="mx-auto max-w-7xl space-y-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold">Desempenho de busca</h1>
-            <p className="text-sm text-muted-foreground">
-              Veja os cliques, impressões, CTR e posição do seu site no Google
-              Search Console.
-            </p>
-          </div>
-          {report?.connected ? (
-            <Link
-              to="/p/$projectId/settings/integrations"
-              params={{ projectId }}
-              className="shrink-0 self-start text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline sm:mt-1"
-            >
-              Alterar propriedade
-            </Link>
-          ) : null}
-        </div>
+        <SearchPerformanceHeader
+          projectId={projectId}
+          connected={report?.connected === true}
+        />
 
-        {reportQuery.isPending ? (
+        {isCannibalization ? (
+          tabsCard
+        ) : reportQuery.isPending ? (
           <SearchPerformanceLoadingState />
         ) : !report ? (
           <>
@@ -270,9 +386,7 @@ export function SearchPerformancePage({
             {reportError}
           </>
         ) : !report.connected ? (
-          <div className="max-w-2xl">
-            <GoogleConnectionCard provider="gsc" projectId={projectId} />
-          </div>
+          tabsCard
         ) : (
           <>
             {reportQuery.isError ? reportError : null}
@@ -281,102 +395,7 @@ export function SearchPerformancePage({
             ) : (
               <TotalsTable report={report} showPosition={isWeb} />
             )}
-            <div className="overflow-hidden rounded-xl border border-border bg-card">
-              <DataTableTabs
-                value={tab}
-                onValueChange={(value) => {
-                  const nextTab = SEARCH_PERFORMANCE_TABS.find(
-                    (item) => item === value,
-                  );
-                  if (nextTab)
-                    onSearchChange({ tab: nextTab, page: undefined });
-                }}
-                actions={
-                  <ExportMenu
-                    actions={["sheets", "csv"]}
-                    onExport={(target) => void handleExport(target)}
-                    busy={isExporting}
-                    disabled={reportQuery.isPlaceholderData}
-                  />
-                }
-              >
-                {isWeb ? (
-                  <>
-                    <TabsTrigger value="striking">
-                      {reportQuery.isPlaceholderData
-                        ? "Quase no topo"
-                        : `Quase no topo (${report.strikingDistance.length})`}
-                    </TabsTrigger>
-                    <TabsTrigger value="queries">Consultas</TabsTrigger>
-                  </>
-                ) : null}
-                <TabsTrigger value="pages">Páginas</TabsTrigger>
-              </DataTableTabs>
-              <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2">
-                <Button
-                  type="button"
-                  variant={showFilters ? "secondary" : "ghost"}
-                  size="sm"
-                  aria-expanded={showFilters}
-                  aria-controls="search-performance-filters"
-                  onClick={() => setShowFilters((current) => !current)}
-                  title="Alternar filtros da tabela"
-                >
-                  <SlidersHorizontal data-icon="inline-start" />
-                  Filtros
-                  {activeFilterCount > 0 ? (
-                    <Badge size="sm">{activeFilterCount}</Badge>
-                  ) : null}
-                </Button>
-                {reportQuery.isFetching && !reportQuery.isPending ? (
-                  <Spinner className="size-4 text-muted-foreground" />
-                ) : null}
-                <SearchPerformanceSelects
-                  search={search}
-                  countries={report.countries}
-                  onSearchChange={onSearchChange}
-                />
-              </div>
-
-              {showFilters ? filtersPanel : null}
-              {reportQuery.isPlaceholderData ? (
-                <div className="p-8 text-sm" role="status">
-                  Carregando resultados correspondentes…
-                </div>
-              ) : tab === "striking" ? (
-                <StrikingDistanceTable
-                  projectId={projectId}
-                  rows={report.strikingDistance}
-                  page={page}
-                  pageSize={pageSize}
-                  onPageChange={(nextPage) =>
-                    onSearchChange({ page: nextPage })
-                  }
-                  onPageSizeChange={(size) =>
-                    onSearchChange({ page: undefined, size })
-                  }
-                  isFiltered={activeFilterCount > 0}
-                  onClearFilters={resetFilters}
-                />
-              ) : (
-                <DimensionSection
-                  projectId={projectId}
-                  tableQuery={tableQuery}
-                  keyLabel={tab === "queries" ? "Consulta" : "Página"}
-                  showPosition={isWeb}
-                  page={page}
-                  pageSize={pageSize}
-                  onPageChange={(nextPage) =>
-                    onSearchChange({ page: nextPage })
-                  }
-                  onPageSizeChange={(size) =>
-                    onSearchChange({ page: undefined, size })
-                  }
-                  isFiltered={activeFilterCount > 0}
-                  onClearFilters={resetFilters}
-                />
-              )}
-            </div>
+            {tabsCard}
           </>
         )}
       </div>

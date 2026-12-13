@@ -60,7 +60,10 @@ describe("getCannibalizationReport server function", () => {
       data: {
         projectId: "11111111-1111-4111-8111-111111111111",
         device: "mobile",
+        dateRange: "last_28_days",
         queryFilter: "  jaleco feminino  ",
+        urlFilter: "  /categorias  ",
+        severity: "high",
       },
     });
 
@@ -73,8 +76,11 @@ describe("getCannibalizationReport server function", () => {
       },
       configId: undefined,
       device: "mobile",
+      dateRange: "last_28_days",
       queryFilter: "jaleco feminino",
+      urlFilter: "/categorias",
       classification: undefined,
+      severity: "high",
       limit: 100,
     });
   });

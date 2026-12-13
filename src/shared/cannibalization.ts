@@ -3,13 +3,16 @@ import {
   getIsoCountryCode,
   LOCATION_OPTIONS,
 } from "@/shared/keyword-locations";
-import type {
-  CannibalizationClassification,
-  CannibalizationConfidenceLevel,
-  CannibalizationDevice,
-  CannibalizationEvidenceAxis,
-  CannibalizationMarket,
-  CannibalizationPageRole,
+import {
+  CANNIBALIZATION_LOOKBACK_DAYS,
+  type CannibalizationClassification,
+  type CannibalizationConfidenceLevel,
+  type CannibalizationDateRange,
+  type CannibalizationDevice,
+  type CannibalizationEvidenceAxis,
+  type CannibalizationMarket,
+  type CannibalizationPageRole,
+  type CannibalizationSeverity,
 } from "@/types/schemas/cannibalization";
 
 export const CLASSIFICATION_LABELS: Record<
@@ -64,6 +67,73 @@ export const DEVICE_LABELS: Record<CannibalizationDevice, string> = {
   mobile: "Mobile",
   all: "Todos os dispositivos",
 };
+
+export const SEVERITY_LABELS: Record<CannibalizationSeverity, string> = {
+  high: "Alta",
+  medium: "Média",
+  low: "Baixa",
+};
+
+export const CANNIBALIZATION_DATE_RANGE_LABELS: Record<
+  CannibalizationDateRange,
+  string
+> = {
+  last_7_days: "Últimos 7 dias",
+  last_28_days: "Últimos 28 dias",
+  last_3_months: "Últimos 3 meses (90d)",
+};
+
+const DATE_RANGE_LOOKBACK_DAYS: Record<CannibalizationDateRange, number> = {
+  last_7_days: 7,
+  last_28_days: 28,
+  last_3_months: CANNIBALIZATION_LOOKBACK_DAYS,
+};
+
+export function getCannibalizationLookbackDays(
+  dateRange: CannibalizationDateRange,
+): number {
+  return DATE_RANGE_LOOKBACK_DAYS[dateRange];
+}
+
+export function deriveCannibalizationSeverity(input: {
+  classification: CannibalizationClassification;
+  isHypothesis: boolean;
+  confidenceLevel: CannibalizationConfidenceLevel;
+  secondaryUrlShare: number | null;
+  switchCount: number;
+}): CannibalizationSeverity {
+  if (input.classification === "probable_conflict") {
+    if (
+      (!input.isHypothesis &&
+        (input.confidenceLevel === "high" ||
+          (input.secondaryUrlShare ?? 0) >= 0.3 ||
+          input.switchCount >= 2)) ||
+      (input.isHypothesis && input.switchCount >= 2)
+    ) {
+      return "high";
+    }
+    return "medium";
+  }
+
+  if (input.classification === "duplication") {
+    return !input.isHypothesis && input.confidenceLevel === "high"
+      ? "high"
+      : "medium";
+  }
+
+  return "low";
+}
+
+export const CANNIBALIZATION_HEALTH_FORMULA =
+  "100 × (1 − consultas em provável conflito / consultas avaliáveis)";
+
+export function formatHealthScore(score: number | null): string {
+  if (score === null) return "Indisponível";
+  return score.toLocaleString("pt-BR", {
+    minimumFractionDigits: Number.isInteger(score) ? 0 : 1,
+    maximumFractionDigits: 1,
+  });
+}
 
 /**
  * ISO 3166-1 alpha-2 (lowercase) -> alpha-3 (lowercase) mapping covering all
