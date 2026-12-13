@@ -1,4 +1,9 @@
+import { AUDIENCE_METRICS } from "@/types/schemas/traffic";
 import type {
+  AudienceCell,
+  AudienceCellStatus,
+  AudienceMetric,
+  AudienceSourceRow,
   TrafficChannel,
   TrafficChannelMetric,
   TrafficChannelStatus,
@@ -190,4 +195,95 @@ export function formatTrafficUpdatedAt(iso: string | null): string {
     timeStyle: "short",
     timeZone: "UTC",
   }).format(parsed);
+}
+
+/** Visits below this threshold make behavior metrics too noisy to compare. */
+export const AUDIENCE_MIN_SAMPLE_VISITS = 1000;
+
+export const AUDIENCE_METRIC_LABELS: Record<AudienceMetric, string> = {
+  unique_visitors: "Visitantes únicos",
+  avg_visit_duration: "Duração média da visita",
+  pages_per_visit: "Páginas por visita",
+  bounce_rate: "Taxa de rejeição",
+  audience_overlap: "Sobreposição de audiência",
+  journey: "Jornada agregada",
+};
+
+export const AUDIENCE_METRIC_DEFINITIONS: Record<AudienceMetric, string> = {
+  unique_visitors:
+    "Visitantes distintos no mês (desduplicados por dispositivo).",
+  avg_visit_duration:
+    "Média em segundos entre a primeira e a última interação da visita.",
+  pages_per_visit: "Média de páginas vistas por visita.",
+  bounce_rate: "Percentual de visitas com uma única página vista.",
+  audience_overlap:
+    "Percentual de visitantes do domínio que também visitaram o concorrente no mês.",
+  journey:
+    "Sites de origem e destino agregados das visitas (sem dados individuais).",
+};
+
+export const AUDIENCE_CELL_STATUS_LABELS: Record<AudienceCellStatus, string> = {
+  measured: "Medido",
+  zero: "Zero medido",
+  missing: "Sem dado na fonte",
+  small_sample: "Amostra pequena",
+  unavailable: "Indisponível (fonte não contratada)",
+  not_comparable: "Não comparável (fonte ou período diferente)",
+};
+
+export const AUDIENCE_UNAVAILABLE_NOTE =
+  "Métricas de comportamento e sobreposição exigem fonte multicanal licenciada (Similarweb ou Semrush), ainda não contratada. DataForSEO Labs não fornece essas métricas; nada é estimado a partir do orgânico.";
+
+/** Builds one row of cells per domain. Rows from a different source/period
+ * than the first (reference) row are marked not comparable. Domains without a
+ * source row are "unavailable". */
+export function buildAudienceComparison(
+  domains: string[],
+  rows: AudienceSourceRow[],
+): { domain: string; source: string | null; cells: AudienceCell[] }[] {
+  const byDomain = new Map(rows.map((row) => [row.domain, row]));
+  const reference = domains
+    .map((domain) => byDomain.get(domain))
+    .find((row) => row !== undefined);
+
+  return domains.map((domain) => {
+    const row = byDomain.get(domain);
+    const cells = AUDIENCE_METRICS.map((metric): AudienceCell => {
+      if (!row) return { metric, status: "unavailable", value: null };
+      if (
+        reference &&
+        (row.source !== reference.source || row.period !== reference.period)
+      ) {
+        return { metric, status: "not_comparable", value: null };
+      }
+      const value = row.values[metric];
+      if (value === undefined || value === null || !Number.isFinite(value)) {
+        return { metric, status: "missing", value: null };
+      }
+      if (
+        row.sampleVisits === null ||
+        row.sampleVisits < AUDIENCE_MIN_SAMPLE_VISITS
+      ) {
+        return { metric, status: "small_sample", value: null };
+      }
+      return { metric, status: value === 0 ? "zero" : "measured", value };
+    });
+    return { domain, source: row?.source ?? null, cells };
+  });
+}
+
+export function formatAudienceCell(cell: AudienceCell): string {
+  if (cell.status !== "measured" && cell.status !== "zero") {
+    return AUDIENCE_CELL_STATUS_LABELS[cell.status];
+  }
+  const value = cell.value ?? 0;
+  const nf = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+  if (cell.metric === "bounce_rate" || cell.metric === "audience_overlap") {
+    return `${nf.format(value)}%`;
+  }
+  if (cell.metric === "avg_visit_duration") {
+    const s = Math.round(value);
+    return `${Math.floor(s / 60)}min ${s % 60}s`;
+  }
+  return nf.format(value);
 }
