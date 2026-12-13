@@ -18,6 +18,9 @@ import { Button } from "@/client/components/ui/button";
 import type { AiResearchedPrompt } from "@/shared/ai-visibility";
 import { DomainFavicon } from "./DomainFavicon";
 
+const isDerivedOrigin = (origin: AiResearchedPrompt["origin"]) =>
+  origin === "gsc_br" || origin === "derived_pt_br";
+
 const promptColumns: ColumnDef<AiResearchedPrompt>[] = [
   {
     id: "prompt",
@@ -25,6 +28,11 @@ const promptColumns: ColumnDef<AiResearchedPrompt>[] = [
     cell: ({ row: { original: prompt } }) => (
       <>
         <span>{prompt.text}</span>
+        {prompt.origin !== "chatgpt_us" && (
+          <Badge variant="outline" className="ml-2">
+            {prompt.originLabel}
+          </Badge>
+        )}
         {prompt.tracked && (
           <Badge variant="secondary" className="ml-2">
             Monitorado
@@ -51,9 +59,11 @@ const promptColumns: ColumnDef<AiResearchedPrompt>[] = [
     cell: ({ row: { original: prompt } }) => (
       <>
         <span className="text-sm">
-          {prompt.sources.length
-            ? `${prompt.sources.length} ${prompt.sources.length === 1 ? "fonte" : "fontes"}`
-            : "Sem fontes"}
+          {isDerivedOrigin(prompt.origin)
+            ? "Sem resposta de IA"
+            : prompt.sources.length
+              ? `${prompt.sources.length} ${prompt.sources.length === 1 ? "fonte" : "fontes"}`
+              : "Sem fontes"}
         </span>
         {prompt.ownDomainCited && (
           <Badge variant="success" size="sm" className="ml-2">
@@ -124,6 +134,18 @@ export function PromptResearchTable({
 }
 
 function PromptSources({ prompt }: { prompt: AiResearchedPrompt }) {
+  if (isDerivedOrigin(prompt.origin)) {
+    return (
+      <div className="space-y-1.5 py-1 pl-10">
+        <Badge variant="outline">{prompt.originLabel}</Badge>
+        <p className="text-sm text-muted-foreground">
+          {prompt.origin === "gsc_br"
+            ? "Consulta observada no Google Search Console (Brasil, pt-BR). Ainda não possui resposta nem citações de IA; adicione ao monitoramento para coletar respostas."
+            : "Sugestão derivada em português (Brasil, pt-BR) na falta de base nativa. Ainda não possui resposta nem citações de IA; adicione ao monitoramento para coletar respostas."}
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="space-y-2 py-1 pl-10">
       <Badge variant={prompt.brandMentioned ? "success" : "outline"}>

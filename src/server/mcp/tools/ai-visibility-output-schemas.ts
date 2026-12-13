@@ -261,8 +261,23 @@ export function aiToolOutput<T extends z.ZodType>(data: T) {
         });
     });
 }
+const aiPromptResearchOrigin = z.enum([
+  "chatgpt_us",
+  "google_br",
+  "gsc_br",
+  "derived_pt_br",
+]);
+
 export const aiPromptResearchOutput = z.looseObject({
   keyword: text,
+  market: z.enum(["us", "br"]),
+  locationCode: count,
+  languageCode: text,
+  origin: aiPromptResearchOrigin,
+  source: text,
+  fallbackUsed: flag,
+  realPromptVolumeUnknown: z.literal(true),
+  notice: text,
   prompts: z.array(
     z.looseObject({
       text,
@@ -280,6 +295,8 @@ export const aiPromptResearchOutput = z.looseObject({
       ownDomainCited: flag,
       brandMentioned: flag,
       tracked: flag,
+      origin: aiPromptResearchOrigin,
+      originLabel: text,
     }),
   ),
 });

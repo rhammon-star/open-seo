@@ -102,6 +102,12 @@ export interface AiTrackerState {
   recentRuns: AiRun[];
   providerConfigured: boolean;
 }
+export type AiPromptResearchMarket = "us" | "br";
+export type AiPromptResearchOrigin =
+  | "chatgpt_us"
+  | "google_br"
+  | "gsc_br"
+  | "derived_pt_br";
 export interface AiResearchedPrompt {
   text: string;
   /** Near-duplicate prompts merged into this one. */
@@ -115,9 +121,26 @@ export interface AiResearchedPrompt {
   ownDomainCited: boolean;
   brandMentioned: boolean;
   tracked: boolean;
+  /** Explicit dataset or fallback origin for this prompt suggestion. */
+  origin: AiPromptResearchOrigin;
+  /** Human-readable origin label shown in the UI and MCP output. */
+  originLabel: string;
 }
 export interface AiPromptResearchResult {
   keyword: string;
+  market: AiPromptResearchMarket;
+  locationCode: number;
+  languageCode: string;
+  /** Primary origin of the returned prompts. */
+  origin: AiPromptResearchOrigin;
+  /** Human-readable description of where the questions come from. */
+  source: string;
+  /** True when native AI coverage was absent and pt-BR suggestions were derived. */
+  fallbackUsed: boolean;
+  /** Real prompt volume in AI assistants is never available from any provider. */
+  realPromptVolumeUnknown: true;
+  /** Explicit coverage and limitation notice for the selected market. */
+  notice: string;
   /** Most common questions first. */
   prompts: AiResearchedPrompt[];
 }

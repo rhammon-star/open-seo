@@ -6,6 +6,11 @@
 export const CHATGPT_LOCATION_CODE = 2840;
 export const CHATGPT_LANGUAGE_CODE = "en";
 
+// Google LLM Mentions covers Brazil in Portuguese (location 2076, language "pt"),
+// unlike ChatGPT which has no Brazil dataset.
+export const GOOGLE_BR_LOCATION_CODE = 2076;
+export const GOOGLE_BR_LANGUAGE_CODE = "pt";
+
 export type LlmPlatform = "chat_gpt" | "google";
 
 export { MAX_TASKS_PER_POST } from "@/shared/rank-tracking";
