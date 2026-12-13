@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, lte } from "drizzle-orm";
 import { db } from "@/db";
 import { DB_BATCH_SIZE } from "@/db/runBatch";
 import {
@@ -121,8 +121,39 @@ async function getCompletedSnapshotsForProjectSince(
   return rows;
 }
 
+async function getCompletedSnapshotsForCaseBetween(input: {
+  projectId: string;
+  configId: string;
+  sinceTimestamp: string;
+  untilTimestamp: string;
+}): Promise<CannibalizationRankSnapshotRow[]> {
+  return db
+    .select({
+      configId: rankCheckRuns.configId,
+      trackingKeywordId: rankSnapshots.trackingKeywordId,
+      keyword: rankSnapshots.keyword,
+      device: rankSnapshots.device,
+      position: rankSnapshots.position,
+      url: rankSnapshots.url,
+      checkedAt: rankSnapshots.checkedAt,
+    })
+    .from(rankSnapshots)
+    .innerJoin(rankCheckRuns, eq(rankSnapshots.runId, rankCheckRuns.id))
+    .where(
+      and(
+        eq(rankCheckRuns.projectId, input.projectId),
+        eq(rankCheckRuns.status, "completed"),
+        eq(rankCheckRuns.configId, input.configId),
+        gte(rankSnapshots.checkedAt, input.sinceTimestamp),
+        lte(rankSnapshots.checkedAt, input.untilTimestamp),
+      ),
+    )
+    .orderBy(asc(rankSnapshots.checkedAt), asc(rankSnapshots.id));
+}
+
 export const CannibalizationRepository = {
   getActiveConfigsForProject,
   getTrackedKeywordsForConfigs,
   getCompletedSnapshotsForProjectSince,
+  getCompletedSnapshotsForCaseBetween,
 };

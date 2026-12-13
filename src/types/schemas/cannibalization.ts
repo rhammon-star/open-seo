@@ -158,6 +158,12 @@ export const cannibalizationCaseDetailInputSchema = z.object({
   caseId: z.string().uuid(),
 });
 
+export const cannibalizationCaseImpactInputSchema = z.object({
+  projectId: z.string().uuid(),
+  caseId: z.string().uuid(),
+  reviewId: z.string().uuid().optional(),
+});
+
 export const cannibalizationReviewInputSchema = z.object({
   projectId: z.string().uuid(),
   caseId: z.string().uuid(),

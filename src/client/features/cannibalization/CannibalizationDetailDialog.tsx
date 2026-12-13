@@ -23,6 +23,7 @@ import {
   SeverityBadge,
 } from "@/client/features/cannibalization/CannibalizationBadges";
 import { CannibalizationCaseEvolutionSection } from "@/client/features/cannibalization/CannibalizationCaseEvolutionSection";
+import { CannibalizationCaseImpactSection } from "@/client/features/cannibalization/CannibalizationCaseImpactSection";
 import {
   LiveDiagnosisTabContent,
   PersistedUrlsTabContent,
@@ -130,6 +131,7 @@ export function CannibalizationDetailDialog({
             if (
               value === "diagnosis" ||
               value === "review" ||
+              value === "impact" ||
               value === "history"
             ) {
               setActiveTab(value);
@@ -143,6 +145,7 @@ export function CannibalizationDetailDialog({
                 <TabsTrigger value="review">
                   Decisão humana e intervenção
                 </TabsTrigger>
+                <TabsTrigger value="impact">Impacto (28d / 56d)</TabsTrigger>
                 <TabsTrigger value="history">
                   Evolução e histórico
                   {caseDetail
@@ -190,6 +193,13 @@ export function CannibalizationDetailDialog({
                     />
                   )}
                 </QueryState>
+              </TabsContent>
+              <TabsContent value="impact" className="mt-4">
+                <CannibalizationCaseImpactSection
+                  projectId={projectId}
+                  caseId={resolvedCaseId}
+                  onGoToReview={() => setActiveTab("review")}
+                />
               </TabsContent>
               <TabsContent value="history" className="mt-4">
                 <QueryState

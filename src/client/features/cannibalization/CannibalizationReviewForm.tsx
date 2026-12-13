@@ -77,8 +77,7 @@ export function CannibalizationReviewForm({
   const { data: session } = useSession();
   const queryClient = useQueryClient();
 
-  const sessionDefaultUser =
-    session?.user?.name || session?.user?.email || "";
+  const sessionDefaultUser = session?.user?.name || session?.user?.email || "";
 
   const defaultDecision: CannibalizationHumanDecision =
     initialDecision ??
@@ -164,6 +163,9 @@ export function CannibalizationReviewForm({
         queryClient.invalidateQueries({ queryKey: ["cannibalizationHistory"] }),
         queryClient.invalidateQueries({
           queryKey: ["cannibalizationCaseDetail", projectId, caseId],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["cannibalizationCaseImpact", projectId, caseId],
         }),
       ]);
       onSaved?.();

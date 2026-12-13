@@ -2,18 +2,25 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import {
   getCannibalizationCaseDetail,
+  getCannibalizationCaseImpact,
   getCannibalizationHistory,
   getCannibalizationReport,
   recordCannibalizationReview,
 } from "@/serverFunctions/cannibalization";
 
-const { getReport, getHistoryOverview, getCaseDetail, recordReview } =
-  vi.hoisted(() => ({
-    getReport: vi.fn(),
-    getHistoryOverview: vi.fn(),
-    getCaseDetail: vi.fn(),
-    recordReview: vi.fn(),
-  }));
+const {
+  getReport,
+  getHistoryOverview,
+  getCaseDetail,
+  getCaseImpact,
+  recordReview,
+} = vi.hoisted(() => ({
+  getReport: vi.fn(),
+  getHistoryOverview: vi.fn(),
+  getCaseDetail: vi.fn(),
+  getCaseImpact: vi.fn(),
+  recordReview: vi.fn(),
+}));
 
 vi.mock(
   "@/server/features/cannibalization/services/CannibalizationService",
@@ -28,6 +35,14 @@ vi.mock(
       getHistoryOverview,
       getCaseDetail,
       recordReview,
+    },
+  }),
+);
+vi.mock(
+  "@/server/features/cannibalization/services/CannibalizationImpactService",
+  () => ({
+    CannibalizationImpactService: {
+      getCaseImpact,
     },
   }),
 );
@@ -85,6 +100,10 @@ describe("cannibalization server functions", () => {
       cases: [],
     });
     getCaseDetail.mockResolvedValue({ id: CASE_ID, projectId: PROJECT_ID });
+    getCaseImpact.mockResolvedValue({
+      caseId: CASE_ID,
+      projectId: PROJECT_ID,
+    });
     recordReview.mockResolvedValue({ id: CASE_ID, projectId: PROJECT_ID });
   });
 
@@ -152,6 +171,15 @@ describe("cannibalization server functions", () => {
     expect(getCaseDetail).toHaveBeenCalledWith({
       projectId: PROJECT_ID,
       caseId: CASE_ID,
+    });
+
+    await getCannibalizationCaseImpact({
+      data: { projectId: PROJECT_ID, caseId: CASE_ID },
+    });
+    expect(getCaseImpact).toHaveBeenCalledWith({
+      projectId: PROJECT_ID,
+      caseId: CASE_ID,
+      reviewId: undefined,
     });
   });
 
