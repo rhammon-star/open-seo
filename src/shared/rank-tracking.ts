@@ -43,7 +43,7 @@ export const RETRY_ROUNDS = 2;
 export const SECONDS_PER_BATCH = 6;
 
 /** Soft application limit for keywords per rank tracking config */
-export const MAX_KEYWORDS_PER_CONFIG = 1000;
+export const MAX_KEYWORDS_PER_CONFIG = 1500;
 
 /** Maximum length of a single tracked keyword */
 export const MAX_TRACKED_KEYWORD_LENGTH = 200;

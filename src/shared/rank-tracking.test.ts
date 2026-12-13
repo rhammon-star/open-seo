@@ -13,11 +13,11 @@ describe("rank tracking cost estimates", () => {
     },
     {
       method: "live" as const,
-      keywordCount: 1000,
+      keywordCount: 1500,
       devices: "both" as const,
       depth: 40,
-      costUsd: 26.624,
-      costCredits: 28_000,
+      costUsd: 39.936,
+      costCredits: 42_000,
     },
     {
       method: "queued" as const,
@@ -29,11 +29,11 @@ describe("rank tracking cost estimates", () => {
     },
     {
       method: "queued" as const,
-      keywordCount: 1000,
+      keywordCount: 1500,
       devices: "both" as const,
       depth: 40,
-      costUsd: 14.976,
-      costCredits: 15_000,
+      costUsd: 22.464,
+      costCredits: 22_500,
     },
   ])(
     "matches per-call billing for a $method check plus two queued retries",

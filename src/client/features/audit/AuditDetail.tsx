@@ -27,6 +27,7 @@ import {
   getAuditStatus,
   getCrawlProgress,
 } from "@/serverFunctions/audit";
+import { OnPagePanel } from "@/client/features/onPage/OnPagePanel";
 import { ResultsView } from "@/client/features/audit/results/ResultsView";
 import {
   BotProtectionAdvice,
@@ -203,13 +204,18 @@ export function AuditDetail({
           >
             {(data) =>
               (isComplete || failedWithResults) && (
-                <ResultsView
-                  projectId={projectId}
-                  data={data}
-                  tab={tab}
-                  onTabChange={onTabChange}
-                  siteBlocked={siteBlocked}
-                />
+                <>
+                  <ResultsView
+                    projectId={projectId}
+                    data={data}
+                    tab={tab}
+                    onTabChange={onTabChange}
+                    siteBlocked={siteBlocked}
+                  />
+                  {isComplete && (
+                    <OnPagePanel projectId={projectId} auditId={auditId} />
+                  )}
+                </>
               )
             }
           </QueryState>

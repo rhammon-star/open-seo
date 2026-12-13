@@ -87,6 +87,36 @@ describe("RankTrackingService management invariants", () => {
     ]);
   });
 
+  it("inserts only up to the 1,500-keyword ceiling and rejects a full config", async () => {
+    const existing = Array.from({ length: 1498 }, (_, i) => ({
+      id: `kw_${i}`,
+      keyword: `kw ${i}`,
+    }));
+    mocks.getKeywordsForConfig.mockResolvedValue(existing);
+    mocks.addKeywordsToConfig.mockImplementation(
+      async (rows: Array<{ id: string }>) => rows.map((row) => row.id),
+    );
+
+    const result = await RankTrackingService.addKeywords(
+      "config_1",
+      "project_1",
+      ["new a", "new b", "new c"],
+      { kind: "direct_user_action" },
+    );
+    expect(result).toMatchObject({ added: 2 });
+
+    mocks.getKeywordsForConfig.mockResolvedValue([
+      ...existing,
+      { id: "kw_a", keyword: "new a" },
+      { id: "kw_b", keyword: "new b" },
+    ]);
+    await expect(
+      RankTrackingService.addKeywords("config_1", "project_1", ["new c"], {
+        kind: "direct_user_action",
+      }),
+    ).rejects.toThrow("Maximum 1500 keywords");
+  });
+
   it("lowercases with the tracker's language, so Turkish I and İ keep their letters", async () => {
     mocks.getConfigById.mockResolvedValue({ ...config, languageCode: "tr" });
     mocks.getKeywordsForConfig.mockResolvedValue([]);
