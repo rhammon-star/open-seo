@@ -15,9 +15,10 @@ const AI_KEYS = new Set(["ai_visibility", "ai_cited_urls"]);
 const ENGINE_ORDER: Record<AiEngine, number> = {
   chatgpt: 0,
   google_ai_overview: 1,
-  gemini: 2,
-  claude: 3,
-  perplexity: 4,
+  google_ai_mode: 2,
+  gemini: 3,
+  claude: 4,
+  perplexity: 5,
 };
 
 const SEO_KEY_ORDER = [

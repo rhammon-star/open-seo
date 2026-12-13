@@ -43,6 +43,14 @@ describe("AI tracker market", () => {
       ),
     ).toThrow(/ChatGPT cannot collect answers in Palestine/);
   });
+  it("lets Google AI Mode collect where another selected engine cannot", () => {
+    expect(
+      project({ engines: ["google_ai_mode"], locationCode: 2275 }).rows.tracker,
+    ).toMatchObject({ googleAiMode: true, chatgpt: false, locationCode: 2275 });
+    expect(() =>
+      project({ engines: ["google_ai_mode", "chatgpt"], locationCode: 2275 }),
+    ).toThrow(/^ChatGPT cannot collect answers in Palestine/);
+  });
   it("starts in the US when the project market is not collectable and none was chosen", () => {
     const palestine = { locationCode: 2275, languageCode: "ar" };
     expect(project({}, null, palestine).rows.tracker).toMatchObject(US);
