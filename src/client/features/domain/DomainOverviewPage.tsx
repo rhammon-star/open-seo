@@ -31,6 +31,7 @@ import { KeywordsTab } from "@/client/features/domain/components/KeywordsTab";
 import { KeywordGapPanel } from "@/client/features/keywordGap/KeywordGapPanel";
 import { CompetitorEvolutionPanel } from "@/client/features/competitorHistory/CompetitorEvolutionPanel";
 import { TrafficChannelsPanel } from "@/client/features/traffic/TrafficChannelsPanel";
+import { AudienceComparisonPanel } from "@/client/features/traffic/AudienceComparisonPanel";
 import { PagesTab } from "@/client/features/domain/components/PagesTab";
 import { HelpLabel } from "@/client/components/HelpLabel";
 import { MetricsTable } from "@/client/components/MetricsTable";
@@ -677,6 +678,10 @@ export function DomainOverviewPage({
                   overview={state.overview}
                   locationCode={routeState.sentLocationCode}
                 />
+              </div>
+
+              <div className="px-4 pb-4">
+                <AudienceComparisonPanel domain={state.overview.domain} />
               </div>
 
               <div className="px-4 pb-4">
