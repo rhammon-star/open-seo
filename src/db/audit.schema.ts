@@ -4,6 +4,7 @@ import {
   integer,
   real,
   index,
+  primaryKey,
 } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import { PAGE_FETCH_CLASSES } from "@/shared/audit-fetch-class";
@@ -119,8 +120,30 @@ export const auditPages = sqliteTable(
   (table) => [index("audit_pages_audit_url_idx").on(table.auditId, table.url)],
 );
 
-// Link edges live in the per-audit AuditScratchpad Durable Object for the
-// duration of the crawl; they are never persisted to the app DB.
+// Internal link edges, one row per (source page, target URL). The crawl
+// also keeps them in the AuditScratchpad Durable Object for finalize checks;
+// this copy outlives the audit run so internal-link recommendations can read
+// the graph. Capped per page at write time.
+export const auditPageLinks = sqliteTable(
+  "audit_page_links",
+  {
+    auditId: text("audit_id")
+      .notNull()
+      .references(() => audits.id, { onDelete: "cascade" }),
+    sourcePageId: text("source_page_id")
+      .notNull()
+      .references(() => auditPages.id, { onDelete: "cascade" }),
+    targetUrl: text("target_url").notNull(),
+    anchor: text("anchor"),
+  },
+  (table) => [
+    primaryKey({ columns: [table.sourcePageId, table.targetUrl] }),
+    index("audit_page_links_audit_target_idx").on(
+      table.auditId,
+      table.targetUrl,
+    ),
+  ],
+);
 
 // One row per (issue type, affected page)
 export const auditIssues = sqliteTable(

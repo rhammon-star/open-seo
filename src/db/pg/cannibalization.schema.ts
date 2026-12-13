@@ -142,7 +142,9 @@ export const cannibalizationCaseSnapshots = pgTable(
     primaryUrlShare: doublePrecision("primary_url_share"),
     secondaryUrlShare: doublePrecision("secondary_url_share"),
     rankTrackingSwitchCount: integer("rank_tracking_switch_count").notNull(),
-    rankTrackingSnapshotCount: integer("rank_tracking_snapshot_count").notNull(),
+    rankTrackingSnapshotCount: integer(
+      "rank_tracking_snapshot_count",
+    ).notNull(),
     rankTrackingLatestUrl: text("rank_tracking_latest_url"),
     rankTrackingLatestPosition: integer("rank_tracking_latest_position"),
     latestRankSignalAt: text("latest_rank_signal_at"),
@@ -251,6 +253,8 @@ export const cannibalizationCaseReviews = pgTable(
     index("cannibalization_case_reviews_snapshot_idx").on(t.snapshotId),
     uniqueIndex("cannibalization_case_reviews_one_system_reopen_idx")
       .on(t.caseId, t.snapshotId)
-      .where(sql`${t.eventSource} = 'system_reopen' AND ${t.snapshotId} IS NOT NULL`),
+      .where(
+        sql`${t.eventSource} = 'system_reopen' AND ${t.snapshotId} IS NOT NULL`,
+      ),
   ],
 );

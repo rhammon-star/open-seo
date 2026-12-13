@@ -133,6 +133,7 @@ export const {
   reportTemplates,
   audits,
   auditPages,
+  auditPageLinks,
   auditIssues,
   auditLighthouseResults,
   samSessions,
