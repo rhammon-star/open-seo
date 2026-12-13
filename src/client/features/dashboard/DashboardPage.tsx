@@ -20,6 +20,7 @@ import {
 import { Ga4Card } from "@/client/features/dashboard/Ga4Card";
 import { WorkspaceMergeBanner } from "@/client/features/dashboard/WorkspaceMergeBanner";
 import { OpportunitiesPanel } from "@/client/features/opportunities/OpportunitiesPanel";
+import { SeoGeoPanel } from "@/client/features/opportunities/SeoGeoPanel";
 import { SearchOverview } from "@/client/features/searchOverview/SearchOverview";
 import { usesBetterAuthClient } from "@/lib/auth-mode";
 import {
@@ -294,6 +295,7 @@ export function DashboardPage({
               onSearchChange={onSearchChange}
             />
             <OpportunitiesPanel projectId={projectId} />
+            <SeoGeoPanel projectId={projectId} />
             <div className="grid gap-5 lg:grid-cols-2">
               {sort(cards, (a, b) => Number(b.hasData) - Number(a.hasData)).map(
                 (card) => (

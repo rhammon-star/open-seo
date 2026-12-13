@@ -1,7 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { OpportunitiesService } from "@/server/features/opportunities/services/OpportunitiesService";
 import { requireProjectContext } from "@/serverFunctions/middleware";
-import { opportunitiesInputSchema } from "@/types/schemas/opportunities";
+import { SeoGeoService } from "@/server/features/opportunities/services/seoGeoComparison";
+import {
+  opportunitiesInputSchema,
+  seoGeoInputSchema,
+} from "@/types/schemas/opportunities";
 
 /**
  * Prioritizes project opportunities (create, improve, consolidate) by merging
@@ -28,5 +32,30 @@ export const getProjectOpportunities = createServerFn({ method: "POST" })
       sortBy: data.sortBy,
       startDate: data.startDate,
       endDate: data.endDate,
+    }),
+  );
+
+/**
+ * Search Console clicks and positions next to AI mentions and citations for
+ * the prioritized opportunities, over the same dates. Reads GSC (free) and
+ * stored AI answers only.
+ */
+export const getSeoGeoComparison = createServerFn({ method: "POST" })
+  .middleware(requireProjectContext)
+  .validator(seoGeoInputSchema)
+  .handler(({ data, context }) =>
+    SeoGeoService.getSeoGeoComparison({
+      context: {
+        userId: context.userId,
+        userEmail: context.userEmail,
+        organizationId: context.organizationId,
+        projectId: context.projectId,
+        project: {
+          domain: context.project.domain,
+          locationCode: context.project.locationCode,
+          languageCode: context.project.languageCode,
+        },
+      },
+      days: data.days,
     }),
   );
