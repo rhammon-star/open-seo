@@ -1,4 +1,4 @@
-import { Copy, FileDown, Sheet, Tags, Trash2 } from "lucide-react";
+import { Copy, FileDown, Layers, Sheet, Tags, Trash2 } from "lucide-react";
 import {
   TableBulkActionBar,
   TableBulkActionButton,
@@ -9,6 +9,7 @@ export function SavedKeywordsBulkActionBar({
   selectedCount,
   onCopy,
   onOpenTags,
+  onPlanSelection,
   onExportCsv,
   onExportSheets,
   onDelete,
@@ -18,6 +19,7 @@ export function SavedKeywordsBulkActionBar({
   selectedCount: number;
   onCopy: () => void;
   onOpenTags: () => void;
+  onPlanSelection?: () => void;
   onExportCsv: () => void;
   onExportSheets: () => void;
   onDelete: () => void;
@@ -39,6 +41,15 @@ export function SavedKeywordsBulkActionBar({
             >
               Tags
             </TableBulkActionButton>
+
+            {onPlanSelection ? (
+              <TableBulkActionButton
+                icon={<Layers className="size-3.5" />}
+                onClick={onPlanSelection}
+              >
+                Planejar página
+              </TableBulkActionButton>
+            ) : null}
 
             <TableBulkExportMenu
               busy={exportingSelection}
