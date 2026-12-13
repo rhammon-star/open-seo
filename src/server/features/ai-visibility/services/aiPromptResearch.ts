@@ -95,7 +95,10 @@ export async function researchAiPrompts(
   input: ResearchAiPromptsInput,
   customer: BillingCustomerContext,
 ): Promise<AiPromptResearchResult> {
-  await assertPaidAiSearchPlan(customer.organizationId, "a Pesquisa de prompts");
+  await assertPaidAiSearchPlan(
+    customer.organizationId,
+    "a Pesquisa de prompts",
+  );
   // Admit the whole search before buying prompt data, so a search that pays
   // for questions can always finish the relevance check that shows them.
   if (

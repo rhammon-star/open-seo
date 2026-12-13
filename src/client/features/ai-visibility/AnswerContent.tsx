@@ -67,7 +67,9 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
         <p className="border-b px-5 py-3 text-sm text-warning border-border">
           {answer.observation.engine === "google_ai_overview"
             ? "O Google não exibiu Visão geral de IA para esta busca."
-            : "Nenhuma resposta substancial foi retornada."}{" "}
+            : answer.observation.engine === "google_ai_mode"
+              ? "O Modo IA do Google não retornou resposta para esta busca."
+              : "Nenhuma resposta substancial foi retornada."}{" "}
           Esta coleta é excluída das taxas de visibilidade.
         </p>
       )}

@@ -286,54 +286,126 @@ describe("researchAiPrompts (Brazil / pt-BR & cache segregation)", () => {
 
   it("falls back to observed Brazilian Search Console queries with explicit origin when native BR coverage is absent", async () => {
     mentionsSearch.mockResolvedValue([]);
-    getGscConnection.mockResolvedValue({ projectId: "project", siteUrl: "sc-domain:jaleca.com.br" });
+    getGscConnection.mockResolvedValue({
+      projectId: "project",
+      siteUrl: "sc-domain:jaleca.com.br",
+    });
     getGscPerformance.mockResolvedValue({
       siteUrl: "sc-domain:jaleca.com.br",
       connectedBy: "team@jaleca.com.br",
       request: {},
       rows: [
-        { keys: ["como lavar jaleco branco"], clicks: 25, impressions: 420, ctr: 0.06, position: 4 },
-        { keys: ["qual tecido de jaleco não amassa"], clicks: 12, impressions: 310, ctr: 0.04, position: 6 },
+        {
+          keys: ["como lavar jaleco branco"],
+          clicks: 25,
+          impressions: 420,
+          ctr: 0.06,
+          position: 4,
+        },
+        {
+          keys: ["qual tecido de jaleco não amassa"],
+          clicks: 12,
+          impressions: 310,
+          ctr: 0.04,
+          position: 6,
+        },
       ],
     });
-    getTracker.mockResolvedValue({ brands: [], prompts: [{ text: "Como lavar jaleco branco", archived: false }] });
+    getTracker.mockResolvedValue({
+      brands: [],
+      prompts: [{ text: "Como lavar jaleco branco", archived: false }],
+    });
 
-    const result = await researchAiPrompts({ projectId: "project", keyword: "jaleco", market: "br" }, customer);
+    const result = await researchAiPrompts(
+      { projectId: "project", keyword: "jaleco", market: "br" },
+      customer,
+    );
 
-    expect(mentionsSearch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ platform: "google", locationCode: 2076, languageCode: "pt" }));
+    expect(mentionsSearch).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        platform: "google",
+        locationCode: 2076,
+        languageCode: "pt",
+      }),
+    );
     expect(generateText).not.toHaveBeenCalled();
-    expect(getGscPerformance).toHaveBeenCalledWith(expect.objectContaining({
-      projectId: "project",
-      filters: [
-        { dimension: "country", operator: "equals", expression: "BRA" },
-        { dimension: "query", operator: "contains", expression: "jaleco" },
-      ],
-    }));
-    expect(result).toMatchObject({ market: "br", locationCode: 2076, languageCode: "pt", origin: "gsc_br", fallbackUsed: true, realPromptVolumeUnknown: true });
+    expect(getGscPerformance).toHaveBeenCalledWith(
+      expect.objectContaining({
+        projectId: "project",
+        filters: [
+          { dimension: "country", operator: "equals", expression: "BRA" },
+          { dimension: "query", operator: "contains", expression: "jaleco" },
+        ],
+      }),
+    );
+    expect(result).toMatchObject({
+      market: "br",
+      locationCode: 2076,
+      languageCode: "pt",
+      origin: "gsc_br",
+      fallbackUsed: true,
+      realPromptVolumeUnknown: true,
+    });
     expect(result.prompts).toMatchObject([
       { text: "Como lavar jaleco branco", tracked: true, origin: "gsc_br" },
-      { text: "Qual tecido de jaleco não amassa", tracked: false, origin: "gsc_br" },
+      {
+        text: "Qual tecido de jaleco não amassa",
+        tracked: false,
+        origin: "gsc_br",
+      },
     ]);
   });
 
   it("derives explicit Portuguese suggestions when native BR coverage and GSC queries are absent, never falling back to English", async () => {
     mentionsSearch.mockResolvedValue([]);
 
-    const result = await researchAiPrompts({ projectId: "project", keyword: "jaleco médico", market: "br" }, customer);
+    const result = await researchAiPrompts(
+      { projectId: "project", keyword: "jaleco médico", market: "br" },
+      customer,
+    );
 
-    expect(mentionsSearch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ platform: "google", locationCode: 2076, languageCode: "pt" }));
+    expect(mentionsSearch).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        platform: "google",
+        locationCode: 2076,
+        languageCode: "pt",
+      }),
+    );
     expect(generateText).not.toHaveBeenCalled();
-    expect(result).toMatchObject({ market: "br", locationCode: 2076, languageCode: "pt", origin: "derived_pt_br", fallbackUsed: true, realPromptVolumeUnknown: true });
+    expect(result).toMatchObject({
+      market: "br",
+      locationCode: 2076,
+      languageCode: "pt",
+      origin: "derived_pt_br",
+      fallbackUsed: true,
+      realPromptVolumeUnknown: true,
+    });
     expect(result.prompts.length).toBeGreaterThan(0);
-    expect(result.prompts.every((p) => p.origin === "derived_pt_br" && p.text.toLowerCase().includes("jaleco médico"))).toBe(true);
+    expect(
+      result.prompts.every(
+        (p) =>
+          p.origin === "derived_pt_br" &&
+          p.text.toLowerCase().includes("jaleco médico"),
+      ),
+    ).toBe(true);
   });
 
   it("segregates research and relevance caches by country and language", async () => {
     getCached.mockImplementation(async (key: string) => {
       if (key === "ai-visibility:prompt-research:2840:en:chat_gpt") {
-        return { prompts: [{ question: "which seo tool is free?", answer: "", volume: 45, sources: [] }] };
+        return {
+          prompts: [
+            {
+              question: "which seo tool is free?",
+              answer: "",
+              volume: 45,
+              sources: [],
+            },
+          ],
+        };
       }
-      if (key === "ai-visibility:prompt-relevance:2840:en:") return ["which seo tool is free?"];
+      if (key === "ai-visibility:prompt-relevance:2840:en:")
+        return ["which seo tool is free?"];
       return null;
     });
 
@@ -342,8 +414,17 @@ describe("researchAiPrompts (Brazil / pt-BR & cache segregation)", () => {
     expect(usResult.prompts[0]?.text).toBe("Which seo tool is free?");
 
     mentionsSearch.mockResolvedValue([]);
-    const brResult = await researchAiPrompts({ ...input, market: "br" }, customer);
-    expect(mentionsSearch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ platform: "google", locationCode: 2076, languageCode: "pt" }));
+    const brResult = await researchAiPrompts(
+      { ...input, market: "br" },
+      customer,
+    );
+    expect(mentionsSearch).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        platform: "google",
+        locationCode: 2076,
+        languageCode: "pt",
+      }),
+    );
     expect(brResult.origin).toBe("derived_pt_br");
     expect(brResult.prompts[0]?.text).not.toBe("Which seo tool is free?");
   });

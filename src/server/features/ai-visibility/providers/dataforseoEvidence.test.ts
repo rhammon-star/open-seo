@@ -81,4 +81,32 @@ describe("DataForSEO answer evidence", () => {
       ),
     ).toMatchObject({ answerMarkdown: null, citations: [] });
   });
+  it("reads a Google AI Mode answer and its references", () => {
+    // Trimmed from a live BR / pt-BR ai_mode/live/advanced response.
+    const result = parseDataforseoAnswer(
+      {
+        datetime: "2026-12-13 17:20:00 +00:00",
+        items: [
+          {
+            type: "ai_overview",
+            markdown: "Opções como o **Fusion Water (ISDIN)** são indicadas.",
+            references: [
+              {
+                type: "ai_overview_reference",
+                domain: "saude.abril.com.br",
+                url: "https://saude.abril.com.br/medicina/protetores/",
+                title: "Os 21 melhores protetores solares",
+              },
+            ],
+            items: [{ type: "ai_overview_element", references: null }],
+          },
+        ],
+      },
+      "google_ai_mode",
+    );
+    expect(result).toMatchObject({
+      answerText: "Opções como o Fusion Water (ISDIN) são indicadas.",
+      citations: [{ domain: "saude.abril.com.br", position: 1 }],
+    });
+  });
 });

@@ -9,12 +9,14 @@ export type AiEngine =
   | "chatgpt"
   | "gemini"
   | "google_ai_overview"
+  | "google_ai_mode"
   | "claude"
   | "perplexity";
 export const AI_ENGINE_LABELS: Record<AiEngine, string> = {
   chatgpt: "ChatGPT",
   gemini: "Gemini",
   google_ai_overview: "Google AI Overviews",
+  google_ai_mode: "Google AI Mode",
   claude: "Claude",
   perplexity: "Perplexity",
 };
@@ -29,7 +31,8 @@ export function aiEngineUsesModelApi(
   return engine === "claude" || engine === "perplexity";
 }
 /**
- * Raw DataForSEO USD for one answer, standard queue. AI Overviews is one
+ * Raw DataForSEO USD for one answer, standard queue. AI Mode is one SERP
+ * task at the same price. AI Overviews is one
  * organic SERP page ($0.0006) plus the async overview load ($0.0006).
  */
 export const AI_RECORD_COST_USD = 0.0012;
@@ -325,6 +328,8 @@ export const AI_UNSUPPORTED_LOCATIONS: Record<AiEngine, readonly number[]> = {
   chatgpt: [2275, 2344, 2831, 2832, 2833, 2862],
   gemini: [],
   google_ai_overview: [],
+  // DataForSEO serves AI Mode in every Google location; verified for BR and US.
+  google_ai_mode: [],
   claude: liveUnsupportedLocations("claude"),
   perplexity: liveUnsupportedLocations("perplexity"),
 };
@@ -350,6 +355,7 @@ export function aiObservationStatusLabel(status: AiObservationStatus): string {
 
 /** An empty AI Overviews result means Google showed no overview. */
 export function aiNoAnswerLabel(engine: AiEngine): string {
+  if (engine === "google_ai_mode") return "Nenhuma resposta do Modo IA";
   return engine === "google_ai_overview"
     ? "Nenhuma Visão geral de IA exibida"
     : "Nenhuma resposta substancial";

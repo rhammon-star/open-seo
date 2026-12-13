@@ -28,6 +28,8 @@ const AI_TRACKING_ENDPOINTS: Record<
   chatgpt: "/v3/ai_optimization/chat_gpt/llm_scraper",
   gemini: "/v3/ai_optimization/gemini/llm_scraper",
   google_ai_overview: "/v3/serp/google/organic",
+  // https://docs.dataforseo.com/v3/serp/google/ai_mode/overview/
+  google_ai_mode: "/v3/serp/google/ai_mode",
 };
 
 /** Live engines have no LLM Scraper: their answers come from the live API. */
@@ -61,10 +63,12 @@ export interface PostedAiTrackingTask {
 /**
  * The LLM Scraper language lists name three project-market languages
  * differently, and Gemini only offers Brazilian Portuguese. The organic
- * SERP uses the project-market codes.
+ * SERP uses the project-market codes; AI Mode lists Portuguese only as pt-BR.
  */
 function providerLanguageCode(engine: AiEngine, languageCode: string) {
   if (engine === "google_ai_overview") return languageCode;
+  if (engine === "google_ai_mode")
+    return languageCode === "pt" ? "pt-BR" : languageCode;
   if (languageCode === "nb") return "no";
   if (languageCode === "tl") return "fil";
   if (languageCode === "pt" && engine !== "chatgpt") return "pt-BR";

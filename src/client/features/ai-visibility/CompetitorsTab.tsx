@@ -130,8 +130,8 @@ export function CompetitorsTab({
                   colSpan={4}
                   className="py-8 text-center text-muted-foreground"
                 >
-                  Nenhum concorrente salvo ainda. Use Gerenciar concorrentes para
-                  adicioná-los.
+                  Nenhum concorrente salvo ainda. Use Gerenciar concorrentes
+                  para adicioná-los.
                 </TableCell>
               </TableRow>
             )}

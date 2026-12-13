@@ -212,6 +212,7 @@ export function AiMatchBadge({
 }
 
 export function aiEngineLabelPt(engine: AiEngine): string {
+  if (engine === "google_ai_mode") return "Modo IA do Google";
   return engine === "google_ai_overview"
     ? "Visão geral de IA do Google"
     : AI_ENGINE_LABELS[engine];
@@ -224,6 +225,7 @@ export function aiObservationStatusPt(status: AiObservationStatus): string {
 }
 
 export function aiNoAnswerPt(engine: AiEngine): string {
+  if (engine === "google_ai_mode") return "Sem resposta do Modo IA";
   return engine === "google_ai_overview"
     ? "Sem Visão geral de IA"
     : "Sem resposta substancial";

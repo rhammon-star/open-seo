@@ -325,9 +325,7 @@ export function PromptInventory({
       {archiving && (
         <ConfirmDialog
           title={
-            archiving.kind === "topic"
-              ? "Arquivar tópico?"
-              : "Arquivar prompt?"
+            archiving.kind === "topic" ? "Arquivar tópico?" : "Arquivar prompt?"
           }
           confirmLabel="Arquivar"
           destructive

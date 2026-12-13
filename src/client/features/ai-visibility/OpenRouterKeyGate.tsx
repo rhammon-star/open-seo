@@ -44,8 +44,8 @@ export function OpenRouterKeyGate({
               A visibilidade em IA usa o OpenRouter para pesquisar sua marca e
               sugerir os prompts que vale a pena monitorar, para que você não
               precise escrevê-los manualmente. Os resultados do monitoramento —
-              o que o ChatGPT e outros mecanismos de IA realmente respondem — vêm
-              da sua conta do DataForSEO.
+              o que o ChatGPT e outros mecanismos de IA realmente respondem —
+              vêm da sua conta do DataForSEO.
             </p>
             <p>
               Crie uma chave no OpenRouter, defina-a como{" "}
