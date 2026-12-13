@@ -498,6 +498,13 @@
       "when": 1797192671860,
       "tag": "0070_tiresome_firestar",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "6",
+      "when": 1797192912423,
+      "tag": "0071_naive_impossible_man",
+      "breakpoints": true
     }
   ]
 }

@@ -111,7 +111,14 @@ export const aiObservations = sqliteTable(
       .notNull()
       .references(() => aiPrompts.id, { onDelete: "cascade" }),
     engine: text("engine", {
-      enum: ["chatgpt", "gemini", "google_ai_overview", "google_ai_mode", "claude", "perplexity"],
+      enum: [
+        "chatgpt",
+        "gemini",
+        "google_ai_overview",
+        "google_ai_mode",
+        "claude",
+        "perplexity",
+      ],
     }).notNull(),
     // Whether the prompt names the project's own brand when the run started.
     branded: integer("branded", { mode: "boolean" }).notNull(),

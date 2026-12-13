@@ -65,6 +65,8 @@ import {
 import { inDataforseoSlot } from "@/server/lib/dataforseo/request-slots";
 import { isHostedServerAuthMode } from "@/server/lib/runtime-env";
 import { AppError } from "@/server/lib/errors";
+import { withProviderBudget } from "@/server/features/provider-budget/providerBudget";
+import { dataforseoBudgetCost } from "@/server/features/provider-budget/dataforseoFailureCost";
 
 /**
  * Wraps a section fetcher with billing metering. Each entry on the client is
@@ -89,7 +91,7 @@ function meter<I, T>(
     meterDataforseoCall(
       customer,
       () => fetcher(input),
-      creditsForProviderUsd(estimateRawUsd(input)),
+      estimateRawUsd(input),
       input.creditFeature ?? defaultFeature,
     );
 }
@@ -230,9 +232,7 @@ export function createDataforseoClient(customer: BillingCustomerContext) {
         meterDataforseoCalls(
           customer,
           inputs.map((input) => () => fetchLiveSerp(input)),
-          inputs.map((input) =>
-            creditsForProviderUsd(dataforseoPricing.serp.live(input)),
-          ),
+          inputs.map((input) => dataforseoPricing.serp.live(input)),
           "keyword_research",
         ),
       // A rank check batch shares one credit hold and one settle across its
@@ -241,9 +241,7 @@ export function createDataforseoClient(customer: BillingCustomerContext) {
         meterDataforseoCalls(
           customer,
           inputs.map((input) => () => fetchRankCheckSerp(input)),
-          inputs.map((input) =>
-            creditsForProviderUsd(dataforseoPricing.serp.rankCheck(input)),
-          ),
+          inputs.map((input) => dataforseoPricing.serp.rankCheck(input)),
           "rank_tracking",
         ),
       // Posts up to 100 queued rank check tasks; one metered charge covers the
@@ -267,9 +265,7 @@ export function createDataforseoClient(customer: BillingCustomerContext) {
         meterDataforseoCalls(
           customer,
           inputs.map((input) => () => fetchLocalSerp(input)),
-          inputs.map((input) =>
-            creditsForProviderUsd(dataforseoPricing.serp.local(input)),
-          ),
+          inputs.map((input) => dataforseoPricing.serp.local(input)),
           "local_seo",
         ),
       // One queued Maps task per rank grid point; one metered charge covers
@@ -357,11 +353,7 @@ export function createDataforseoClient(customer: BillingCustomerContext) {
         meterDataforseoCalls(
           customer,
           inputs.map((input) => () => fetchAiTrackingLiveAnswer(input)),
-          inputs.map((input) =>
-            creditsForProviderUsd(
-              dataforseoPricing.aiSearch.trackingLive(input),
-            ),
-          ),
+          inputs.map((input) => dataforseoPricing.aiSearch.trackingLive(input)),
           "ai_prompt_responses",
         ),
     },
@@ -383,17 +375,26 @@ export function createDataforseoClient(customer: BillingCustomerContext) {
 async function meterDataforseoCalls<T>(
   customer: BillingCustomerContext,
   executes: Array<() => Promise<DataforseoApiResponse<T>>>,
-  callCredits: number[],
+  callEstimatesUsd: number[],
   creditFeature: CreditFeature,
 ): Promise<PromiseSettledResult<T>[]> {
   if (executes.length === 0) return [];
   const isHostedMode = await isHostedServerAuthMode();
 
   if (!isHostedMode) {
+    // Self-hosted: no Autumn credits, only the operator's own spend cap.
     return Promise.allSettled(
-      executes.map(async (execute) => (await execute()).data),
+      executes.map((execute, index) =>
+        withProviderBudget(
+          "dataforseo",
+          callEstimatesUsd[index] ?? 0,
+          execute,
+          dataforseoBudgetCost,
+        ).then((result) => result.data),
+      ),
     );
   }
+  const callCredits = callEstimatesUsd.map(creditsForProviderUsd);
 
   const billingCustomer = await getOrCreateOrganizationCustomer(customer);
   const { holds, refusedCalls } = await reserveUsageCredits({
@@ -457,7 +458,7 @@ async function meterDataforseoCalls<T>(
 async function meterDataforseoCall<T>(
   customer: BillingCustomerContext,
   execute: () => Promise<DataforseoApiResponse<T>>,
-  estimatedCredits: number,
+  estimatedUsd: number,
   creditFeature: CreditFeature,
 ): Promise<T> {
   // Each single call settles as soon as it answers, so cap how many run at
@@ -466,7 +467,7 @@ async function meterDataforseoCall<T>(
   const [result] = await meterDataforseoCalls(
     customer,
     [() => inDataforseoSlot(execute)],
-    [estimatedCredits],
+    [estimatedUsd],
     creditFeature,
   );
   if (result.status === "rejected") throw result.reason;

@@ -25,7 +25,7 @@ describe("createDataforseoBillingClassifier", () => {
     expect(classify(status, message, path)).toBe(null);
   });
 
-  it.each([40200, 40210, 402])(
+  it.each([40200, 40203, 40210, 402])(
     "translates billing status %s into the configured billing error code",
     (status) => {
       const err = classify(status, "", "/v3/backlinks/summary/live");
