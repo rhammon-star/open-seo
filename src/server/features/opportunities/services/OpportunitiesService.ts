@@ -12,14 +12,17 @@ import {
   scoreOpportunity,
   sortOpportunities,
 } from "@/server/features/opportunities/services/opportunityModel";
+import { enrichOpportunitiesWithRevenue } from "@/server/features/opportunities/services/opportunityRevenue";
 import { PersonalDifficultyRepository } from "@/server/features/personalDifficulty/repositories/PersonalDifficultyRepository";
 import { calculatePersonalDifficulty } from "@/server/features/personalDifficulty/services/personalDifficultyModel";
 import { resolveLabsMarket } from "@/shared/keyword-locations";
 import { ON_PAGE_SIGNAL_LABELS } from "@/shared/onPage";
+import { sortOpportunityItems } from "@/shared/opportunities";
 import { normalizeDomainInput } from "@/shared/personalDifficulty";
 import type {
   OpportunityAction,
   OpportunityReport,
+  OpportunitySortBy,
 } from "@/types/schemas/opportunities";
 
 const MAX_CANDIDATES_PER_SOURCE = 100;
@@ -38,8 +41,12 @@ type OpportunitiesContext = BillingCustomerContext & {
 async function getOpportunities(input: {
   context: OpportunitiesContext;
   limit: number;
+  sortBy?: OpportunitySortBy;
+  startDate?: string;
+  endDate?: string;
 }): Promise<OpportunityReport> {
   const { context } = input;
+  const sortBy = input.sortBy ?? "seo_priority";
   const { locationCode, languageCode } = resolveLabsMarket({}, context.project);
   const targetDomain = normalizeDomainInput(context.project.domain);
 
@@ -200,7 +207,14 @@ async function getOpportunities(input: {
     });
   });
 
-  const sorted = sortOpportunities(scoredItems);
+  const revenueEnriched = await enrichOpportunitiesWithRevenue({
+    projectId: context.projectId,
+    items: scoredItems,
+    startDate: input.startDate,
+    endDate: input.endDate,
+  });
+
+  const sorted = sortOpportunityItems(revenueEnriched.items, sortBy);
   const items = sorted.slice(0, input.limit);
 
   const counts: Record<OpportunityAction, number> = {
@@ -212,7 +226,10 @@ async function getOpportunities(input: {
     counts[item.action] += 1;
   }
 
-  const limitations: string[] = [...gapReport.limitations];
+  const limitations: string[] = [
+    ...gapReport.limitations,
+    ...revenueEnriched.limitations,
+  ];
   if (!latestAudit) {
     limitations.push(
       "Nenhuma auditoria concluída encontrada; sinais on-page e detecção de página existente por title não foram aplicados.",
@@ -226,8 +243,10 @@ async function getOpportunities(input: {
 
   return {
     projectId: context.projectId,
+    sortBy,
     counts,
     items,
+    revenueSummary: revenueEnriched.revenueSummary,
     limitations: [...new Set(limitations)],
   };
 }

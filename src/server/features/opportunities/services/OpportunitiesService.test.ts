@@ -10,6 +10,10 @@ const mocks = vi.hoisted(() => ({
   getLatestBacklinkSnapshot: vi.fn(),
   getCachedBacklinksProfile: vi.fn(),
   getCachedSerpItems: vi.fn(),
+  getGa4Connection: vi.fn(),
+  runGa4Report: vi.fn(),
+  getGscConnection: vi.fn(),
+  getGscPerformance: vi.fn(),
 }));
 
 vi.mock("@/server/features/keywordGap/services/KeywordGapService", () => ({
@@ -45,6 +49,25 @@ vi.mock(
     },
   }),
 );
+
+vi.mock("@/server/features/ga4/repositories/Ga4ConnectionRepository", () => ({
+  Ga4ConnectionRepository: { getByProjectId: mocks.getGa4Connection },
+}));
+
+vi.mock("@/server/features/ga4/services/Ga4ReportingService", () => ({
+  Ga4ReportingService: { runReport: mocks.runGa4Report },
+  resolveGa4DateRange: vi.fn(() => ({
+    resolvedDateRange: { startDate: "2026-11-10", endDate: "2026-12-07" },
+  })),
+}));
+
+vi.mock("@/server/features/gsc/services/GscService", () => ({
+  GscService: {
+    getConnection: mocks.getGscConnection,
+    getPerformance: mocks.getGscPerformance,
+  },
+  isExpectedGrantFailure: () => false,
+}));
 
 import { OpportunitiesService } from "@/server/features/opportunities/services/OpportunitiesService";
 
@@ -217,6 +240,15 @@ beforeEach(() => {
     source: "Histórico local de backlinks",
   });
   mocks.getCachedBacklinksProfile.mockResolvedValue(null);
+  mocks.getGa4Connection.mockResolvedValue(null);
+  mocks.runGa4Report.mockResolvedValue({
+    status: "ok",
+    request: { currencyCode: "BRL" },
+    rows: [],
+    reportMetadata: { hasLimitedData: false },
+  });
+  mocks.getGscConnection.mockResolvedValue(null);
+  mocks.getGscPerformance.mockResolvedValue({ rows: [] });
   mocks.getCachedSerpItems.mockResolvedValue([
     {
       rank: 1,
@@ -299,6 +331,7 @@ describe("OpportunitiesService.getOpportunities", () => {
     expect(report.limitations).toEqual(
       expect.arrayContaining([
         "Cadastre ao menos 2 concorrentes para comparar lacunas.",
+        expect.stringContaining("Google Analytics (GA4) não conectado"),
         expect.stringContaining("Nenhuma auditoria concluída"),
         expect.stringContaining("nenhuma chamada paga ao DataForSEO"),
       ]),
