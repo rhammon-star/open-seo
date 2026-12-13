@@ -127,7 +127,11 @@ export function SearchPerformanceSelects({
           });
         }}
       >
-        <SelectTrigger size="sm" className="w-36" aria-label="Filtro de dispositivo">
+        <SelectTrigger
+          size="sm"
+          className="w-36"
+          aria-label="Filtro de dispositivo"
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

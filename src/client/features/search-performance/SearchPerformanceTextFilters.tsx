@@ -85,14 +85,12 @@ export function SearchPerformanceTextFilters({
           <p className="text-sm font-semibold">Refinar resultados da tabela</p>
           {activeFilterCount > 0 ? (
             <Badge size="sm">
-              {activeFilterCount}{" "}
-              {activeFilterCount === 1 ? "ativo" : "ativos"}
+              {activeFilterCount} {activeFilterCount === 1 ? "ativo" : "ativos"}
             </Badge>
           ) : null}
           {dirtyCount > 0 ? (
             <Badge variant="warning" size="sm">
-              {dirtyCount}{" "}
-              {dirtyCount === 1 ? "não aplicado" : "não aplicados"}
+              {dirtyCount} {dirtyCount === 1 ? "não aplicado" : "não aplicados"}
             </Badge>
           ) : null}
         </div>
