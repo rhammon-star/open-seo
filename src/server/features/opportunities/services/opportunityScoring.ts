@@ -65,7 +65,9 @@ export function normalizeUrlForMatch(rawUrl: string | null): string | null {
 }
 
 /** Product identifier carried by the URL itself; null when there is none. */
-export function productFromUrl(rawUrl: string | null): OpportunityProduct | null {
+export function productFromUrl(
+  rawUrl: string | null,
+): OpportunityProduct | null {
   if (!rawUrl) return null;
   let url: URL;
   try {

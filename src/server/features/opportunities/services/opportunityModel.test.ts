@@ -107,9 +107,9 @@ function makePersonalDifficulty(
 
 describe("productFromUrl", () => {
   it("extracts product identifiers across supported URL conventions and returns null otherwise", () => {
-    expect(
-      productFromUrl("https://jaleca.com.br/colecao?sku=JAL-420"),
-    ).toEqual({ id: "JAL-420", source: "sku_param" });
+    expect(productFromUrl("https://jaleca.com.br/colecao?sku=JAL-420")).toEqual(
+      { id: "JAL-420", source: "sku_param" },
+    );
 
     expect(
       productFromUrl("https://jaleca.com.br/jaleco-gabardine-p-9012"),
@@ -209,8 +209,7 @@ describe("buildCandidates", () => {
           category: "weak",
           searchVolume: 400,
           targetPosition: 18,
-          targetUrl:
-            "https://jaleca.com.br/jaleco-feminino-acinturado-antigo",
+          targetUrl: "https://jaleca.com.br/jaleco-feminino-acinturado-antigo",
         }),
         // Duplicate create slug after stopword removal
         makeGapRow({

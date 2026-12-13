@@ -60,9 +60,10 @@ describe("filterOpportunityItems", () => {
     ).toEqual(["a"]);
 
     expect(
-      filterOpportunityItems(items, { action: "all", onlyWithProduct: true }).map(
-        (i) => i.key,
-      ),
+      filterOpportunityItems(items, {
+        action: "all",
+        onlyWithProduct: true,
+      }).map((i) => i.key),
     ).toEqual(["a"]);
   });
 });

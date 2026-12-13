@@ -157,3 +157,77 @@ export type OpportunityReport = {
   revenueSummary: OpportunityRevenueSummary;
   limitations: string[];
 };
+
+export const seoGeoInputSchema = z.object({
+  projectId: z.string().min(1),
+  days: z
+    .union([z.literal(7), z.literal(28), z.literal(90)])
+    .default(28)
+    .describe("Same window for Search Console and AI answers."),
+});
+
+export type SeoGeoInput = z.infer<typeof seoGeoInputSchema>;
+
+/** strong: top 10 with clicks; weak: shows up without traction; absent: no row. */
+export type SeoGeoSeoState = "strong" | "weak" | "absent" | "unknown";
+/** no_sample: no AI answer covers the term in the period. */
+export type SeoGeoAiState = "cited" | "mentioned" | "absent" | "no_sample";
+export type SeoGeoGap =
+  | "seo_gap"
+  | "geo_gap"
+  | "both"
+  | "aligned"
+  | "incomparable";
+
+/** Search Console figures: clicks and impressions are counts, position a rank. */
+export type SeoGeoOrganic = {
+  queryClicks: number;
+  queryImpressions: number;
+  queryPosition: number | null;
+  pageClicks: number | null;
+  pageImpressions: number | null;
+  pagePosition: number | null;
+};
+
+/** AI figures, each over `answers` (answered prompts matching the term). */
+export type SeoGeoAi = {
+  answers: number;
+  mentions: number;
+  citations: number;
+  /** Answers citing the suggested URL itself. */
+  pageCitations: number;
+  /** Answers citing a competitor and none of your pages. */
+  competitorOnly: number;
+  promptIds: string[];
+};
+
+export type SeoGeoRow = {
+  key: string;
+  keyword: string;
+  url: string | null;
+  action: OpportunityAction;
+  organic: SeoGeoOrganic | null;
+  ai: SeoGeoAi;
+  seoState: SeoGeoSeoState;
+  aiState: SeoGeoAiState;
+  gap: SeoGeoGap;
+  /** Why the two samples may not compare. */
+  sampleNotes: string[];
+};
+
+export type SeoGeoComparison = {
+  days: number;
+  /** Inclusive dates both sources cover; Search Console lags ~3 days. */
+  periodStart: string;
+  periodEnd: string;
+  gscStatus: "ready" | "not_connected" | "unavailable";
+  /** Unbranded answered AI collections read in the period. */
+  aiAnswers: number;
+  market: {
+    project: { locationCode: number; languageCode: string };
+    ai: { locationCode: number; languageCode: string } | null;
+    compatible: boolean;
+  };
+  rows: SeoGeoRow[];
+  limitations: string[];
+};
