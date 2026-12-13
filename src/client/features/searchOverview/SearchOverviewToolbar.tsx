@@ -1,13 +1,6 @@
-import { Download, Globe, Info, X } from "lucide-react";
+import { Download, Info } from "lucide-react";
 import { SegmentedToggle } from "@/client/components/SegmentedToggle";
 import { Button } from "@/client/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/client/components/ui/select";
 import type {
   SearchOverviewGranularity,
   SearchOverviewPeriod,
@@ -38,42 +31,29 @@ interface SearchOverviewToolbarProps {
   period: SearchOverviewPeriod;
   granularity: SearchOverviewGranularity;
   periodClamped: boolean;
-  countryOptions: Array<{ value: string; label: string }>;
-  selectedCountries: ReadonlySet<string>;
   canExport: boolean;
-  showCountrySelect?: boolean;
   onSourceChange: (source: SearchOverviewSourceMode) => void;
   onPeriodChange: (period: SearchOverviewPeriod) => void;
   onGranularityChange: (granularity: SearchOverviewGranularity) => void;
-  onSelectSingleCountry: (value: string) => void;
-  onClearCountries: () => void;
   onExportCsv: () => void;
 }
 
 /**
  * Shared filter bar for Search Overview tabs: source toggle (AI / Google),
- * period selector (1M..Tempo total), granularity (Dias / Meses), country
- * scope, and safe CSV export.
+ * period selector (1M..Tempo total), granularity (Dias / Meses), and safe
+ * CSV export.
  */
 export function SearchOverviewToolbar({
   source,
   period,
   granularity,
   periodClamped,
-  countryOptions,
-  selectedCountries,
   canExport,
-  showCountrySelect = true,
   onSourceChange,
   onPeriodChange,
   onGranularityChange,
-  onSelectSingleCountry,
-  onClearCountries,
   onExportCsv,
 }: SearchOverviewToolbarProps) {
-  const singleCountryValue =
-    selectedCountries.size === 1 ? ([...selectedCountries][0] ?? "all") : "all";
-
   return (
     <div className="space-y-2.5 border-b border-border pb-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -84,45 +64,6 @@ export function SearchOverviewToolbar({
             value={source}
             onChange={onSourceChange}
           />
-          {showCountrySelect && countryOptions.length > 1 ? (
-            selectedCountries.size > 1 ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={onClearCountries}
-                className="h-7 gap-1.5 text-xs"
-              >
-                <Globe className="size-3.5 text-indigo-600 dark:text-indigo-400" />
-                {selectedCountries.size} países selecionados
-                <X className="size-3.5" aria-hidden="true" />
-              </Button>
-            ) : (
-              <Select
-                items={countryOptions}
-                value={singleCountryValue}
-                onValueChange={(value) => {
-                  if (typeof value === "string") onSelectSingleCountry(value);
-                }}
-              >
-                <SelectTrigger
-                  size="sm"
-                  aria-label="Filtrar por país ou mercado"
-                  className="max-w-48 text-xs"
-                >
-                  <Globe className="size-3.5 text-muted-foreground" />
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {countryOptions.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )
-          ) : null}
         </div>
 
         <div

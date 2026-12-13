@@ -1,20 +1,9 @@
 import { sort } from "remeda";
-import { LOCATION_OPTIONS } from "@/shared/keyword-locations";
-import type {
-  SearchOverviewPeriod,
-  SearchOverviewSourceMode,
-} from "@/types/schemas/dashboard";
+import type { SearchOverviewPeriod } from "@/types/schemas/dashboard";
 import type {
   SearchOverview,
   SearchOverviewIndicator,
 } from "@/types/schemas/searchOverview";
-import { formatMarketLocation, formatRegion } from "./CountriesRegion";
-
-export {
-  buildCountryComparison,
-  type CountryComparisonRow,
-} from "./SearchOverviewCountryModel";
-
 const DAY_MS = 86_400_000;
 export const MAX_BACKEND_PERIOD_DAYS = 400;
 
@@ -69,105 +58,6 @@ export function resolveSearchOverviewPeriod(
     appliedDays,
     clamped,
   };
-}
-
-export function parseCountryParam(raw?: string): Set<string> {
-  if (!raw) return new Set();
-  const next = new Set<string>();
-  for (const token of raw.split(",")) {
-    const clean = token.trim();
-    if (clean) next.add(clean);
-  }
-  return next;
-}
-
-export function serializeCountryParam(
-  selected: ReadonlySet<string>,
-): string | undefined {
-  if (selected.size === 0) return undefined;
-  return sort([...selected], (a, b) => a.localeCompare(b)).join(",");
-}
-
-function normalizeShortCode(code: string): string {
-  const upper = code.trim().toUpperCase();
-  return upper === "UK" ? "GB" : upper;
-}
-
-const LOCATION_BY_SHORT_CODE = new Map(
-  LOCATION_OPTIONS.map((option) => [
-    normalizeShortCode(option.shortLabel),
-    option.code,
-  ]),
-);
-
-/**
- * Maps a single selected country or market key to a numeric DataForSEO
- * `locationCode` when possible. Multiple selections leave the query unfiltered.
- */
-export function resolveLocationCodeFilter(
-  selected: ReadonlySet<string>,
-): number | undefined {
-  if (selected.size !== 1) return undefined;
-  const [only] = selected;
-  if (!only) return undefined;
-  if (/^\d+$/.test(only)) {
-    const parsed = Number(only);
-    return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : undefined;
-  }
-  const region = formatRegion(only);
-  return LOCATION_BY_SHORT_CODE.get(normalizeShortCode(region.code));
-}
-
-export function buildCountryFilterOptions(
-  overview: SearchOverview | undefined,
-  source: SearchOverviewSourceMode,
-  selected: ReadonlySet<string>,
-): Array<{ value: string; label: string }> {
-  const options: Array<{ value: string; label: string }> = [
-    { value: "all", label: "Todos os países" },
-  ];
-  const seen = new Set<string>(["all"]);
-
-  if (overview) {
-    if (source === "ai") {
-      for (const market of overview.aiMarkets) {
-        const key = String(market.locationCode);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const region = formatMarketLocation(market.locationCode);
-        options.push({
-          value: key,
-          label: `${region.flag ? `${region.flag} ` : ""}${region.code} · ${region.name}`,
-        });
-      }
-    } else {
-      for (const country of overview.countries) {
-        if (seen.has(country.country)) continue;
-        seen.add(country.country);
-        const region = formatRegion(country.country);
-        options.push({
-          value: country.country,
-          label: `${region.flag ? `${region.flag} ` : ""}${region.code} · ${region.name}`,
-        });
-      }
-    }
-  }
-
-  // Keep single selected URL filter visible even when the filtered response omits peers.
-  if (selected.size === 1) {
-    const [only] = selected;
-    if (only && !seen.has(only)) {
-      const region = /^\d+$/.test(only)
-        ? formatMarketLocation(Number(only))
-        : formatRegion(only);
-      options.push({
-        value: only,
-        label: `${region.flag ? `${region.flag} ` : ""}${region.code} · ${region.name}`,
-      });
-    }
-  }
-
-  return options;
 }
 
 export type GrowthDirection = "gain" | "loss" | "flat" | "unavailable";

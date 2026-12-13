@@ -24,13 +24,12 @@ export const dashboardStepDismissalSchema = dashboardProjectInputSchema.extend({
   dismissed: z.boolean(),
 });
 
-const searchOverviewTabSchema = z.enum(["overview", "growth", "countries"]);
+const searchOverviewTabSchema = z.enum(["overview", "growth"]);
 export type SearchOverviewTab = z.infer<typeof searchOverviewTabSchema>;
 
 export const dashboardSiteTabSchema = z.enum([
   "overview",
   "growth",
-  "countries",
   "keywords",
   "backlinks",
 ]);
@@ -55,9 +54,6 @@ const TAB_ALIASES: Record<string, DashboardSiteTab> = {
   "visao-geral": "overview",
   growth: "growth",
   crescimento: "growth",
-  countries: "countries",
-  paises: "countries",
-  comparacao: "countries",
   keywords: "keywords",
   "palavras-chave": "keywords",
   backlinks: "backlinks",

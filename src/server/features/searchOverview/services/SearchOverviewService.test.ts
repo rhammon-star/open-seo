@@ -38,6 +38,27 @@ beforeEach(() => {
 });
 
 describe("SearchOverviewService.getOverview", () => {
+  it("restricts every source to the Brazil market", async () => {
+    await SearchOverviewService.getOverview({
+      projectId: "p",
+      filters: { ...filters, device: "mobile" },
+    });
+    expect(getPerformance).toHaveBeenCalledWith(
+      expect.objectContaining({
+        filters: [
+          { dimension: "country", operator: "equals", expression: "bra" },
+          { dimension: "device", operator: "equals", expression: "MOBILE" },
+        ],
+      }),
+    );
+    expect(repo.listAiObservations).toHaveBeenCalledWith(
+      expect.objectContaining({ locationCode: 2076 }),
+    );
+    expect(repo.listRankRuns).toHaveBeenCalledWith(
+      expect.objectContaining({ locationCode: 2076 }),
+    );
+  });
+
   it("computes the previous equal-length period and reports missing data", async () => {
     const result = await SearchOverviewService.getOverview({
       projectId: "p",
