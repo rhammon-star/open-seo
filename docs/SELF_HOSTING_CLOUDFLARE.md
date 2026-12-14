@@ -50,6 +50,8 @@ Copy the template and set `DATAFORSEO_API_KEY`; everything else is optional:
 cp deploy/.env.selfhost.example .env.selfhost
 ```
 
+Optionally set `AUDIT_CHUNK_SUBREQUEST_BUDGET` to tune site audits: it defaults to 40 (Workers Free allows 50 subrequests per invocation); on Workers Paid you can raise it, for example to 600, to crawl larger chunks per invocation.
+
 ## 4) Deploy
 
 ```bash
