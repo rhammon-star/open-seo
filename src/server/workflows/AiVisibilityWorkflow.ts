@@ -23,6 +23,7 @@ import {
   type AiPostedHold,
 } from "@/server/features/ai-visibility/services/aiVisibilityBilling";
 import { AiVisibilityRepository } from "@/server/features/ai-visibility/repositories/AiVisibilityRepository";
+import { generateAiRunReport } from "@/server/features/ai-visibility/services/aiVisibilityReport";
 import { runAiResearchSetup } from "@/server/features/ai-visibility/services/aiResearchKeywords";
 import type { BillingCustomerContext } from "@/server/billing/subscription";
 import { AI_TRACKING_HOLD_TTL_MS } from "@/server/lib/dataforseo";
@@ -273,6 +274,18 @@ export class AiVisibilityWorkflow extends WorkflowEntrypoint<
       });
     } catch (error) {
       return failRun(error);
+    }
+    try {
+      // Built from saved answers only, so retrying costs nothing; a report
+      // failure never fails the run.
+      await pgStep(step, "report", FREE_STEP, () =>
+        generateAiRunReport(runId, customer.organizationId),
+      );
+    } catch (error) {
+      console.error(
+        `[ai-visibility] ${runId} report failed: ${describeError(error)}`,
+        error,
+      );
     }
     const lateUntil = event.timestamp.getTime() + LATE_READS_FOR_MS;
     for (let round = 1; pending.length > 0; round++) {

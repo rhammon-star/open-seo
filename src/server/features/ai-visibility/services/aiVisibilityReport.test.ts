@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ReportService } from "@/server/features/reports/services/ReportService";
 import { AiVisibilityRepository as repo } from "../repositories/AiVisibilityRepository";
-import { generateAiVisibilityReport } from "./aiVisibilityReport";
+import {
+  generateAiRunReport,
+  generateAiVisibilityReport,
+} from "./aiVisibilityReport";
 import { configuration } from "./aiVisibilityTestFixtures";
 
 const { testDb } = await vi.hoisted(async () => {
@@ -167,5 +170,30 @@ describe("AI visibility reports from saved answers", () => {
     await expect(generate("project", 28)).rejects.toThrow(
       "Não há respostas salvas",
     );
+  });
+
+  it("refreshes one automatic 28-day report per day when a run ends", async () => {
+    const first = await generateAiRunReport("p-0:run", "organization");
+    const again = await generateAiRunReport("p-0:run", "organization");
+    expect(first?.created).toBe(true);
+    expect(again).toMatchObject({ created: false, reportId: first?.reportId });
+    const rows = await testDb.client.execute(
+      "SELECT title, created_by, created_by_user_id FROM reports",
+    );
+    expect(rows.rows).toEqual([
+      expect.objectContaining({
+        title: "Visibilidade em IA · 28 dias · 2026-12-13",
+        created_by: "OpenSEO (automático)",
+        created_by_user_id: "system",
+      }),
+    ]);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("skips the automatic report when the run has no completed answer", async () => {
+    await testDb.client.execute(
+      "UPDATE ai_observations SET status = 'failed' WHERE run_id = 'p-0:run'",
+    );
+    expect(await generateAiRunReport("p-0:run", "organization")).toBeNull();
   });
 });
