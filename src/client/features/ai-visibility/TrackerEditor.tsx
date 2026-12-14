@@ -27,13 +27,20 @@ import {
   TrackerTrackingFields,
   type TrackerDraft,
 } from "./TrackerTrackingFields";
-import { TrackerPromptFields } from "./TrackerPromptFields";
+import {
+  PromptCsvImporter,
+  TrackerPromptFields,
+} from "./TrackerPromptFields";
+import { TRACKER_PROMPT_LIMIT, type ImportedPrompt } from "./promptCsvImport";
 import {
   TrackerSetupReview,
   type TrackerSetupReviewData,
 } from "./TrackerSetupReview";
 import { AiQueryError } from "./shared";
 import type { ProjectMarket } from "@/client/features/projects/types";
+
+const typed = (draft: TrackerDraft) =>
+  draft.topic.prompts.map((text) => text.trim()).filter(Boolean);
 
 export enum TrackerEditorMode {
   Prompts = "prompts",
@@ -66,6 +73,10 @@ export function TrackerEditor({
   const [generating, setGenerating] = useState(false);
   const [review, setReview] = useState<TrackerSetupReviewData | null>(null);
   const [validationError, setValidationError] = useState<Error | null>(null);
+  const [imported, setImported] = useState<ImportedPrompt[]>([]);
+  const tracked = state.prompts
+    .filter((prompt) => !prompt.archived)
+    .map((prompt) => prompt.text);
   const topic =
     state.topics.find((name) =>
       state.prompts.some(
@@ -126,6 +137,7 @@ export function TrackerEditor({
               .map((text) => text.trim())
               .filter(Boolean)
               .map((text) => ({ text, topic: draft.topic.name }))
+              .concat(imported)
           : undefined,
       });
       if (!parsed.success) {
@@ -235,6 +247,17 @@ export function TrackerEditor({
                           }}
                           onChange={field.handleChange}
                           onGeneratingChange={setGenerating}
+                        />
+                        <PromptCsvImporter
+                          existing={[...tracked, ...typed(field.state.value)]}
+                          room={Math.max(
+                            0,
+                            TRACKER_PROMPT_LIMIT -
+                              tracked.length -
+                              typed(field.state.value).length,
+                          )}
+                          imported={imported}
+                          onImport={setImported}
                         />
                         <p className="text-xs text-muted-foreground">
                           Gerencie os mecanismos de IA ativos e o país nas{" "}

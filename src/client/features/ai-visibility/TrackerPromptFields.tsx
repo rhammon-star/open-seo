@@ -1,19 +1,25 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import Papa from "papaparse";
-import { Plus, Loader2, Sparkles } from "lucide-react";
+import { Plus, Loader2, Sparkles, Upload } from "lucide-react";
 import { generateAiVisibilityPrompts } from "@/serverFunctions/ai-visibility";
 import { AiQueryError } from "./shared";
 import { toast } from "sonner";
 import { Button } from "@/client/components/ui/button";
 import { Field, FieldLabel } from "@/client/components/ui/field";
 import { Input } from "@/client/components/ui/input";
+import { Textarea } from "@/client/components/ui/textarea";
 import type { AiTrackerState } from "@/shared/ai-visibility";
 import {
   MAX_PROMPTS_PER_ADDITION,
   type TrackerDraft,
 } from "./TrackerTrackingFields";
 import { TopicField } from "./TopicField";
+import {
+  parsePromptCsv,
+  TRACKER_PROMPT_LIMIT,
+  type ImportedPrompt,
+} from "./promptCsvImport";
 
 export function TrackerPromptFields({
   projectId,
@@ -159,5 +165,98 @@ export function TrackerPromptFields({
       </Field>
       {generate.isError && <AiQueryError error={generate.error} />}
     </section>
+  );
+}
+
+/**
+ * Imports a "Tema;Pergunta" CSV, pasted or uploaded. Imported prompts join
+ * the review like typed ones; nothing is saved here.
+ */
+export function PromptCsvImporter({
+  existing,
+  room,
+  imported,
+  onImport,
+}: {
+  existing: readonly string[];
+  room: number;
+  imported: ImportedPrompt[];
+  onImport: (prompts: ImportedPrompt[]) => void;
+}) {
+  const id = useId();
+  const [csv, setCsv] = useState("");
+  const [summary, setSummary] = useState<string | null>(null);
+  const importCsv = (text: string) => {
+    const result = parsePromptCsv(text, { existing, room });
+    const { empty, tooLong, duplicate, overLimit } = result.skipped;
+    const ignored = [
+      empty && `${empty} vazios`,
+      tooLong && `${tooLong} longos demais`,
+      duplicate && `${duplicate} duplicados`,
+      overLimit && `${overLimit} acima do limite de ${TRACKER_PROMPT_LIMIT}`,
+    ].filter(Boolean);
+    setSummary(
+      `${result.prompts.length} prompts importados${ignored.length ? `; ignorados: ${ignored.join(", ")}` : ""}.`,
+    );
+    onImport(result.prompts);
+  };
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>Importar CSV (Tema;Pergunta)</FieldLabel>
+      <Textarea
+        id={id}
+        rows={3}
+        placeholder={"Tema;Pergunta\nJalecos;Onde comprar jaleco?"}
+        value={csv}
+        onChange={(event) => setCsv(event.target.value)}
+        data-ph-mask
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={!csv.trim()}
+          onClick={() => importCsv(csv)}
+        >
+          <Upload /> Importar texto
+        </Button>
+        <Input
+          type="file"
+          accept=".csv,text/csv,text/plain"
+          aria-label="Enviar arquivo CSV"
+          className="w-auto"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void file.text().then(importCsv);
+            event.target.value = "";
+          }}
+        />
+        {imported.length > 0 && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              onImport([]);
+              setSummary(null);
+            }}
+          >
+            Limpar importação
+          </Button>
+        )}
+      </div>
+      {summary && <p className="text-xs text-muted-foreground">{summary}</p>}
+      {imported.length > 0 && (
+        <ul className="max-h-40 space-y-1 overflow-y-auto text-xs">
+          {imported.map((prompt) => (
+            <li key={prompt.text} data-ph-mask>
+              <span className="text-muted-foreground">{prompt.topic}:</span>{" "}
+              {prompt.text}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Field>
   );
 }
