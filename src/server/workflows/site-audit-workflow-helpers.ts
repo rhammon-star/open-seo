@@ -123,7 +123,10 @@ async function fetchPage(
   }
 }
 
-/** Null leaves this URL deferred when the shared cooldown stops its fetch. */
+/**
+ * Null leaves this URL deferred when the shared cooldown stops its fetch or the
+ * invocation has no subrequests left.
+ */
 export async function crawlPage(
   url: string,
   crawlDepth: number | null,
@@ -319,6 +322,12 @@ export async function crawlPage(
     // Losing a durable cooldown must fail the workflow, not become a page
     // error that lets the scheduler continue making requests.
     if (throttle.checkpointFailed) throw error;
+    // The invocation ran out of subrequests, not the page: leave the URL for
+    // the next chunk, which is a fresh invocation.
+    if (isSubrequestLimitError(error)) {
+      console.warn(`Deferring ${url}: subrequest limit reached`);
+      return null;
+    }
     const responseTimeMs = Date.now() - startTime;
     console.warn(`Failed to crawl ${url}:`, error);
     return emptyPageResult({
@@ -333,6 +342,12 @@ export async function crawlPage(
       inSitemap,
     });
   }
+}
+
+function isSubrequestLimitError(error: unknown): boolean {
+  return (
+    error instanceof Error && /too many subrequests/i.test(error.message)
+  );
 }
 
 function emptyPageResult(input: {

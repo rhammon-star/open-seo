@@ -333,7 +333,8 @@ describe("crawl pacing and cooldowns", () => {
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(mocks.sleepUntil).not.toHaveBeenCalled();
-    expect(mocks.releaseUrls.mock.calls[0][0]).toHaveLength(99);
+    // All of a self-hosted chunk's 40 URLs but the one fetched are released.
+    expect(mocks.releaseUrls.mock.calls[0][0]).toHaveLength(39);
   });
 });
 
@@ -413,4 +414,16 @@ describe("throttled Shopify pages", () => {
       stoppedBy: "crawl-rate-limited",
     });
   });
+});
+
+describe("self-hosted subrequest budget", () => {
+  it("sizes rendered chunks to fit the Workers Free subrequest limit", async () => {
+    serve(() => 200);
+    mocks.renderPage.mockResolvedValue({ html: HTML, status: 200 });
+    const run = crawl(40, true);
+    await vi.runAllTimersAsync();
+    expect(await run).toEqual({ pagesCrawled: 40, completed: true });
+    expect(mocks.claimChunk).toHaveBeenNthCalledWith(1, 1, 13);
+  });
+
 });
