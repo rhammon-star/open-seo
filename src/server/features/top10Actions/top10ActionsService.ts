@@ -5,7 +5,8 @@ import { resolveDateRange } from "@/server/features/gsc/searchAnalytics";
 import { GscService } from "@/server/features/gsc/services/GscService";
 import { GscNotConnectedError } from "@/server/lib/gscErrors";
 import type { GscSearchAnalyticsRow } from "@/server/lib/gscClient";
-import { inferTopicIntent, topicKey } from "@/shared/topicResearch";
+import { intentKey } from "@/shared/searchIntent";
+import { inferTopicIntent } from "@/shared/topicResearch";
 import type {
   Top10Action,
   Top10Move,
@@ -29,16 +30,6 @@ const QUESTION =
  * Same intent despite plural, word order, case or accents:
  * "Jalecos Femininos Brancos" and "jaleco branco feminino" share a key.
  */
-function intentKey(text: string) {
-  const words = topicKey(text)
-    .split(" ")
-    .filter(Boolean)
-    .map((word) =>
-      word.length > 3 ? word.replace(/(oes|aes|ns|es|s)$/, "") : word,
-    );
-  return sort(words, (a, b) => a.localeCompare(b)).join(" ");
-}
-
 /** Product and price terms rather than how-to questions. */
 function isCommercial(text: string) {
   const lower = text.toLowerCase().trim();
