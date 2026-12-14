@@ -136,15 +136,15 @@ describe("crawlPage with JavaScript rendering", () => {
     },
   );
 
-  it("keeps a failed render as an unread page rather than auditing the HTML shell", async () => {
+  it("analyzes the direct HTML when rendering a readable page fails", async () => {
     stubFetch({ status: 200 });
     const render = rendered();
     render.mockRejectedValue(new Error("Unable to render this page"));
     vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(await crawl(render)).toMatchObject({
-      fetchClass: "error",
-      isHtml: false,
-      wordCount: 0,
+      statusCode: 200,
+      fetchClass: "ok",
+      title: "A page",
     });
   });
 });
