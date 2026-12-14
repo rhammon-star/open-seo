@@ -55,6 +55,7 @@ export type RobotsFetch =
 type AiAuditPage = {
   url: string;
   statusCode: number | null;
+  fetchClass?: string | null;
   isIndexable: boolean | null;
   robotsMeta: string | null;
   xRobotsTag: string | null;
@@ -199,16 +200,30 @@ export function analyzePagesForAi(pages: AiAuditPage[]): AiAuditFinding[] {
     const directives = [page.robotsMeta, page.xRobotsTag]
       .filter(Boolean)
       .join(", ");
-    if (page.isIndexable === false || /noindex|none/i.test(directives)) {
+    if (/noindex|none/i.test(directives)) {
       push({
         url: page.url,
         check: "indexabilidade",
         verdict: "bloqueio_intencional",
-        rule: directives
-          ? `Diretiva: ${directives}`
-          : "Página marcada como não indexável",
+        rule: `Diretiva: ${directives}`,
         recommendation:
           "A página pede para não ser indexada. Mantenha se for intencional; remova a diretiva se ela deve aparecer em respostas de IA.",
+      });
+      continue;
+    }
+    // The crawler stores isIndexable=false for pages it could not read, so
+    // without a real directive that flag says nothing about noindex.
+    if (
+      (page.fetchClass && page.fetchClass !== "ok") ||
+      page.isIndexable === false
+    ) {
+      push({
+        url: page.url,
+        check: "status",
+        verdict: "falha",
+        rule: "Página não pôde ser lida pelo auditor (bloqueio de bot, limite de requisições ou conteúdo não-HTML)",
+        recommendation:
+          "Reexecute a auditoria e verifique se o firewall/CDN não bloqueia o rastreador.",
       });
       continue;
     }
