@@ -6,6 +6,7 @@ import {
 } from "@openrouter/ai-sdk-provider";
 import { wrapLanguageModel } from "ai";
 import { isEveryAppAuthMode } from "@/lib/auth-mode";
+import { openRouterBudgetFetch } from "@/server/features/provider-budget/openrouterBudgetFetch";
 import { gatewayCallFor } from "@/server/lib/gateway-attribution";
 import { getEnvValueSync, getWorkersEnv } from "@/server/lib/runtime-env";
 
@@ -145,7 +146,12 @@ export function buildChatAgentModel(
   const model = modelId ?? DEFAULT_CHAT_AGENT_MODEL;
   const openrouter =
     "apiKey" in access
-      ? createOpenRouter({ apiKey: access.apiKey, baseURL: access.baseURL })
+      ? createOpenRouter({
+          apiKey: access.apiKey,
+          baseURL: access.baseURL,
+          // Self-hosted spend cap (no-op without OPENROUTER_BUDGET_* or in hosted mode).
+          fetch: openRouterBudgetFetch,
+        })
       : createOpenRouter({
           apiKey: "gateway-managed",
           baseURL: GATEWAY_BASE_URL,

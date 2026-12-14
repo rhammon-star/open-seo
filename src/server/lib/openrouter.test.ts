@@ -2,6 +2,8 @@ import { generateText } from "ai";
 import { beforeEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 
+vi.mock("cloudflare:workers", () => ({ env: {} }));
+
 const completion = () =>
   Response.json({
     choices: [
