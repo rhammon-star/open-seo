@@ -16,6 +16,7 @@ export const TOPIC_SOURCE_LABELS: Record<TopicSource, string> = {
   suggestion: "Sugestão de palavras",
   serp_question: "Pergunta da SERP",
   gsc_query: "Consulta do Search Console",
+  ai_citation: "Citação em IA",
 };
 
 export function topicSourceTagName(source: TopicSource): string {

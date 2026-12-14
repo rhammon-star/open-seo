@@ -5,7 +5,7 @@ import type {
   AiShareBrand,
   AiShareGroup,
 } from "@/shared/ai-visibility";
-import { AI_ENGINE_LABELS } from "@/shared/ai-visibility";
+import { AI_ENGINE_LABELS, aiMarketLabel } from "@/shared/ai-visibility";
 import type { AiShareInput } from "@/types/schemas/ai-visibility";
 import {
   getShareObservations,
@@ -162,7 +162,7 @@ function groupOf(answer: Answer, groupBy: AiShareInput["groupBy"]) {
   return {
     ...blank,
     key,
-    label: `${answer.locationCode} · ${answer.languageCode}`,
+    label: aiMarketLabel(answer),
     locationCode: answer.locationCode,
     languageCode: answer.languageCode,
   };
