@@ -6,7 +6,7 @@ const MAX_TOPIC_LENGTH = 100;
 const MAX_PROMPT_LENGTH = 2000;
 
 export type ImportedPrompt = { text: string; topic: string };
-export type PromptCsvImport = {
+type PromptCsvImport = {
   prompts: ImportedPrompt[];
   skipped: { empty: number; tooLong: number; duplicate: number; overLimit: number };
 };
