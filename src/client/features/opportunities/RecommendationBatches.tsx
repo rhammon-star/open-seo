@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/client/components/ui/alert";
 import { Button } from "@/client/components/ui/button";
 import {
@@ -10,9 +15,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/client/components/ui/table";
-import { getRecommendationBatch } from "@/serverFunctions/opportunities";
+import { getStandardErrorMessage } from "@/client/lib/error-messages";
+import {
+  getRecommendationBatch,
+  setRecommendationStatus,
+} from "@/serverFunctions/opportunities";
 import type {
+  Recommendation,
   RecommendationKind,
+  RecommendationStatus,
   SeoGeoInput,
 } from "@/types/schemas/opportunities";
 
@@ -21,6 +32,12 @@ const KIND_LABELS: Record<RecommendationKind, string> = {
   improve_page: "Melhorar página",
   consolidate_pages: "Consolidar páginas",
   earn_ai_citation: "Conquistar citação em IA",
+};
+
+const STATUS_LABELS: Record<RecommendationStatus, string> = {
+  open: "Aberta",
+  done: "Concluída",
+  dismissed: "Descartada",
 };
 
 /** The month's deduplicated recommendations, loaded batch by batch. */
@@ -33,8 +50,10 @@ export function RecommendationBatches({
 }) {
   // Builds every candidate opportunity, so it waits for an explicit request.
   const [requested, setRequested] = useState(false);
+  const queryClient = useQueryClient();
+  const queryKey = ["recommendationBatches", projectId, days];
   const query = useInfiniteQuery({
-    queryKey: ["recommendationBatches", projectId, days],
+    queryKey,
     queryFn: ({ pageParam }) =>
       getRecommendationBatch({
         data: { projectId, days, cursor: pageParam, batchSize: 100 },
@@ -44,6 +63,15 @@ export function RecommendationBatches({
     staleTime: 5 * 60_000,
     retry: false,
     enabled: requested,
+  });
+  const refresh = () => queryClient.resetQueries({ queryKey });
+  const regenerate = useMutation({
+    mutationFn: () =>
+      getRecommendationBatch({
+        data: { projectId, days, batchSize: 1, regenerate: true },
+      }),
+    onSuccess: refresh,
+    onError: (error) => toast.error(getStandardErrorMessage(error)),
   });
   const first = query.data?.pages[0];
   if (!requested)
@@ -77,6 +105,19 @@ export function RecommendationBatches({
         Recomendações de {first.month}: {first.distinct} distintas para a
         capacidade de {first.target}
       </h3>
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        Geradas em {new Date(first.generatedAt).toLocaleString("pt-BR")} e
+        salvas para o mês.
+        <Button
+          type="button"
+          size="xs"
+          variant="outline"
+          disabled={regenerate.isPending}
+          onClick={() => regenerate.mutate()}
+        >
+          Regenerar o mês
+        </Button>
+      </div>
       <p className="text-xs text-muted-foreground">
         Deduplicadas por mês, URL, termo e ação ({first.duplicates} repetidas
         removidas) · {first.withoutEvidence} oportunidades sem amostra nas duas
@@ -99,6 +140,7 @@ export function RecommendationBatches({
                 <TableHead>Ação</TableHead>
                 <TableHead>Termo e página</TableHead>
                 <TableHead>Evidência</TableHead>
+                <TableHead>Situação</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -121,6 +163,13 @@ export function RecommendationBatches({
                     {item.evidence.aiCitations}/{item.evidence.aiAnswers}{" "}
                     citações em IA
                   </TableCell>
+                  <TableCell className="whitespace-nowrap text-xs">
+                    <StatusControl
+                      projectId={projectId}
+                      item={item}
+                      onChanged={refresh}
+                    />
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -140,5 +189,59 @@ export function RecommendationBatches({
         </Button>
       )}
     </section>
+  );
+}
+
+function StatusControl({
+  projectId,
+  item,
+  onChanged,
+}: {
+  projectId: string;
+  item: Recommendation;
+  onChanged: () => void;
+}) {
+  const change = useMutation({
+    mutationFn: (status: RecommendationStatus) =>
+      setRecommendationStatus({ data: { projectId, key: item.key, status } }),
+    onSuccess: onChanged,
+    onError: (error) => toast.error(getStandardErrorMessage(error)),
+  });
+  if (item.status !== "open")
+    return (
+      <span className="flex items-center gap-2">
+        {STATUS_LABELS[item.status]}
+        <Button
+          type="button"
+          size="xs"
+          variant="ghost"
+          disabled={change.isPending}
+          onClick={() => change.mutate("open")}
+        >
+          Reabrir
+        </Button>
+      </span>
+    );
+  return (
+    <span className="flex gap-1">
+      <Button
+        type="button"
+        size="xs"
+        variant="outline"
+        disabled={change.isPending}
+        onClick={() => change.mutate("done")}
+      >
+        Concluir
+      </Button>
+      <Button
+        type="button"
+        size="xs"
+        variant="ghost"
+        disabled={change.isPending}
+        onClick={() => change.mutate("dismissed")}
+      >
+        Descartar
+      </Button>
+    </span>
   );
 }

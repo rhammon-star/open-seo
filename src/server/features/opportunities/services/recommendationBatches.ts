@@ -1,4 +1,9 @@
-import { sort } from "remeda";
+import {
+  RecommendationRepository,
+  type RecommendationInsert,
+  type RecommendationRow,
+} from "@/server/features/opportunities/repositories/recommendationRepository";
+import { resolveDateRange } from "@/server/features/gsc/searchAnalytics";
 import {
   pageKey,
   SeoGeoService,
@@ -11,12 +16,20 @@ import type {
   RecommendationBatch,
   RecommendationBatchInput,
   RecommendationKind,
+  RecommendationStatus,
 } from "@/types/schemas/opportunities";
 
 /** Monthly capacity per project the batches are sized and checked against. */
 const MONTHLY_TARGET = 800;
 // Every candidate the report can build: four local sources, 100 each.
 const OPPORTUNITY_LIMIT = 400;
+
+// Same windows as the SEO × AI comparison, so the month is known without it.
+const RANGE = {
+  7: "last_7_days",
+  28: "last_28_days",
+  90: "last_3_months",
+} as const;
 
 const SEO_KIND: Record<OpportunityAction, RecommendationKind> = {
   create: "create_page",
@@ -25,24 +38,20 @@ const SEO_KIND: Record<OpportunityAction, RecommendationKind> = {
 };
 
 /**
- * Evidence-backed recommendations from the SEO × AI comparison, deduplicated
- * by month, URL, term and action and served in key order. Resuming from a
- * cursor never repeats or skips one, and nothing is invented to reach the
- * monthly target.
+ * Builds the month's evidence-backed recommendations from the SEO × AI
+ * comparison, deduplicated by month, URL, term and action, and stores them.
  */
-async function getRecommendationBatch(input: {
-  context: SeoGeoContext;
-  days: RecommendationBatchInput["days"];
-  cursor?: string;
-  batchSize: number;
-}): Promise<RecommendationBatch> {
+async function generateMonth(
+  context: SeoGeoContext,
+  days: RecommendationBatchInput["days"],
+  month: string,
+) {
   const comparison = await SeoGeoService.getSeoGeoComparison({
-    context: input.context,
-    days: input.days,
+    context,
+    days,
     limit: OPPORTUNITY_LIMIT,
   });
-  const month = comparison.periodEnd.slice(0, 7);
-  const byKey = new Map<string, Recommendation>();
+  const byKey = new Map<string, RecommendationInsert>();
   let duplicates = 0;
   let withoutEvidence = 0;
   for (const row of comparison.rows) {
@@ -67,46 +76,132 @@ async function getRecommendationBatch(input: {
         continue;
       }
       byKey.set(key, {
+        month,
         key,
         kind,
         term: row.keyword,
         url: row.url,
-        month,
         gap: row.gap,
-        evidence: {
-          clicks: row.organic?.queryClicks ?? null,
-          position: row.organic?.queryPosition ?? null,
-          aiAnswers: row.ai.answers,
-          aiCitations: row.ai.citations,
-        },
+        clicks: row.organic?.queryClicks ?? null,
+        position: row.organic?.queryPosition ?? null,
+        aiAnswers: row.ai.answers,
+        aiCitations: row.ai.citations,
       });
     }
   }
-  const ordered = sort([...byKey.values()], (a, b) =>
-    a.key.localeCompare(b.key),
+  await RecommendationRepository.saveMonth(
+    {
+      projectId: context.projectId,
+      month,
+      days,
+      periodStart: comparison.periodStart,
+      periodEnd: comparison.periodEnd,
+      duplicates,
+      withoutEvidence,
+    },
+    [...byKey.values()],
   );
+}
+
+function toRecommendation(row: RecommendationRow): Recommendation {
+  return {
+    key: row.key,
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- written only from RecommendationKind
+    kind: row.kind as RecommendationKind,
+    term: row.term,
+    url: row.url,
+    month: row.month,
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- written only from SeoGeoGap
+    gap: row.gap as Recommendation["gap"],
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- written only from RecommendationStatus
+    status: row.status as RecommendationStatus,
+    seenAt: row.seenAt,
+    evidence: {
+      clicks: row.clicks,
+      position: row.position,
+      aiAnswers: row.aiAnswers,
+      aiCitations: row.aiCitations,
+    },
+  };
+}
+
+/**
+ * The month's recommendations in key order, generated once per project and
+ * month and then served from the database. Resuming from a cursor never
+ * repeats or skips one, nothing is invented to reach the monthly target, and
+ * `regenerate` rebuilds the month while keeping each recommendation's status.
+ */
+async function getRecommendationBatch(input: {
+  context: SeoGeoContext;
+  days: RecommendationBatchInput["days"];
+  cursor?: string;
+  batchSize: number;
+  regenerate?: boolean;
+}): Promise<RecommendationBatch> {
+  const { projectId } = input.context;
+  const { endDate } = resolveDateRange({ dateRange: RANGE[input.days] });
+  const month = endDate.slice(0, 7);
+  let meta = input.regenerate
+    ? null
+    : await RecommendationRepository.getMonth(projectId, month);
+  if (!meta) {
+    await generateMonth(input.context, input.days, month);
+    meta = await RecommendationRepository.getMonth(projectId, month);
+  }
+  if (!meta) throw new Error("Recommendation month was not saved");
   const { cursor } = input;
-  const processed = cursor
-    ? ordered.filter((r) => r.key.localeCompare(cursor) <= 0).length
-    : 0;
-  const batch = ordered.slice(processed, processed + input.batchSize);
-  const last = batch.at(-1);
+  const [distinct, processed, rows] = await Promise.all([
+    RecommendationRepository.countMonth(projectId, month),
+    cursor ? RecommendationRepository.countMonth(projectId, month, cursor) : 0,
+    RecommendationRepository.listBatch(
+      projectId,
+      month,
+      cursor,
+      input.batchSize,
+    ),
+  ]);
+  const seenAt = new Date().toISOString();
+  await RecommendationRepository.markSeen(
+    projectId,
+    rows.map((row) => row.key),
+    seenAt,
+  );
+  const last = rows.at(-1);
   return {
     month,
-    periodStart: comparison.periodStart,
-    periodEnd: comparison.periodEnd,
+    periodStart: meta.periodStart,
+    periodEnd: meta.periodEnd,
+    generatedAt: meta.generatedAt,
     target: MONTHLY_TARGET,
-    distinct: ordered.length,
-    duplicates,
-    withoutEvidence,
-    status: ordered.length < MONTHLY_TARGET ? "insufficient_data" : "ready",
-    shortfall: Math.max(0, MONTHLY_TARGET - ordered.length),
+    distinct,
+    duplicates: meta.duplicates,
+    withoutEvidence: meta.withoutEvidence,
+    status: distinct < MONTHLY_TARGET ? "insufficient_data" : "ready",
+    shortfall: Math.max(0, MONTHLY_TARGET - distinct),
     processed,
-    batch,
-    nextCursor:
-      last && processed + batch.length < ordered.length ? last.key : null,
+    batch: rows.map((row) =>
+      toRecommendation({ ...row, seenAt: row.seenAt ?? seenAt }),
+    ),
+    nextCursor: last && processed + rows.length < distinct ? last.key : null,
     paidCalls: 0,
   };
 }
 
-export const RecommendationBatchService = { getRecommendationBatch } as const;
+/** Marks one of the project's recommendations done, dismissed or open again. */
+async function setRecommendationStatus(input: {
+  projectId: string;
+  key: string;
+  status: RecommendationStatus;
+}) {
+  const found = await RecommendationRepository.setStatus(
+    input.projectId,
+    input.key,
+    input.status,
+  );
+  return { found };
+}
+
+export const RecommendationBatchService = {
+  getRecommendationBatch,
+  setRecommendationStatus,
+} as const;

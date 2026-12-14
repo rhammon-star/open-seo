@@ -6,6 +6,7 @@ import { SeoGeoService } from "@/server/features/opportunities/services/seoGeoCo
 import {
   opportunitiesInputSchema,
   recommendationBatchInputSchema,
+  recommendationStatusInputSchema,
   seoGeoInputSchema,
 } from "@/types/schemas/opportunities";
 
@@ -89,5 +90,18 @@ export const getRecommendationBatch = createServerFn({ method: "POST" })
       days: data.days,
       cursor: data.cursor,
       batchSize: data.batchSize,
+      regenerate: data.regenerate,
+    }),
+  );
+
+/** Marks a stored recommendation done, dismissed or open again. */
+export const setRecommendationStatus = createServerFn({ method: "POST" })
+  .middleware(requireProjectContext)
+  .validator(recommendationStatusInputSchema)
+  .handler(({ data, context }) =>
+    RecommendationBatchService.setRecommendationStatus({
+      projectId: context.projectId,
+      key: data.key,
+      status: data.status,
     }),
   );

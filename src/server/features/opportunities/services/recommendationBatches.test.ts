@@ -8,9 +8,18 @@ import { RecommendationBatchService } from "./recommendationBatches";
 import type * as seoGeo from "./seoGeoComparison";
 import { SeoGeoService } from "./seoGeoComparison";
 
-// pageKey stays real; the database behind the comparison is never reached.
-vi.mock("cloudflare:workers", () => ({ env: {} }));
-vi.mock("@/db", () => ({ db: {} }));
+// pageKey stays real; recommendations are stored in in-memory SQLite.
+const { testDb } = await vi.hoisted(async () => {
+  const { createAiVisibilityTestDb } =
+    await import("@/server/features/ai-visibility/aiVisibilityTestDb");
+  return { testDb: await createAiVisibilityTestDb() };
+});
+vi.mock("cloudflare:workers", () => ({ env: { DATABASE_PROVIDER: "d1" } }));
+vi.mock("@/db", () => ({ db: testDb.db }));
+vi.mock("@/db/runBatch", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  runBatch: testDb.runBatch,
+}));
 vi.mock("./seoGeoComparison", async (importOriginal) => ({
   ...(await importOriginal<typeof seoGeo>()),
   SeoGeoService: { getSeoGeoComparison: vi.fn() },
@@ -63,15 +72,21 @@ function comparison(rows: SeoGeoRow[]) {
 }
 
 const range = (count: number) => Array.from({ length: count }, (_, i) => i);
-const load = (cursor?: string, batchSize = 150) =>
+const load = (
+  cursor?: string,
+  batchSize = 150,
+  options: { projectId?: string; regenerate?: boolean } = {},
+) =>
   RecommendationBatchService.getRecommendationBatch({
-    context,
+    context: { ...context, projectId: options.projectId ?? "project" },
     days: 28,
     cursor,
     batchSize,
+    regenerate: options.regenerate,
   });
 
-beforeEach(() => {
+beforeEach(async () => {
+  await testDb.seedProject();
   vi.mocked(SeoGeoService.getSeoGeoComparison).mockResolvedValue(
     comparison([
       // 400 terms with both gaps: one SEO and one AI recommendation each.
@@ -107,7 +122,6 @@ describe("monthly recommendation batches", () => {
       cursor = page.nextCursor ?? undefined;
     } while (cursor);
     expect(first).toMatchObject({
-      month: "2026-12",
       distinct: 800,
       duplicates: 100,
       withoutEvidence: 50,
@@ -115,6 +129,7 @@ describe("monthly recommendation batches", () => {
       shortfall: 0,
       paidCalls: 0,
     });
+    expect(first?.month).toMatch(/^\d{4}-\d{2}$/);
     expect(new Set(keys).size).toBe(800);
   });
 
@@ -130,5 +145,41 @@ describe("monthly recommendation batches", () => {
       nextCursor: null,
     });
     expect(page.batch).toHaveLength(120);
+  });
+
+  it("generates the month once and serves later batches from the database", async () => {
+    const first = await load(undefined, 10);
+    await load(first.nextCursor ?? undefined, 10);
+    await load(undefined, 10, { regenerate: true });
+    expect(SeoGeoService.getSeoGeoComparison).toHaveBeenCalledTimes(2);
+    const again = await load(undefined, 10);
+    expect(again.distinct).toBe(800);
+    expect(again.batch).toEqual(first.batch);
+  });
+
+  it("keeps recommendations and statuses per project", async () => {
+    const page = await load(undefined, 1);
+    const key = page.batch[0]?.key ?? "";
+    await testDb.client.execute(
+      "INSERT INTO projects (id, organization_id, name, domain) VALUES ('other', 'organization', 'Other', 'other.com')",
+    );
+    expect(
+      await RecommendationBatchService.setRecommendationStatus({
+        projectId: "other",
+        key,
+        status: "done",
+      }),
+    ).toEqual({ found: false });
+    await RecommendationBatchService.setRecommendationStatus({
+      projectId: "project",
+      key,
+      status: "done",
+    });
+    vi.mocked(SeoGeoService.getSeoGeoComparison).mockResolvedValueOnce(
+      comparison([]),
+    );
+    expect((await load(undefined, 1, { projectId: "other" })).distinct).toBe(0);
+    const regenerated = await load(undefined, 1, { regenerate: true });
+    expect(regenerated.batch[0]).toMatchObject({ key, status: "done" });
   });
 });
