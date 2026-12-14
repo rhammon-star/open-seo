@@ -505,6 +505,13 @@
       "when": 1797192912423,
       "tag": "0071_naive_impossible_man",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "6",
+      "when": 1797208748810,
+      "tag": "0072_slow_silver_fox",
+      "breakpoints": true
     }
   ]
 }

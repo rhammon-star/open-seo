@@ -238,6 +238,17 @@ export const recommendationBatchInputSchema = z.object({
   /** Key of the last recommendation already processed; omit to start over. */
   cursor: z.string().max(2000).optional(),
   batchSize: z.number().int().min(1).max(200).default(100),
+  /** Rebuild the month from the current comparison; statuses are kept. */
+  regenerate: z.boolean().optional(),
+});
+
+export const recommendationStatuses = ["open", "done", "dismissed"] as const;
+export type RecommendationStatus = (typeof recommendationStatuses)[number];
+
+export const recommendationStatusInputSchema = z.object({
+  projectId: z.string().min(1),
+  key: z.string().min(1).max(2000),
+  status: z.enum(recommendationStatuses),
 });
 
 export type RecommendationBatchInput = z.infer<
@@ -258,6 +269,9 @@ export type Recommendation = {
   url: string | null;
   month: string;
   gap: SeoGeoGap;
+  status: RecommendationStatus;
+  /** First time a batch served it; null until then. */
+  seenAt: string | null;
   evidence: {
     clicks: number | null;
     position: number | null;
@@ -270,6 +284,8 @@ export type RecommendationBatch = {
   month: string;
   periodStart: string;
   periodEnd: string;
+  /** When the month was generated from the comparison. */
+  generatedAt: string;
   /** Monthly capacity the pipeline is sized for. */
   target: number;
   distinct: number;

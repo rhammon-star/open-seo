@@ -17,3 +17,4 @@ export * from "./competitor-history.schema";
 export * from "./strategy.schema";
 export * from "./editorial.schema";
 export * from "./provider-budget.schema";
+export * from "./recommendations.schema";
