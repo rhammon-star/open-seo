@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   steps: vi.fn(),
   statuses: vi.fn(),
   updateTracker: vi.fn(),
+  report: vi.fn(),
 }));
 vi.mock("cloudflare:workers", () => ({ WorkflowEntrypoint: vi.fn(), env: {} }));
 vi.mock("@/server/features/ai-visibility/services/aiResearchKeywords", () => ({
@@ -50,6 +51,9 @@ vi.mock(
     },
   }),
 );
+vi.mock("@/server/features/ai-visibility/services/aiVisibilityReport", () => ({
+  generateAiRunReport: mocks.report,
+}));
 vi.mock("@/server/features/ai-visibility/services/aiVisibilityBilling", () => ({
   settleAiRun: mocks.settle,
 }));
@@ -125,6 +129,26 @@ describe("AI visibility workflow", () => {
       hold,
     ]);
     expect(mocks.finalize).toHaveBeenCalledExactlyOnceWith("run");
+  });
+
+  it("refreshes the report once after finalize in a free retryable step", async () => {
+    await execute();
+    expect(mocks.report).toHaveBeenCalledExactlyOnceWith("run", "organization");
+    expect(mocks.steps).toHaveBeenCalledWith("report", {
+      retries: { limit: 2, delay: "10 seconds" },
+      timeout: "2 minutes",
+    });
+    expect(mocks.finalize.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.report.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("keeps the run's outcome when the report fails to save", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.report.mockRejectedValue(new Error("D1 overloaded"));
+    await expect(execute()).resolves.toBeUndefined();
+    expect(mocks.markFailed).not.toHaveBeenCalled();
+    expect(mocks.settle).toHaveBeenCalledOnce();
   });
 
   it("records the spend cap on the tracker when a post was refused over budget", async () => {
