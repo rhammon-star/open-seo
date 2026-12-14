@@ -60,6 +60,24 @@ export const updateProject = createServerFn({ method: "POST" })
     return { ...project, initialAudit };
   });
 
+export const getNonCommercialPaths = createServerFn({ method: "POST" })
+  .middleware(requireProjectContext)
+  .validator(projectScopedSchema)
+  .handler(async ({ context }) =>
+    ProjectService.listNonCommercialPaths(context.projectId),
+  );
+
+export const setNonCommercialPaths = createServerFn({ method: "POST" })
+  .middleware(requireProjectContext)
+  .validator(
+    projectScopedSchema.extend({
+      prefixes: z.array(z.string().max(200)).max(100),
+    }),
+  )
+  .handler(async ({ data, context }) =>
+    ProjectService.setNonCommercialPaths(context.projectId, data.prefixes),
+  );
+
 // Onboarding's website step. Starting the first audit checks DNS and probes
 // the site, which takes seconds on a slow host, so it runs after the response
 // and the wizard moves on at once. start() skips projects that already have an
