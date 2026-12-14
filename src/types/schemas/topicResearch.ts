@@ -5,6 +5,7 @@ export const TOPIC_SOURCES = [
   "suggestion",
   "serp_question",
   "gsc_query",
+  "ai_citation",
 ] as const;
 
 export type TopicSource = (typeof TOPIC_SOURCES)[number];

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AiVisibilityRepository as repo } from "../repositories/AiVisibilityRepository";
+import { KeywordResearchRepository } from "@/server/features/keywords/repositories/KeywordResearchRepository";
+import { sourceFromTagName } from "@/shared/topicResearch";
 import { configuration } from "./aiVisibilityTestFixtures";
 import {
   loadAiOpportunities,
@@ -149,5 +151,15 @@ describe("AI citation opportunities", () => {
       savedKeywordId: first.savedKeywordId,
       keyword: "seo pricing?",
     });
+    const saved = await KeywordResearchRepository.listSavedKeywordsByProject({
+      projectId,
+      page: 1,
+      pageSize: 10,
+      sort: "createdAt",
+      order: "desc",
+    });
+    expect(
+      saved.rows[0]?.tags.map((tag) => sourceFromTagName(tag.name)),
+    ).toContain("ai_citation");
   });
 });

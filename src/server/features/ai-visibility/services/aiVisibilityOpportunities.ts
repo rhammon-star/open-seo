@@ -2,7 +2,11 @@ import { groupByProp, sort } from "remeda";
 import { KeywordResearchRepository } from "@/server/features/keywords/repositories/KeywordResearchRepository";
 import { AppError } from "@/server/lib/errors";
 import type { AiEngine } from "@/shared/ai-visibility";
-import { TOPIC_TAG_NAME, topicKey } from "@/shared/topicResearch";
+import {
+  TOPIC_TAG_NAME,
+  topicKey,
+  topicSourceTagName,
+} from "@/shared/topicResearch";
 import type {
   AiCitationOpportunities,
   AiCitationOpportunity,
@@ -17,8 +21,6 @@ import { ownedAiDomain } from "./aiVisibilityMatching";
 
 const DAY_MS = 86_400_000;
 const EVIDENCE_LIMIT = 5;
-// Sits beside the 027 source tags ("Pauta: Grupo da estratégia", ...).
-const AI_CITATION_TOPIC_TAG = `${TOPIC_TAG_NAME}: Citação em IA`;
 
 /** Planning topics (saved keywords tagged "Pauta") of the tracker's market. */
 async function listPlannedTopics(
@@ -234,7 +236,7 @@ export async function planAiOpportunity(input: AiPlanOpportunityInput) {
   await KeywordResearchRepository.addTagsToSavedKeywords({
     projectId: input.projectId,
     savedKeywordIds: [row.id],
-    tagNames: [TOPIC_TAG_NAME, AI_CITATION_TOPIC_TAG],
+    tagNames: [TOPIC_TAG_NAME, topicSourceTagName("ai_citation")],
   });
   return { savedKeywordId: row.id, keyword: row.keyword, alreadySaved: false };
 }

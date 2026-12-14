@@ -110,4 +110,10 @@ describe("AI visibility share", () => {
       { answers: 3, failed: 1, presenceRate: 33.3, mentionShare: 33.3 },
     ]);
   });
+
+  it("labels market groups with country and language names", async () => {
+    await seedRun([{ mentioned: ["OpenSEO"] }]);
+    const share = await loadAiShare({ projectId, days: 28, groupBy: "market" });
+    expect(share.groups[0]?.label).toBe("Brazil · Portuguese");
+  });
 });
