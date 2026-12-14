@@ -106,6 +106,13 @@ export function BrandLookupResults({ result, projectId }: Props) {
           <BrandLookupShareOfVoice
             shareOfVoice={sov}
             isDomainLevel={result.aggregatesAreDomainLevel}
+            chatGptExcluded={
+              !sov.platforms.includes("chat_gpt") &&
+              result.perPlatform.some(
+                (row) =>
+                  row.platform === "chat_gpt" && row.status === "success",
+              )
+            }
           />
         ) : null}
       </div>

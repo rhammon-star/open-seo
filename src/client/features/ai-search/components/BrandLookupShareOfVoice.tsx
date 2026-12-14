@@ -20,10 +20,13 @@ type ShareEntry = ShareOfVoice["entries"][number];
 export function BrandLookupShareOfVoice({
   shareOfVoice,
   isDomainLevel,
+  chatGptExcluded = false,
 }: {
   shareOfVoice: ShareOfVoice;
   /** True under a URL scope: SoV always compares whole domains. */
   isDomainLevel: boolean;
+  /** True when ChatGPT data exists but is US/en-only and not in this market. */
+  chatGptExcluded?: boolean;
 }) {
   const target = shareOfVoice.entries.find((entry) => entry.isTarget) ?? null;
   const maxPct = Math.max(
@@ -66,6 +69,9 @@ export function BrandLookupShareOfVoice({
       <p className="border-t border-border px-4 py-2 text-[11px] text-muted-foreground">
         Participação nas menções em{" "}
         {shareOfVoice.platforms.map(formatPlatformLabel).join(" e ")}
+        {chatGptExcluded
+          ? ". O ChatGPT não entra no cálculo: seus dados cobrem apenas inglês dos EUA, não o mercado do projeto."
+          : null}
       </p>
     </div>
   );
