@@ -419,22 +419,6 @@ function liveUnsupportedLocations(engine: AiModelApiEngine): number[] {
   ).map((option) => option.code);
 }
 
-/** "In progress" while a collection is unfinished. */
-export function aiObservationStatusLabel(status: AiObservationStatus): string {
-  if (status === "pending") return "Em andamento";
-  if (status === "completed") return "Concluído";
-  if (status === "failed") return "Falhou";
-  return status;
-}
-
-/** An empty AI Overviews result means Google showed no overview. */
-export function aiNoAnswerLabel(engine: AiEngine): string {
-  if (engine === "google_ai_mode") return "Nenhuma resposta do Modo IA";
-  return engine === "google_ai_overview"
-    ? "Nenhuma Visão geral de IA exibida"
-    : "Nenhuma resposta substancial";
-}
-
 /** The selected engines that cannot collect in this country. */
 export function aiEnginesWithoutLocation(
   engines: readonly AiEngine[],

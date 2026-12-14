@@ -198,7 +198,7 @@ export function formatTrafficUpdatedAt(iso: string | null): string {
 }
 
 /** Visits below this threshold make behavior metrics too noisy to compare. */
-export const AUDIENCE_MIN_SAMPLE_VISITS = 1000;
+const AUDIENCE_MIN_SAMPLE_VISITS = 1000;
 
 export const AUDIENCE_METRIC_LABELS: Record<AudienceMetric, string> = {
   unique_visitors: "Visitantes únicos",

@@ -11,13 +11,13 @@ import {
   type BacklinkRiskReason,
 } from "@/shared/backlinkRisk";
 
-export type GapDomainRow = {
+type GapDomainRow = {
   domain: string | null;
   backlinks: number | null;
   spamScore: number | null;
 };
 
-export type GapSite = { target: string; rows: GapDomainRow[] };
+type GapSite = { target: string; rows: GapDomainRow[] };
 
 export type BacklinkGapItem = {
   domain: string;

@@ -32,7 +32,7 @@ import {
   type CannibalizationSummary,
 } from "@/types/schemas/cannibalization";
 
-export type AnalyzeCannibalizationParams = {
+type AnalyzeCannibalizationParams = {
   projectId: string;
   dateRange?: CannibalizationDateRange;
   configs: CannibalizationConfigRow[];
@@ -111,7 +111,7 @@ function summarizeDiagnostics(
   );
 }
 
-export type ComputedCannibalizationAnalysis = {
+type ComputedCannibalizationAnalysis = {
   projectId: string;
   dateRange: CannibalizationDateRange;
   lookbackDays: number;

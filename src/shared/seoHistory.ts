@@ -10,7 +10,7 @@ export type SeoHistorySourceStatus =
   | "needs_filter"
   | "not_applicable";
 
-export type SeoHistoryGap = { from: string; to: string; days: number };
+type SeoHistoryGap = { from: string; to: string; days: number };
 
 export type SeoHistoryCoverage = {
   /** Primeira e última data com dado real (null quando não há nenhum). */

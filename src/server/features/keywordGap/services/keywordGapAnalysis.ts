@@ -32,7 +32,7 @@ export type DomainKeywordDataset = {
   keywords: DomainKeywordEntry[];
 };
 
-export type AnalyzeKeywordGapParams = {
+type AnalyzeKeywordGapParams = {
   projectId: string;
   targetDomain: string | null;
   competitorDomains: string[];

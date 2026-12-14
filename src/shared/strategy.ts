@@ -55,7 +55,7 @@ function stripAccentsLower(value: string): string {
     .trim();
 }
 
-export function slugifyStrategyTerm(value: string): string {
+function slugifyStrategyTerm(value: string): string {
   return (
     stripAccentsLower(value)
       .replace(/[^a-z0-9]+/g, "-")

@@ -6,14 +6,14 @@ import type {
 } from "@/types/schemas/cannibalization";
 
 export const MIN_IMPRESSIONS_FOR_STRONG_SIGNAL = 20;
-export const MIN_IMPRESSION_SPLIT_SHARE = 0.15;
-export const STRONG_IMPRESSION_SPLIT_SHARE = 0.3;
+const MIN_IMPRESSION_SPLIT_SHARE = 0.15;
+const STRONG_IMPRESSION_SPLIT_SHARE = 0.3;
 
 function formatPct(ratio: number): string {
   return `${Math.round(ratio * 100)}%`;
 }
 
-export type ClassificationSignals = {
+type ClassificationSignals = {
   distinctRawUrls: number;
   hasGscData: boolean;
   gscTotalImpressionsValue: number;

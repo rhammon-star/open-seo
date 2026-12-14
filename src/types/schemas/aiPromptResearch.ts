@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // A researched keyword can become a tracker topic, whose names allow 100.
 const aiKeywordSchema = z.string().trim().min(1).max(100);
-export const aiPromptResearchMarketSchema = z.enum(["us", "br"]);
+const aiPromptResearchMarketSchema = z.enum(["us", "br"]);
 export const researchAiPromptsSchema = z.object({
   projectId: z.string().uuid(),
   market: aiPromptResearchMarketSchema

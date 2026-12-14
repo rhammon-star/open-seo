@@ -3,7 +3,7 @@ import type { GscSearchAnalyticsRow } from "@/server/lib/gscClient";
 import type { CannibalizationRankSnapshotRow } from "@/server/features/cannibalization/repositories/CannibalizationRepository";
 import { normalizeQueryText } from "@/shared/cannibalization";
 
-export type UrlAccumulator = {
+type UrlAccumulator = {
   url: string;
   gscClicks: number;
   gscImpressions: number;

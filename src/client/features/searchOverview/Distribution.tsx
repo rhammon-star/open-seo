@@ -11,7 +11,6 @@ import {
 export {
   DistributionCitedSources,
   DistributionSerpFeatures,
-  type OverlappingSerpFeature,
 } from "./DistributionSources";
 
 const numberFormat = new Intl.NumberFormat("pt-BR");
@@ -19,7 +18,7 @@ const percentFormat = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 1,
 });
 
-export type DistributionPositionBands = {
+type DistributionPositionBands = {
   top3: number | null;
   top4to10: number | null;
   top11to20: number | null;
@@ -30,7 +29,7 @@ export type DistributionPositionBands = {
   notChecked: number | null;
 };
 
-export type DistributionSnapshot = {
+type DistributionSnapshot = {
   asOf: string | null;
   bands: DistributionPositionBands;
 };

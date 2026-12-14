@@ -38,13 +38,13 @@ export const STRATEGY_GROUPING_BASES = [
   "manual",
 ] as const;
 
-export const STRATEGY_CONFLICT_TYPES = [
+const STRATEGY_CONFLICT_TYPES = [
   "duplicate_target_url",
   "cannibalization_case",
   "ranking_url_conflict",
 ] as const;
 
-export const STRATEGY_CONFLICT_SEVERITIES = ["high", "medium"] as const;
+const STRATEGY_CONFLICT_SEVERITIES = ["high", "medium"] as const;
 
 export type StrategyIntent = (typeof STRATEGY_INTENTS)[number];
 export type StrategyPageType = (typeof STRATEGY_PAGE_TYPES)[number];
@@ -55,11 +55,11 @@ export type StrategyConflictType = (typeof STRATEGY_CONFLICT_TYPES)[number];
 export type StrategyConflictSeverity =
   (typeof STRATEGY_CONFLICT_SEVERITIES)[number];
 
-export const strategyIntentSchema = z.enum(STRATEGY_INTENTS);
-export const strategyPageTypeSchema = z.enum(STRATEGY_PAGE_TYPES);
-export const strategyTargetTypeSchema = z.enum(STRATEGY_TARGET_TYPES);
-export const strategyGroupStatusSchema = z.enum(STRATEGY_GROUP_STATUSES);
-export const strategyGroupingBasisSchema = z.enum(STRATEGY_GROUPING_BASES);
+const strategyIntentSchema = z.enum(STRATEGY_INTENTS);
+const strategyPageTypeSchema = z.enum(STRATEGY_PAGE_TYPES);
+const strategyTargetTypeSchema = z.enum(STRATEGY_TARGET_TYPES);
+const strategyGroupStatusSchema = z.enum(STRATEGY_GROUP_STATUSES);
+const strategyGroupingBasisSchema = z.enum(STRATEGY_GROUPING_BASES);
 
 const strategyUrlInputSchema = z
   .string()
@@ -110,7 +110,7 @@ export const saveStrategyGroupInputSchema = z
     },
   );
 
-export const strategySuggestionDraftSchema = z.object({
+const strategySuggestionDraftSchema = z.object({
   name: z.string().trim().min(1).max(160),
   intent: strategyIntentSchema,
   pageType: strategyPageTypeSchema,

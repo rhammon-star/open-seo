@@ -251,9 +251,9 @@ describe("AI visibility results", () => {
       expect.objectContaining({
         domain: "openseo.so",
         spans: [{ start: 4, end: 11 }],
-        sentiment: expect.objectContaining({ polarity: "neutral" }),
       }),
     ]);
+    expect(answer.mentions[0]?.sentiment?.polarity).toBe("neutral");
   });
 });
 

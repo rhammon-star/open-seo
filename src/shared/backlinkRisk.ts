@@ -5,8 +5,8 @@
  * para revisão humana.
  */
 
-export const BACKLINK_RISK_HIGH_THRESHOLD = 60;
-export const BACKLINK_RISK_MODERATE_THRESHOLD = 40;
+const BACKLINK_RISK_HIGH_THRESHOLD = 60;
+const BACKLINK_RISK_MODERATE_THRESHOLD = 40;
 
 export type BacklinkRiskLevel = "high" | "moderate" | "low" | "unknown";
 

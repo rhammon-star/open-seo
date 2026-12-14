@@ -14,7 +14,7 @@ export const RANKING_ALERT_DELIVERY_STATUSES = [
 export type RankingAlertDeliveryStatus =
   (typeof RANKING_ALERT_DELIVERY_STATUSES)[number];
 
-export const DEFAULT_RANKING_ALERT_TIMEZONE = "America/Sao_Paulo";
+const DEFAULT_RANKING_ALERT_TIMEZONE = "America/Sao_Paulo";
 
 /** Defaults shown before a user opts in. Alerts are off until explicitly enabled. */
 export const DEFAULT_RANKING_ALERT_PREFERENCES = {

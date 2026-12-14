@@ -22,24 +22,24 @@ export type OpportunityAuditPage = {
   internalLinkCount: number;
 };
 
-export type OpportunityLatestAudit = {
+type OpportunityLatestAudit = {
   auditId: string;
   startUrl: string;
   pages: OpportunityAuditPage[];
 };
 
-export type LocalKeywordMetric = {
+type LocalKeywordMetric = {
   searchVolume: number | null;
   keywordDifficulty: number | null;
 };
 
-export type LocalRankPosition = {
+type LocalRankPosition = {
   position: number;
   url: string | null;
   checkedAt: string;
 };
 
-export type LocalKeywordSignals = {
+type LocalKeywordSignals = {
   metricsByKey: Map<string, LocalKeywordMetric>;
   rankByKey: Map<string, LocalRankPosition>;
 };

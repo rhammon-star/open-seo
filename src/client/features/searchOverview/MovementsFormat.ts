@@ -13,7 +13,7 @@ import type {
   RankingSubscriptionView,
 } from "./MovementsModel";
 
-export interface MovementsLinkTarget {
+interface MovementsLinkTarget {
   scrollToSection: boolean;
   openPreferences: boolean;
   period?: MovementsPeriod;
@@ -23,7 +23,7 @@ export interface MovementsLinkTarget {
   search?: string;
 }
 
-export interface SubscriptionStatusSummary {
+interface SubscriptionStatusSummary {
   tone: "active" | "inactive" | "unverified";
   label: string;
   detail: string;

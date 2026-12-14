@@ -30,7 +30,7 @@ import {
   type TrendGranularity,
 } from "./TrendsShared";
 
-export type TrafficTrendPoint = {
+type TrafficTrendPoint = {
   date: string;
   organic: number | null;
   paid: number | null;

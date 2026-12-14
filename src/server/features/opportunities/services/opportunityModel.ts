@@ -18,7 +18,6 @@ export {
   productFromUrl,
   scoreOpportunity,
   sortOpportunities,
-  type OpportunityCandidate,
 } from "@/server/features/opportunities/services/opportunityScoring";
 
 const CONSOLIDATE_CLASSIFICATIONS = new Set([
@@ -32,12 +31,12 @@ const ACTION_PRECEDENCE: Record<OpportunityAction, number> = {
   create: 1,
 };
 
-export type LocalKeywordMetricLookup = Map<
+type LocalKeywordMetricLookup = Map<
   string,
   { searchVolume: number | null; keywordDifficulty: number | null }
 >;
 
-export type LocalRankLookup = Map<
+type LocalRankLookup = Map<
   string,
   { position: number; url: string | null; checkedAt: string }
 >;
