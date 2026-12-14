@@ -5,7 +5,9 @@ import { toast } from "sonner";
 import { Button } from "@/client/components/ui/button";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { generateAiVisibilityReport } from "@/serverFunctions/ai-visibility";
-import { Info } from "lucide-react";
+import { Download, Info } from "lucide-react";
+import { downloadFile } from "@/client/lib/download";
+import { buildAiShareCsv } from "./aiVisibilityCsv";
 import { SegmentedToggle } from "@/client/components/SegmentedToggle";
 import { Skeleton } from "@/client/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/client/components/ui/alert";
@@ -77,6 +79,22 @@ export function ShareOfVoice({ projectId }: { projectId: string }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-medium">Participação nas respostas</h2>
           <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!share || share.total.answers === 0}
+              onClick={() =>
+                share &&
+                downloadFile(
+                  buildAiShareCsv(share),
+                  `participacao-ia-${share.groupBy}-${share.days}d-${share.end}.csv`,
+                  "text/csv",
+                )
+              }
+            >
+              <Download />
+              Exportar CSV
+            </Button>
             <Button
               size="sm"
               variant="outline"

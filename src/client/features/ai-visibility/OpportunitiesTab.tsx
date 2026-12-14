@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { Download } from "lucide-react";
 import { toast } from "sonner";
 import { SafeExternalLink } from "@/client/components/SafeExternalLink";
 import { SegmentedToggle } from "@/client/components/SegmentedToggle";
@@ -16,6 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/client/components/ui/table";
+import { downloadFile } from "@/client/lib/download";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { planAiVisibilityOpportunity } from "@/serverFunctions/ai-visibility";
 import type {
@@ -29,6 +31,7 @@ import {
   aiVisibilityKey,
   DEFAULT_AI_TREND_DAYS,
 } from "./shared";
+import { buildAiOpportunitiesCsv } from "./aiVisibilityCsv";
 
 const periods = [
   { value: "7", icon: null, label: "7d" },
@@ -40,6 +43,7 @@ const periods = [
 export function OpportunitiesTab({ projectId }: { projectId: string }) {
   const [days, setDays] = useState(DEFAULT_AI_TREND_DAYS);
   const query = useQuery(aiOpportunitiesQueryOptions(projectId, days));
+  const data = query.data;
   return (
     <>
       <DataTableToolbar>
@@ -51,6 +55,22 @@ export function OpportunitiesTab({ projectId }: { projectId: string }) {
             setDays(next === "90" ? 90 : next === "7" ? 7 : 28)
           }
         />
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!data?.rows.length}
+          onClick={() =>
+            data &&
+            downloadFile(
+              buildAiOpportunitiesCsv(data),
+              `oportunidades-ia-${data.days}d-${data.end}.csv`,
+              "text/csv",
+            )
+          }
+        >
+          <Download />
+          Exportar CSV
+        </Button>
       </DataTableToolbar>
       {query.isError ? (
         <AiQueryError
