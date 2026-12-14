@@ -10,6 +10,8 @@ import {
   type PostedAiTrackingTask,
 } from "@/server/lib/dataforseo/ai-tracking";
 import { dataforseoPricing } from "@/server/lib/dataforseo/pricing";
+import { withProviderBudget } from "@/server/features/provider-budget/providerBudget";
+import { dataforseoBudgetCost } from "@/server/features/provider-budget/dataforseoFailureCost";
 import { isHostedServerAuthMode } from "@/server/lib/runtime-env";
 import { creditsForProviderUsd } from "@/shared/billing";
 
@@ -36,7 +38,15 @@ export async function postAiTrackingTasksOnHold(
   input: Parameters<typeof postAiTrackingTasks>[0],
 ): Promise<{ tasks: PostedAiTrackingTask[]; hold: AiTrackingHold | null }> {
   if (!(await isHostedServerAuthMode())) {
-    return { tasks: (await postAiTrackingTasks(input)).data, hold: null };
+    // Self-hosted: no credits, only the operator's spend cap. Over the cap,
+    // RATE_LIMITED is thrown before anything is posted.
+    const response = await withProviderBudget(
+      "dataforseo",
+      dataforseoPricing.aiSearch.trackingTaskPost(input),
+      () => postAiTrackingTasks(input),
+      dataforseoBudgetCost,
+    );
+    return { tasks: response.data, hold: null };
   }
   const billingCustomer = await getOrCreateOrganizationCustomer(customer);
   // One call gets one hold, or INSUFFICIENT_CREDITS.

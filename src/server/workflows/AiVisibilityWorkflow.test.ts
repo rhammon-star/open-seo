@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
   sleep: vi.fn(),
   sleepUntil: vi.fn(),
   steps: vi.fn(),
+  statuses: vi.fn(),
+  updateTracker: vi.fn(),
 }));
 vi.mock("cloudflare:workers", () => ({ WorkflowEntrypoint: vi.fn(), env: {} }));
 vi.mock("@/server/features/ai-visibility/services/aiResearchKeywords", () => ({
@@ -36,6 +38,16 @@ vi.mock(
   () => ({
     finalizeAiRun: mocks.finalize,
     markAiRunFailed: mocks.markFailed,
+  }),
+);
+vi.mock(
+  "@/server/features/ai-visibility/repositories/AiVisibilityRepository",
+  () => ({
+    AiVisibilityRepository: {
+      getObservationStatuses: mocks.statuses,
+      getRunInternal: async () => ({ trackerId: "tracker" }),
+      updateTracker: mocks.updateTracker,
+    },
   }),
 );
 vi.mock("@/server/features/ai-visibility/services/aiVisibilityBilling", () => ({
@@ -91,6 +103,7 @@ beforeEach(() => {
   mocks.post.mockResolvedValue({ pending: [task], hold });
   mocks.collect.mockResolvedValue({ pending: [], retry: [] });
   mocks.late.mockResolvedValue([]);
+  mocks.statuses.mockResolvedValue([]);
 });
 
 describe("AI visibility workflow", () => {
@@ -112,6 +125,17 @@ describe("AI visibility workflow", () => {
       hold,
     ]);
     expect(mocks.finalize).toHaveBeenCalledExactlyOnceWith("run");
+  });
+
+  it("records the spend cap on the tracker when a post was refused over budget", async () => {
+    mocks.post.mockResolvedValue({ pending: [], hold: null });
+    mocks.statuses.mockResolvedValue([
+      { runId: "run", status: "failed", error: "RATE_LIMITED" },
+    ]);
+    await execute();
+    expect(mocks.updateTracker).toHaveBeenCalledExactlyOnceWith("tracker", {
+      lastSkipReason: "RATE_LIMITED",
+    });
   });
 
   it("polls the bare task list an older deploy's post step saved, with no hold to settle", async () => {

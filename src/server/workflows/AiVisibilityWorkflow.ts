@@ -22,10 +22,25 @@ import {
   settleAiRun,
   type AiPostedHold,
 } from "@/server/features/ai-visibility/services/aiVisibilityBilling";
+import { AiVisibilityRepository } from "@/server/features/ai-visibility/repositories/AiVisibilityRepository";
 import { runAiResearchSetup } from "@/server/features/ai-visibility/services/aiResearchKeywords";
 import type { BillingCustomerContext } from "@/server/billing/subscription";
 import { AI_TRACKING_HOLD_TTL_MS } from "@/server/lib/dataforseo";
 import { describeError } from "@/server/lib/errors";
+
+/**
+ * Self-hosted spend cap: when task_post was refused over budget, its answers
+ * failed as RATE_LIMITED and the tracker says so instead of a generic failure.
+ */
+async function recordBudgetSkip(runId: string) {
+  const rows = await AiVisibilityRepository.getObservationStatuses([runId]);
+  if (!rows.some((row) => row.error === "RATE_LIMITED")) return;
+  const run = await AiVisibilityRepository.getRunInternal(runId);
+  if (run)
+    await AiVisibilityRepository.updateTracker(run.trackerId, {
+      lastSkipReason: "RATE_LIMITED",
+    });
+}
 
 // One binding serves answer collection runs and the one-time research setup,
 // so setup needs no new workflow infrastructure.
@@ -253,6 +268,7 @@ export class AiVisibilityWorkflow extends WorkflowEntrypoint<
     try {
       finishedAt = await pgStep(step, "finalize", FREE_STEP, async () => {
         await finalizeAiRun(runId);
+        await recordBudgetSkip(runId);
         return Date.now();
       });
     } catch (error) {
