@@ -9,6 +9,10 @@ import {
   setProjectWebsite,
   updateProject,
 } from "@/server/features/projects/services/projects";
+import {
+  listNonCommercialPaths,
+  setNonCommercialPaths,
+} from "@/server/features/projects/services/nonCommercialPaths";
 import { deleteArchivedProject } from "@/server/features/projects/services/deleteProject";
 
 export const ProjectService = {
@@ -22,4 +26,6 @@ export const ProjectService = {
   deleteArchivedProject,
   listArchivedProjects,
   getProjectForOrganization,
+  listNonCommercialPaths,
+  setNonCommercialPaths,
 } as const;

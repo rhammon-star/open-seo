@@ -143,6 +143,7 @@ export const {
   projectContextSections,
   projectCompetitors,
   projectKeyPages,
+  projectNonCommercialPaths,
   projectResearchLog,
   reports,
   reportTemplates,

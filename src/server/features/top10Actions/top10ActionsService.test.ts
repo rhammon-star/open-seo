@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AiVisibilityRepository as aiRepo } from "@/server/features/ai-visibility/repositories/AiVisibilityRepository";
 import { projectAiConfiguration } from "@/server/features/ai-visibility/services/aiVisibilityConfiguration";
+import { setNonCommercialPaths } from "@/server/features/projects/services/nonCommercialPaths";
 import { GscService } from "@/server/features/gsc/services/GscService";
 import type { GscSearchAnalyticsRow } from "@/server/lib/gscClient";
 import { GscNotConnectedError } from "@/server/lib/gscErrors";
@@ -232,5 +233,38 @@ describe("weekly Top 10 actions", () => {
     const weekly = await load();
     expect(weekly.groups[0]?.actions).toHaveLength(5);
     expect(weekly.groups[0]?.actions[0]?.query).toBe("jaleco a");
+  });
+
+  it("never treats pages under the project's non-commercial paths as commercial", async () => {
+    const saved = await setNonCommercialPaths("project", [
+      "https://jaleca.com.br/CID",
+      "/cid-*/",
+    ]);
+    expect(saved).toEqual(["/cid-*/", "/cid/"]);
+    vi.mocked(GscService.getPerformance).mockResolvedValue({
+      siteUrl: "sc-domain:jaleca.com.br",
+      connectedBy: null,
+      request: { startDate: "", endDate: "" },
+      rows: [
+        gscRow("cid 10 m76", "https://jaleca.com.br/cid-10/m76", 12, 100),
+        gscRow("cid 09 x", "https://jaleca.com.br/cid-09/x", 12, 100),
+        gscRow(
+          "jaleco feminino branco",
+          "https://jaleca.com.br/cidade/jaleco-fortaleza",
+          12,
+          100,
+        ),
+      ],
+    });
+    const actions = (await load()).groups.flatMap((group) => group.actions);
+    const commercial = (query: string) =>
+      actions.find((a) => a.query === query)?.commercial;
+    expect(commercial("cid 10 m76")).toBe(false);
+    expect(commercial("cid 09 x")).toBe(false);
+    expect(commercial("jaleco feminino branco")).toBe(true);
+    const noCid = actions.find((a) => a.query === "cid 10 m76");
+    const cidade = actions.find((a) => a.query === "jaleco feminino branco");
+    // Same position, demand and page: the only difference is the 15 points.
+    expect((cidade?.priority ?? 0) - (noCid?.priority ?? 0)).toBe(15);
   });
 });
