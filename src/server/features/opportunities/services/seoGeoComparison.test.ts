@@ -197,6 +197,32 @@ describe("SEO × GEO comparison", () => {
     );
   });
 
+  it("filters Search Console by the project country", async () => {
+    await SeoGeoService.getSeoGeoComparison({ context, days: 28 });
+    expect(GscService.getPerformance).toHaveBeenCalledWith(
+      expect.objectContaining({
+        filters: [
+          { dimension: "country", operator: "equals", expression: "usa" },
+        ],
+      }),
+    );
+  });
+
+  it("matches a prompt by intent despite plural, accents and word order", async () => {
+    vi.mocked(OpportunitiesService.getOpportunities).mockResolvedValue({
+      ...(await OpportunitiesService.getOpportunities({ context, limit: 30 })),
+      items: [item("jalecos femininos brancos", null)],
+    });
+    await seedAnswers([
+      { text: "Qual jaleco branco feminino comprar?", cited: [] },
+    ]);
+    const result = await SeoGeoService.getSeoGeoComparison({
+      context,
+      days: 28,
+    });
+    expect(result.rows[0]?.ai.answers).toBe(1);
+  });
+
   it("marks every row incomparable when AI collects in another market", async () => {
     await seedAnswers([
       { text: "Best rank tracker?", cited: ["https://openseo.so/rank"] },

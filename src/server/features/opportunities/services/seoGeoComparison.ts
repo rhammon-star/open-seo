@@ -9,8 +9,12 @@ import { normalizeUrlForMatch } from "@/server/features/opportunities/services/o
 import { GscNotConnectedError } from "@/server/lib/gscErrors";
 import type { GscSearchAnalyticsRow } from "@/server/lib/gscClient";
 import { aiMarketLabel } from "@/shared/ai-visibility";
-import { normalizeQueryText } from "@/shared/cannibalization";
+import {
+  getGscCountryCode,
+  normalizeQueryText,
+} from "@/shared/cannibalization";
 import { resolveLabsMarket } from "@/shared/keyword-locations";
+import { intentCovers, intentKey } from "@/shared/searchIntent";
 import type {
   OpportunityItem,
   SeoGeoAi,
@@ -41,17 +45,17 @@ const SMALL_AI_SAMPLE = 5;
 const SMALL_GSC_SAMPLE = 10;
 const PROMPT_EVIDENCE_LIMIT = 5;
 
-/** Lowercase words without accents or punctuation, padded for whole-word search. */
-const words = (value: string) =>
-  ` ${normalizeQueryText(value)
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim()} `;
 /** Protocol-free URL key, so http and https citations match the same page. */
 export const pageKey = (url: string | null) =>
   normalizeUrlForMatch(url)?.replace(/^https?:\/\//, "") ?? null;
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
-async function loadGsc(projectId: string, startDate: string, endDate: string) {
+async function loadGsc(
+  projectId: string,
+  startDate: string,
+  endDate: string,
+  country: string | null,
+) {
   try {
     const result = await GscService.getPerformance({
       projectId,
@@ -61,6 +65,9 @@ async function loadGsc(projectId: string, startDate: string, endDate: string) {
       rowLimit: 5000,
       type: "web",
       dataState: "all",
+      filters: country
+        ? [{ dimension: "country", operator: "equals", expression: country }]
+        : undefined,
     });
     return { status: "ready" as const, rows: result.rows };
   } catch (error) {
@@ -171,12 +178,13 @@ async function getSeoGeoComparison(input: {
     until: until.toISOString(),
   };
   const projectMarket = resolveLabsMarket({}, context.project);
+  const gscCountry = getGscCountryCode(projectMarket.locationCode);
   const [report, gsc, answers, brands, sources, aiMarket] = await Promise.all([
     OpportunitiesService.getOpportunities({
       context,
       limit: input.limit ?? 30,
     }),
-    loadGsc(projectId, startDate, endDate),
+    loadGsc(projectId, startDate, endDate, gscCountry),
     SeoGeoRepository.listAiAnswers(scope),
     SeoGeoRepository.listAiBrands(scope),
     SeoGeoRepository.listAiSources(scope),
@@ -188,15 +196,14 @@ async function getSeoGeoComparison(input: {
       aiMarket.languageCode === projectMarket.languageCode);
   const brandsByAnswer = groupByProp(brands, "observationId");
   const sourcesByAnswer = groupByProp(sources, "observationId");
-  const answerWords = answers.map((answer) => ({
+  const answerKeys = answers.map((answer) => ({
     ...answer,
-    text: words(answer.promptText),
-    topic: words(answer.topic),
+    topicKey: intentKey(answer.topic),
   }));
 
   const rows = report.items.map((item): SeoGeoRow => {
     const organic = gsc.status === "ready" ? organicFor(item, gsc.rows) : null;
-    const terms = [item.keyword, ...item.relatedKeywords].map(words);
+    const terms = [item.keyword, ...item.relatedKeywords];
     const target = pageKey(item.suggestedUrl);
     const ai: SeoGeoAi = {
       answers: 0,
@@ -206,10 +213,12 @@ async function getSeoGeoComparison(input: {
       competitorOnly: 0,
       promptIds: [],
     };
-    for (const answer of answerWords) {
+    for (const answer of answerKeys) {
       if (
         !terms.some(
-          (term) => answer.text.includes(term) || answer.topic === term,
+          (term) =>
+            intentCovers(answer.promptText, term) ||
+            answer.topicKey === intentKey(term),
         )
       )
         continue;
@@ -268,8 +277,10 @@ async function getSeoGeoComparison(input: {
   });
 
   const limitations = [
-    "O Search Console soma todos os países e dispositivos; a IA cobre só o mercado do monitoramento.",
-    "Um prompt conta para o termo quando o texto ou o tema contém o termo inteiro.",
+    gscCountry
+      ? `O Search Console é filtrado pelo país do projeto (${aiMarketLabel(projectMarket)}) e soma todos os dispositivos.`
+      : `O país do projeto (${aiMarketLabel(projectMarket)}) não tem código no Search Console: o lado orgânico soma todos os países.`,
+    "Um prompt conta para o termo quando o texto ou o tema contém todas as palavras do termo, ignorando plural, acento, caixa e ordem.",
   ];
   if (gsc.status === "not_connected")
     limitations.push(
