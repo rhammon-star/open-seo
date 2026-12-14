@@ -96,6 +96,13 @@ describe("crawlPage", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("leaves the page for the next chunk when the invocation is out of subrequests", async () => {
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(
+      new Error("Too many subrequests by single Worker invocation."),
+    );
+    expect(await crawl()).toBeNull();
+  });
+
   it("does not retry a 403 — bot protection is not a speed limit", async () => {
     const fetchMock = stubFetch({ status: 403 });
 

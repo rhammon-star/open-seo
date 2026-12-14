@@ -27,7 +27,10 @@ import type { CrawlerAccess } from "@/shared/crawler-access";
 import { pgStep } from "@/server/workflows/pgStep";
 import { CRAWL_CHUNK_STEP } from "@/server/workflows/auditStepConfigs";
 import { getContextFetch } from "@/server/lib/provider-access";
-import { isHostedServerAuthMode } from "@/server/lib/runtime-env";
+import {
+  getOptionalEnvValue,
+  isHostedServerAuthMode,
+} from "@/server/lib/runtime-env";
 
 /**
  * The crawl runs in chunks: each chunk is one durable step that leases up to
@@ -38,6 +41,31 @@ import { isHostedServerAuthMode } from "@/server/lib/runtime-env";
  * workflow heap stays O(one batch).
  */
 const CHUNK_TARGET_PAGES = 200;
+/**
+ * Each chunk step is its own Worker invocation, and the Workers Free plan
+ * allows 50 subrequests per invocation: past that every fetch in the chunk
+ * fails. Self-hosted audits size chunks to this budget, leaving headroom for
+ * the scratchpad and database calls; AUDIT_CHUNK_SUBREQUEST_BUDGET raises it
+ * on a paid plan. Hosted runs on a paid plan and keeps CHUNK_TARGET_PAGES.
+ */
+const SELF_HOST_CHUNK_SUBREQUESTS = 40;
+/** A rendered page can cost a direct fetch, a Browser Run call and Context. */
+const RENDERED_PAGE_SUBREQUESTS = 3;
+
+async function chunkPageLimit(renderJavaScript: boolean): Promise<number> {
+  const configured = Number(
+    await getOptionalEnvValue("AUDIT_CHUNK_SUBREQUEST_BUDGET"),
+  );
+  const budget =
+    configured > 0
+      ? configured
+      : (await isHostedServerAuthMode())
+        ? Infinity
+        : SELF_HOST_CHUNK_SUBREQUESTS;
+  const perPage = renderJavaScript ? RENDERED_PAGE_SUBREQUESTS : 1;
+  return Math.max(1, Math.floor(budget / perPage));
+}
+
 /** Stop launching new fetches after this long; leftover leases are released. */
 const CHUNK_SOFT_DEADLINE_MS = 90_000;
 /**
@@ -197,6 +225,7 @@ async function runCrawlChunk(
 
   const claimLimit = Math.min(
     CHUNK_TARGET_PAGES,
+    await chunkPageLimit(Boolean(input.renderJavaScript)),
     maxPages - input.attemptedBefore,
   );
   const { urls: claimed, isRetry } = await scratchpad.claimChunk(
