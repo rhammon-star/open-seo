@@ -210,8 +210,16 @@ export async function crawlPage(
         // The renderer can be challenged where the direct fetch was not.
         fetchClass = classifyFetch(statusCode, false, body.slice(0, 4_000));
       } catch (error) {
+        // A readable page the renderers could not load is still analyzed
+        // from the direct HTML already in hand; the shell check below flags
+        // it when that HTML is only a loading shell.
+        if (!challenged && !throttled) {
+          console.warn(
+            `Rendering failed for ${url}, using direct HTML:`,
+            error,
+          );
+        }
         // A challenge that neither renderer passed stays blocked.
-        if (!challenged && !throttled) throw error;
         // A throttled page neither renderer read is given up on as rate
         // limited, which pauses or stops the crawl like any other refusal.
         if (throttled) {

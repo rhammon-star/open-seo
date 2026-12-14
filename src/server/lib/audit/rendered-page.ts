@@ -90,6 +90,8 @@ async function renderWithCloudflare(
       },
     });
     if (!response.ok) {
+      // Only the status: a 429 here is Browser Run's own rate limit.
+      console.warn("site_audit:render_http", { status: response.status });
       await response.body?.cancel();
       return null;
     }
