@@ -300,3 +300,69 @@ export const aiPromptResearchOutput = z.looseObject({
     }),
   ),
 });
+
+const shareBrand = z.looseObject({
+  name: text,
+  domain: text,
+  own: flag,
+  mentions: count,
+  citations: count,
+  presenceRate: rate,
+  citationRate: rate,
+  mentionShare: rate,
+  citationShare: rate,
+});
+const shareGroup = z.looseObject({
+  key: text,
+  label: text,
+  answers: count,
+  noAnswer: count,
+  failed: count,
+  totalMentions: count,
+  totalCitations: count,
+  brands: z.array(shareBrand),
+});
+export const aiShareOutput = z.looseObject({
+  days: count,
+  groupBy: z.enum(["engine", "topic", "market"]),
+  start: text,
+  end: text,
+  total: shareGroup,
+  groups: z.array(shareGroup),
+});
+export const aiOpportunitiesOutput = z.looseObject({
+  days: count,
+  answered: count,
+  totalCount: count,
+  topics: z.array(
+    z.looseObject({ topic: text, prompts: count, answers: count }),
+  ),
+  rows: z.array(
+    z.looseObject({
+      promptId: text,
+      promptText: text,
+      topic: text,
+      answers: count,
+      answered: count,
+      engines: z.array(engine),
+      action: z.enum(["create", "update"]),
+      targetUrl: nullableText,
+      sources: z.array(
+        z.looseObject({
+          url: text,
+          domain: text,
+          brand: text,
+          answers: count,
+        }),
+      ),
+      plannedTopic: z
+        .looseObject({ savedKeywordId: text, keyword: text })
+        .nullable(),
+    }),
+  ),
+});
+export const aiReportOutput = z.looseObject({
+  reportId: text,
+  title: text,
+  created: flag,
+});

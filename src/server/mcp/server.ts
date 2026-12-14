@@ -15,6 +15,11 @@ import {
   exportAiVisibilityDataTool,
 } from "@/server/mcp/tools/ai-visibility-tools";
 import {
+  getAiVisibilityShareTool,
+  getAiCitationOpportunitiesTool,
+  generateAiVisibilityReportTool,
+} from "@/server/mcp/tools/ai-visibility-insight-tools";
+import {
   type CallToolResult,
   McpServer,
   type StandardSchemaWithJSON,
@@ -278,6 +283,9 @@ export function registerOpenSeoTools(
   register(getAiVisibilitySourcesTool);
   register(getAiVisibilityTrendTool);
   register(exportAiVisibilityDataTool);
+  register(getAiVisibilityShareTool);
+  register(getAiCitationOpportunitiesTool);
+  register(generateAiVisibilityReportTool);
   register(createRankTrackerTool);
   register(getRankTrackerTool);
   register(getRankHistoryTool);
