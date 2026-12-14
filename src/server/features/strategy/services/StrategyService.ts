@@ -19,7 +19,7 @@ import type {
   StrategyPlanResponse,
 } from "@/types/schemas/strategy";
 
-export type StrategyProjectScopeContext = {
+type StrategyProjectScopeContext = {
   organizationId: string;
   projectId: string;
   project: {

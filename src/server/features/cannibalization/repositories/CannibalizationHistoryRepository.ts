@@ -20,7 +20,7 @@ export type CannibalizationCaseSnapshotRow =
   typeof cannibalizationCaseSnapshots.$inferSelect;
 export type NewCannibalizationCaseSnapshotRow =
   typeof cannibalizationCaseSnapshots.$inferInsert;
-export type CannibalizationSnapshotUrlRow =
+type CannibalizationSnapshotUrlRow =
   typeof cannibalizationSnapshotUrls.$inferSelect;
 export type NewCannibalizationSnapshotUrlRow =
   typeof cannibalizationSnapshotUrls.$inferInsert;
@@ -146,7 +146,7 @@ async function getReviewsByCaseId(
     .orderBy(desc(cannibalizationCaseReviews.reviewedAt));
 }
 
-export type PersistSyncedWindowInput = {
+type PersistSyncedWindowInput = {
   caseUpserts: NewCannibalizationCaseRow[];
   deactivatedCaseIds: string[];
   caseUrlUpserts: NewCannibalizationCaseUrlRow[];

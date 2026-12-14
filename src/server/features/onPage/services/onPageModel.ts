@@ -3,14 +3,14 @@ import { domainsMatch, tokenizeTopicText } from "@/shared/personalDifficulty";
 import type { PersonalDifficultySerpItem } from "@/types/schemas/personalDifficulty";
 import type { OnPageRecommendation } from "@/types/schemas/onPage";
 
-export type OnPagePageSignals = {
+type OnPagePageSignals = {
   title: string | null;
   h1Count: number;
   wordCount: number;
   internalLinkCount: number;
 };
 
-export type OnPageOwnBacklinks = {
+type OnPageOwnBacklinks = {
   referringDomains: number | null;
   backlinks: number | null;
 } | null;

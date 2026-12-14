@@ -1,3 +1,4 @@
+import { sort } from "remeda";
 import { useQuery } from "@tanstack/react-query";
 import { QueryState } from "@/client/components/QueryState";
 import { Badge } from "@/client/components/ui/badge";
@@ -63,7 +64,8 @@ export function AiAuditPanel({
           errorFallback="Falha ao carregar a auditoria de acesso de IA"
         >
           {(data) => {
-            const findings = [...data.findings].sort(
+            const findings = sort(
+              data.findings,
               (a, b) =>
                 VERDICT_ORDER.indexOf(a.verdict) -
                 VERDICT_ORDER.indexOf(b.verdict),

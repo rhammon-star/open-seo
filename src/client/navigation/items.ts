@@ -7,6 +7,7 @@ import {
   FileText,
   Globe,
   LayoutDashboard,
+  ListChecks,
   Link2,
   MapPin,
   MessageSquare,
@@ -44,6 +45,11 @@ const projectNavItems = [
     to: "/p/$projectId/local-seo" as const,
     label: "SEO local",
     icon: MapPin,
+  },
+  {
+    to: "/p/$projectId/top10" as const,
+    label: "Ações da semana",
+    icon: ListChecks,
   },
   {
     to: "/p/$projectId/search-performance" as const,
@@ -149,6 +155,7 @@ export function getProjectNavGroups(projectId: string) {
     {
       label: "Meu site",
       items: [
+        byPath("/p/$projectId/top10"),
         byPath("/p/$projectId/search-performance"),
         byPath("/p/$projectId/rank-tracking"),
         byPath("/p/$projectId/local-seo"),

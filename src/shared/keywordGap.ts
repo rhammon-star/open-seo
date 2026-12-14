@@ -1,19 +1,11 @@
 import { parse } from "tldts";
 import type {
-  KeywordGapCategory,
   KeywordGapCellStatus,
   KeywordGapDevice,
   KeywordGapFilter,
   KeywordGapSampleStatus,
   KeywordGapSource,
 } from "@/types/schemas/keywordGap";
-
-export const GAP_CATEGORY_LABELS: Record<KeywordGapCategory, string> = {
-  missing: "Ausentes",
-  weak: "Fracos (≥5 pos.)",
-  shared: "Compartilhados",
-  exclusive: "Exclusivos",
-};
 
 export const GAP_FILTER_LABELS: Record<KeywordGapFilter, string> = {
   all: "Todas as lacunas",

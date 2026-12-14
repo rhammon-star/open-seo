@@ -31,7 +31,7 @@ export type BandKey =
   | "top51to100"
   | "over20";
 
-export type BandDefinition = SeriesMeta & {
+type BandDefinition = SeriesMeta & {
   key: BandKey;
   minRank: number;
 };

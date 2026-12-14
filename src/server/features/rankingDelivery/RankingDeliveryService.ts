@@ -25,13 +25,11 @@ const baseUrlSchema = z
     message: "BETTER_AUTH_URL must be a safe http(s) origin",
   });
 
-export type RankingDeliveryRunOptions = {
+type RankingDeliveryRunOptions = {
   now?: Date;
   transport?: RankingEmailTransport;
   baseUrl?: string | null;
 };
-
-export type { RankingDeliveryRunSummary };
 
 function createEmptySummary(
   status: "ok" | "unconfigured",

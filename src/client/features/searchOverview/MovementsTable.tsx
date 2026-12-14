@@ -51,7 +51,7 @@ import {
 
 const EMPTY_CONFIGS: RankTrackingConfig[] = [];
 
-export interface MovementsTableProps {
+interface MovementsTableProps {
   projectId: string;
   initialPeriod?: MovementsPeriod;
   initialDevice?: MovementsDevice;

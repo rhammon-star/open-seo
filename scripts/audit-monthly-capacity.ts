@@ -2,8 +2,8 @@
  * Synthetic monthly capacity run for site audits. Local only: no network,
  * no paid APIs, no hosted services.
  *
- *   npx tsx benchmarks/audit/monthly-capacity.ts --lotes 10
- *   npx tsx benchmarks/audit/monthly-capacity.ts --lotes 30 --crash-at 120
+ *   npx tsx scripts/audit-monthly-capacity.ts --lotes 10
+ *   npx tsx scripts/audit-monthly-capacity.ts --lotes 30 --crash-at 120
  *
  * One lote is one audit of PAID_MAX_AUDIT_PAGES (10k) pages. Measured values
  * come from this machine (CPU work and node:sqlite writes). Crawl and

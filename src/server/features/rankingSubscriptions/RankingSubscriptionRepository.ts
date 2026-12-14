@@ -13,10 +13,6 @@ import type {
   RankingSubscriptionPreferences,
 } from "@/types/schemas/rankingSubscriptions";
 
-export type RankingSubscriptionRow =
-  typeof rankingAlertSubscriptions.$inferSelect;
-export type RankingDeliveryRow = typeof rankingAlertDeliveries.$inferSelect;
-
 async function findForUserProject(userId: string, projectId: string) {
   const [row] = await db
     .select()

@@ -18,7 +18,7 @@ import {
 } from "@/db/schema";
 import type { RecommendationStatus } from "@/types/schemas/opportunities";
 
-export type RecommendationMonthRow =
+type RecommendationMonthRow =
   typeof opportunityRecommendationMonths.$inferSelect;
 export type RecommendationInsert = Omit<
   typeof opportunityRecommendations.$inferInsert,

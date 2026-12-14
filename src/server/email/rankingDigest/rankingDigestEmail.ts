@@ -137,7 +137,7 @@ export type RankingDigestEmailInput = {
   preferencesUrl: string;
 };
 
-export type RankingDigestEmail = {
+type RankingDigestEmail = {
   subject: string;
   text: string;
   html: string;

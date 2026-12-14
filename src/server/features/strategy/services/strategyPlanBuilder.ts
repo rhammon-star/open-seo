@@ -28,7 +28,7 @@ import type {
   StrategyPlanResponse,
 } from "@/types/schemas/strategy";
 
-export type SavedKeywordEntry = {
+type SavedKeywordEntry = {
   row: { id: string; keyword: string; locationCode: number; languageCode: string };
   metric: {
     searchVolume: number | null;
@@ -38,7 +38,7 @@ export type SavedKeywordEntry = {
   tags: StrategyKeywordTag[];
 };
 
-export type BuildStrategyPlanInput = {
+type BuildStrategyPlanInput = {
   projectId: string;
   projectName: string | null;
   projectDomain: string | null;

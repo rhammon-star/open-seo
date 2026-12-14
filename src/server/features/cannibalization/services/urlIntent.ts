@@ -297,7 +297,7 @@ export function describeDuplicationSignals(urls: string[]): string[] {
   return reasons;
 }
 
-export type UrlIntentInspection = {
+type UrlIntentInspection = {
   normalizedUrl: string;
   pageRole: CannibalizationPageRole;
   variantAttributes: {

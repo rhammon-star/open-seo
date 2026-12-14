@@ -15,7 +15,7 @@ const percentFormat = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 1,
 });
 
-export type OverlappingSerpFeature = {
+type OverlappingSerpFeature = {
   key: string;
   label: string;
   count: number | null;

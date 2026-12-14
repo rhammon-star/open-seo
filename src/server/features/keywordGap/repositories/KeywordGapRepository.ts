@@ -34,7 +34,7 @@ const cachedRankedKeywordsSchema = z.object({
   ),
 });
 
-export type CachedRankedKeywordsPayload = z.infer<
+type CachedRankedKeywordsPayload = z.infer<
   typeof cachedRankedKeywordsSchema
 >;
 

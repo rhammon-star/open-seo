@@ -135,8 +135,6 @@ export const savedKeywordsSearchSchema = z.object({
     .catch(undefined),
 });
 
-export type SavedKeywordsSearch = z.infer<typeof savedKeywordsSearchSchema>;
-
 export const exportSavedKeywordsSchema = getSavedKeywordsSchema.omit({
   page: true,
   pageSize: true,

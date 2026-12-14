@@ -5,7 +5,6 @@ import type {
   RankingMovementsResult,
   RankingUrlGroup,
 } from "@/server/features/rankingDigest/services/rankingMovementsModel";
-import type { getRankingMovements } from "@/serverFunctions/rankingDigest";
 import type { getRankingSubscription } from "@/serverFunctions/rankingSubscriptions";
 import type { RankTrackingConfig } from "@/types/schemas/rank-tracking";
 
@@ -46,13 +45,10 @@ export type TransitionFilter = z.infer<typeof transitionFilterSchema>;
 export const minChangeFilterSchema = z.enum(["0", "2", "3", "5", "10"]);
 export type MinChangeFilter = z.infer<typeof minChangeFilterSchema>;
 
-export type RankingMovementsResponse = Awaited<
-  ReturnType<typeof getRankingMovements>
->;
 export type RankingSubscriptionView = Awaited<
   ReturnType<typeof getRankingSubscription>
 >;
-export type RankingMovementItem = RankingUrlGroup["movements"][number];
+type RankingMovementItem = RankingUrlGroup["movements"][number];
 
 export interface TopTransitions {
   enteredTop3: boolean;
@@ -113,7 +109,7 @@ export function resolveEffectiveDevice(
   return requested;
 }
 
-export function classifyTopTransitions(
+function classifyTopTransitions(
   movement: Pick<
     RankingMovementItem,
     "kind" | "previousPosition" | "currentPosition"

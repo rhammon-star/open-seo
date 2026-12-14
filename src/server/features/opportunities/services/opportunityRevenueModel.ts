@@ -15,13 +15,13 @@ import type {
   OpportunityRevenueRange,
 } from "@/types/schemas/opportunities";
 
-export type Ga4PageAggregate = {
+type Ga4PageAggregate = {
   sessions: number;
   transactions: number;
   purchaseRevenue: number;
 };
 
-export type GscQueryPageEntry = {
+type GscQueryPageEntry = {
   queryNorm: string;
   clicks: number;
   impressions: number;

@@ -50,7 +50,7 @@ export const COMPETITOR_SOURCE_LABELS: Record<CompetitorSeriesSource, string> =
     unknown: "Desconhecida",
   };
 
-export type CompetitorCollectionState = "empty" | "single" | "ready";
+type CompetitorCollectionState = "empty" | "single" | "ready";
 
 export type CompetitorChangeSummary = {
   total: number;

@@ -41,16 +41,7 @@ import {
 } from "./TrendsShared";
 
 export { TrendsAiLines } from "./TrendsAi";
-export {
-  TrendsTrafficLines,
-  type TrafficTrendPoint,
-} from "./TrendsTraffic";
-export type {
-  RankBandMode,
-  RankBandTrendPoint,
-  SerpFeatureTrendPoint,
-} from "./TrendsRankModel";
-export type { TrendAnnotation, TrendGranularity } from "./TrendsShared";
+export { TrendsTrafficLines } from "./TrendsTraffic";
 
 const MODE_OPTIONS: Array<{
   value: RankBandMode;

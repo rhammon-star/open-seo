@@ -21,7 +21,7 @@ export const COMPETITOR_SERIES_STATUSES = [
 export type CompetitorSeriesStatus =
   (typeof COMPETITOR_SERIES_STATUSES)[number];
 
-export const COMPETITOR_CHANGE_KINDS = [
+const COMPETITOR_CHANGE_KINDS = [
   "entered",
   "exited",
   "moved",

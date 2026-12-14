@@ -6,7 +6,7 @@ import robotsParser from "robots-parser";
  * be cited by an AI engine, only whether the engine can reach and read it.
  */
 
-export const AI_AGENTS = [
+const AI_AGENTS = [
   { agent: "GPTBot", owner: "OpenAI (treinamento)" },
   { agent: "OAI-SearchBot", owner: "OpenAI (busca do ChatGPT)" },
   { agent: "ChatGPT-User", owner: "OpenAI (acesso sob demanda)" },
@@ -32,7 +32,7 @@ export type AiAuditVerdict =
   | "falha"
   | "sem_evidencia";
 
-export type AiAuditFinding = {
+type AiAuditFinding = {
   agent: string;
   url: string;
   check:
@@ -52,7 +52,7 @@ export type RobotsFetch =
   | { kind: "missing" } // 4xx: RFC 9309 treats it as "allow all"
   | { kind: "error"; detail: string }; // 5xx, redirect or network failure
 
-export type AiAuditPage = {
+type AiAuditPage = {
   url: string;
   statusCode: number | null;
   isIndexable: boolean | null;
@@ -267,13 +267,14 @@ export function analyzePagesForAi(pages: AiAuditPage[]): AiAuditFinding[] {
   return findings;
 }
 
+const normUrl = (u: URL) =>
+  `${u.protocol}//${u.host}${u.pathname.replace(/\/$/, "")}${u.search}`;
+
 function sameUrl(a: string, b: string): boolean {
   try {
     const ua = new URL(a);
     const ub = new URL(b, ua);
-    const norm = (u: URL) =>
-      `${u.protocol}//${u.host}${u.pathname.replace(/\/$/, "")}${u.search}`;
-    return norm(ua) === norm(ub);
+    return normUrl(ua) === normUrl(ub);
   } catch {
     return a === b;
   }

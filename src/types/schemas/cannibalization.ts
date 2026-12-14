@@ -139,10 +139,6 @@ export const cannibalizationReportInputSchema = z.object({
   limit: z.number().int().min(1).max(500).default(100),
 });
 
-export type CannibalizationReportInput = z.input<
-  typeof cannibalizationReportInputSchema
->;
-
 export const cannibalizationHistoryListInputSchema = z.object({
   projectId: z.string().uuid(),
   configId: z.string().uuid().optional(),
