@@ -1,4 +1,7 @@
-import type { GscSearchAnalyticsRequest } from "@/server/lib/gscClient";
+import type {
+  GscSearchAnalyticsRequest,
+  GscSearchScope,
+} from "@/server/lib/gscClient";
 
 // Shared option sets — also drive the MCP tool Zod schemas so the two stay in sync.
 export const GSC_DIMENSIONS = [
@@ -64,6 +67,7 @@ export type GscPerformanceInput = {
   startRow?: number;
   type?: GscSearchType;
   dataState?: "all" | "final";
+  scope?: GscSearchScope;
 };
 
 function clamp(value: number, min: number, max: number): number {
@@ -160,6 +164,7 @@ export function buildSearchAnalyticsRequest(
     type: input.type ?? "web",
     dataState: input.dataState ?? "all",
   };
+  if (input.scope) request.scope = input.scope;
   if (input.startRow && input.startRow > 0) {
     request.startRow = input.startRow;
   }

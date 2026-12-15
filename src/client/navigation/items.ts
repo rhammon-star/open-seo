@@ -13,6 +13,7 @@ import {
   MapPin,
   MessageSquare,
   Search,
+  Sparkles,
   TrendingUp,
 } from "lucide-react";
 import { linkOptions } from "@tanstack/react-router";
@@ -61,6 +62,11 @@ const projectNavItems = [
     to: "/p/$projectId/search-performance" as const,
     label: "Insights do GSC",
     icon: GoogleGlyphMuted,
+  },
+  {
+    to: "/p/$projectId/ia-google" as const,
+    label: "IA generativa do Google",
+    icon: Sparkles,
   },
   {
     to: "/p/$projectId/domain" as const,
@@ -156,6 +162,7 @@ export function getProjectNavGroups(projectId: string) {
         byPath("/p/$projectId/ai-visibility/research"),
         byPath("/p/$projectId/prompt-explorer"),
         byPath("/p/$projectId/ai-visibility"),
+        byPath("/p/$projectId/ia-google"),
       ],
     },
     {
