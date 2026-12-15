@@ -4,6 +4,7 @@ import {
   Brain,
   ChartLine,
   ClipboardCheck,
+  ClipboardList,
   FileText,
   Globe,
   LayoutDashboard,
@@ -50,6 +51,11 @@ const projectNavItems = [
     to: "/p/$projectId/top10" as const,
     label: "Ações da semana",
     icon: ListChecks,
+  },
+  {
+    to: "/p/$projectId/plano" as const,
+    label: "Plano de ação",
+    icon: ClipboardList,
   },
   {
     to: "/p/$projectId/search-performance" as const,
