@@ -189,6 +189,7 @@ async function listActionPlan(
     const now = measured.byPage.get(normalizeUrl(row.targetUrl));
     return {
       id: row.id,
+      number: row.number,
       kind: row.kind,
       title: row.title,
       action: row.action,
@@ -241,10 +242,7 @@ async function listActionPlan(
  * position, CTR and clicks as the baseline for the result comparison.
  */
 async function setActionPlanItemStatus(input: ActionPlanSetStatusInput) {
-  const rows = await ActionPlanRepository.getItems(
-    input.projectId,
-    input.itemIds,
-  );
+  const rows = await ActionPlanRepository.getItems(input.projectId, input);
   const now = new Date().toISOString();
   await ActionPlanRepository.updateStatus(
     rows.map((row) => ({
@@ -269,7 +267,7 @@ async function setActionPlanItemStatus(input: ActionPlanSetStatusInput) {
   );
   const list = await listActionPlan({
     projectId: input.projectId,
-    itemIds: input.itemIds,
+    itemIds: rows.map((row) => row.id),
     limit: 100,
     cursor: 0,
   });

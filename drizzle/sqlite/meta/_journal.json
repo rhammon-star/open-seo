@@ -533,6 +533,13 @@
       "when": 1797339788042,
       "tag": "0075_romantic_jimmy_woo",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "6",
+      "when": 1797344902757,
+      "tag": "0076_famous_stature",
+      "breakpoints": true
     }
   ]
 }

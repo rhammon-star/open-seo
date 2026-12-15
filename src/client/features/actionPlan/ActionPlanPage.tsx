@@ -32,6 +32,7 @@ import {
   ACTION_KIND_LABELS,
   ACTION_STATUS_LABELS,
   ActionKindBadge,
+  ActionNumber,
   ActionTargetLink,
 } from "@/client/features/actionPlan/actionPlanShared";
 import {
@@ -131,7 +132,7 @@ export function ActionPlanPage({ projectId }: { projectId: string }) {
         <div>
           <h1 className="text-xl font-semibold">Plano de ação</h1>
           <p className="text-sm text-muted-foreground">
-            Escolha os itens e peça ao Claude para colocá-los na fila.
+            Peça ao Claude pelo número, ex.: coloque o #12 na fila.
           </p>
         </div>
         <Button
@@ -162,7 +163,7 @@ export function ActionPlanPage({ projectId }: { projectId: string }) {
 
       <QueryState
         query={query}
-        loading={<SkeletonTableRows rows={6} columns={7} />}
+        loading={<SkeletonTableRows rows={6} columns={8} />}
         errorFallback="Não foi possível carregar o plano de ação"
       >
         {(plan) => (
@@ -317,6 +318,7 @@ function ItemsTable({
     <Table>
       <TableHeader>
         <TableRow>
+          <TableHead>#</TableHead>
           <TableHead>Tipo</TableHead>
           <TableHead>Página alvo</TableHead>
           <TableHead>O que fazer</TableHead>
@@ -329,6 +331,9 @@ function ItemsTable({
       <TableBody>
         {items.map((item) => (
           <TableRow key={item.id}>
+            <TableCell className="tabular-nums">
+              <ActionNumber number={item.number} />
+            </TableCell>
             <TableCell>
               <ActionKindBadge kind={item.kind} />
             </TableCell>

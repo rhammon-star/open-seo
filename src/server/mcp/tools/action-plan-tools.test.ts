@@ -28,6 +28,7 @@ vi.mock("@/server/features/actionPlan/actionPlanService", () => ({
 const context = makeToolContext();
 const item = {
   id: "item_1",
+  number: 1,
   kind: "search_ctr",
   title: "Improve title",
   action: "Rewrite the title",
@@ -95,6 +96,16 @@ describe("action plan tools", () => {
       status: "queued",
       queuedRef: "task_9",
     });
+  });
+
+  it("accepts item numbers instead of ids", async () => {
+    await setActionPlanStatusTool.handler(
+      { projectId: "project_1", numbers: [12], status: "queued" },
+      context,
+    );
+    expect(mocks.setStatus).toHaveBeenCalledWith(
+      expect.objectContaining({ projectId: "project_1", numbers: [12] }),
+    );
   });
 
   it("rejects a project outside the caller's organization before touching the plan", async () => {

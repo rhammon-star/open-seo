@@ -34,12 +34,17 @@ export const actionPlanRefreshInputSchema = z.object({
   projectId: z.string().min(1),
 });
 
-export const actionPlanSetStatusInputSchema = z.object({
+export const actionPlanSetStatusBaseSchema = z.object({
   projectId: z.string().min(1),
-  itemIds: z.array(z.string().min(1)).min(1).max(50),
+  itemIds: z.array(z.string().min(1)).min(1).max(50).optional(),
+  numbers: z.array(z.number().int().min(1)).min(1).max(50).optional(),
   status: z.enum(ACTION_PLAN_STATUSES),
   queuedRef: z.string().trim().max(200).nullish(),
 });
+export const actionPlanSetStatusInputSchema =
+  actionPlanSetStatusBaseSchema.refine((v) => v.itemIds || v.numbers, {
+    message: "Provide itemIds or numbers.",
+  });
 export type ActionPlanSetStatusInput = z.infer<
   typeof actionPlanSetStatusInputSchema
 >;
@@ -71,6 +76,8 @@ export type ActionPlanResultDelta = {
 
 export type ActionPlanItem = {
   id: string;
+  /** Short per-project number (#12); stable and never reused. */
+  number: number;
   kind: ActionPlanKind;
   title: string;
   action: string;

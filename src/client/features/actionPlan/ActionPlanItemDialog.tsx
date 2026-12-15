@@ -8,6 +8,7 @@ import {
 import {
   ACTION_STATUS_LABELS,
   ActionKindBadge,
+  ActionNumber,
   ActionTargetLink,
 } from "@/client/features/actionPlan/actionPlanShared";
 import type {
@@ -50,6 +51,7 @@ export function ActionPlanItemDialog({
           <>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
+                <ActionNumber number={item.number} />
                 <ActionKindBadge kind={item.kind} />
                 {item.title}
               </DialogTitle>

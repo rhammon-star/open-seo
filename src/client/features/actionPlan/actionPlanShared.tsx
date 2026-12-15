@@ -1,4 +1,6 @@
 import { SafeExternalLink } from "@/client/components/SafeExternalLink";
+import { Check, Copy } from "lucide-react";
+import { useState } from "react";
 import { Badge } from "@/client/components/ui/badge";
 import type {
   ActionPlanKind,
@@ -43,5 +45,28 @@ export function ActionTargetLink({ url }: { url: string | null }) {
       label={url}
       className="text-primary hover:underline"
     />
+  );
+}
+
+/** "#12" with a button that copies it, to quote the item to Claude. */
+export function ActionNumber({ number }: { number: number }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <span className="inline-flex items-center gap-1 font-mono text-xs">
+      #{number}
+      <button
+        type="button"
+        aria-label={`Copiar #${number}`}
+        className="text-muted-foreground hover:text-foreground"
+        onClick={() => {
+          void navigator.clipboard.writeText(`#${number}`).then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          });
+        }}
+      >
+        {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
+      </button>
+    </span>
   );
 }
