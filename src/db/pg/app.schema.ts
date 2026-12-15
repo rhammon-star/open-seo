@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- mirrors app.schema.ts (SQLite) table by table, so the two dialects stay easy to compare */
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -379,6 +380,10 @@ export const rankSnapshots = pgTable(
     position: integer("position"), // null = not found in top 20
     url: text("url"),
     serpFeatures: text("serp_features"), // JSON array of feature type strings
+    // Place on the page counting every SERP block (rank_absolute).
+    visualPosition: integer("visual_position"),
+    // Readings disagreed, or the result only showed as a Shopping link.
+    unstable: boolean("unstable").notNull().default(false),
     checkedAt: timestampColumn("checked_at").notNull().default(isoNow),
   },
   (table) => [

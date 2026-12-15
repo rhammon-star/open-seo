@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { WorkflowStep } from "cloudflare:workers";
 import type { RankCheckTaskInput } from "@/server/lib/dataforseo";
+import { confirmTopRanks } from "./rankCheckConfirm";
 import { runLiveCheck } from "./rankCheckPaths";
 import { retryRankChecks } from "./rankCheckRetries";
 
@@ -106,6 +107,74 @@ describe("runLiveCheck", () => {
     );
 
     expect(mocks.rankCheckBatch).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("confirmTopRanks", () => {
+  function saved(position: number, url: string | null = null) {
+    return {
+      ...snapshot("kw_0", position),
+      id: 1,
+      runId: "run_1",
+      keyword: "keyword kw_0",
+      visualPosition: position,
+      url,
+      unstable: false,
+      serpFeatures: null,
+      checkedAt: "2026-12-14 12:00:00",
+    };
+  }
+
+  it("keeps not found when a top 10 position is missing on the second reading, and marks it unstable", async () => {
+    mocks.getSnapshotsForRun.mockResolvedValue([saved(2)]);
+    mocks.rankCheckBatch.mockImplementationOnce(
+      async (inputs: RankCheckTaskInput[]) =>
+        inputs.map((input) => ({
+          status: "fulfilled",
+          value: { ...input, position: null, url: null, serpFeatures: [] },
+        })),
+    );
+
+    await confirmTopRanks(step, checkContext(["kw_0"]), "manual");
+
+    expect(mocks.rankCheckBatch).toHaveBeenCalledOnce();
+    expect(mocks.upsertSnapshots).toHaveBeenCalledWith([
+      expect.objectContaining({
+        trackingKeywordId: "kw_0",
+        position: null,
+        unstable: true,
+      }),
+    ]);
+  });
+
+  it("reads a position past the top 10 only once", async () => {
+    mocks.getSnapshotsForRun.mockResolvedValue([saved(15)]);
+
+    await confirmTopRanks(step, checkContext(["kw_0"]), "manual");
+
+    expect(mocks.rankCheckBatch).not.toHaveBeenCalled();
+    expect(mocks.upsertSnapshots).not.toHaveBeenCalled();
+  });
+
+  it("marks a result found only through a Shopping link unstable", async () => {
+    mocks.rankCheckBatch.mockImplementationOnce(
+      async (inputs: RankCheckTaskInput[]) =>
+        inputs.map((input) => ({
+          status: "fulfilled",
+          value: {
+            ...input,
+            position: 5,
+            url: "https://jaleca.com.br/uniforme/sao-paulo?srsltid=abc",
+            serpFeatures: [],
+          },
+        })),
+    );
+
+    await runLiveCheck(step, checkContext(["kw_0"]));
+
+    expect(mocks.insertSnapshots).toHaveBeenCalledWith([
+      expect.objectContaining({ position: 5, unstable: true }),
+    ]);
   });
 });
 

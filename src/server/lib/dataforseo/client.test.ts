@@ -380,6 +380,7 @@ describe("rankCheckBatch", () => {
       keyword: "running shoes",
       position: 3,
       url: null,
+      visualPosition: null,
       serpFeatures: [],
     },
     billing: {

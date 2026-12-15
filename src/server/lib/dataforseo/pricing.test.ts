@@ -163,7 +163,8 @@ describe("dataforseoPricing", () => {
     });
     // The estimate is the worst case: this post plus two queued retries.
     expect(3 * creditsForProviderUsd(estimateUsd)).toBe(
-      estimateRankCheckCredits(keywords, "desktop", 20, "queued").costCredits,
+      estimateRankCheckCredits(keywords, "desktop", 20, "queued", 0)
+        .costCredits,
     );
   });
 
@@ -187,7 +188,7 @@ describe("dataforseoPricing", () => {
     expect(
       creditsForProviderUsd(liveUsd) + 2 * creditsForProviderUsd(retryUsd),
     ).toBe(
-      estimateRankCheckCredits([keyword], "desktop", 20, "live").costCredits,
+      estimateRankCheckCredits([keyword], "desktop", 20, "live", 0).costCredits,
     );
   });
 });

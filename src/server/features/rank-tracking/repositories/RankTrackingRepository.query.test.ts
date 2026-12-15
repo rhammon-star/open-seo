@@ -92,8 +92,8 @@ beforeAll(async () => {
       tracking_keyword_id TEXT NOT NULL,
       keyword TEXT NOT NULL,
       device TEXT NOT NULL,
-      position INTEGER,
-      url TEXT,
+      position INTEGER, visual_position INTEGER,
+      url TEXT, unstable INTEGER NOT NULL DEFAULT 0,
       serp_features TEXT,
       checked_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );

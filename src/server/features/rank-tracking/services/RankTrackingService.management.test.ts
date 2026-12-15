@@ -4,6 +4,7 @@ import { RankTrackingService } from "./RankTrackingService";
 const mocks = vi.hoisted(() => ({
   getConfigById: vi.fn(),
   getKeywordsForConfig: vi.fn(),
+  getTopRankShare: vi.fn(),
   addKeywordsToConfig: vi.fn(),
   removeKeywordsFromConfig: vi.fn(),
   updateKeywordMetrics: vi.fn(),
@@ -55,6 +56,8 @@ const billingCustomer = {
 
 describe("RankTrackingService management invariants", () => {
   beforeEach(() => {
+    // No top 10 confirmations, so the ceilings below are the check and retries.
+    mocks.getTopRankShare.mockResolvedValue(0);
     mocks.getConfigById.mockResolvedValue(config);
     mocks.getKeywordsForConfig.mockResolvedValue([
       { id: "kw_1", keyword: "seo" },

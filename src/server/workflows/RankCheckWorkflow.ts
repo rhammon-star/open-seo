@@ -14,6 +14,7 @@ import {
   runQueuedCheck,
 } from "@/server/workflows/rankCheckPaths";
 import { retryRankChecks } from "@/server/workflows/rankCheckRetries";
+import { confirmTopRanks } from "@/server/workflows/rankCheckConfirm";
 import { resolveRunGotoUrls } from "@/server/workflows/rankCheckGotoUrls";
 import { pgStep } from "@/server/workflows/pgStep";
 import { createDataforseoClient } from "@/server/lib/dataforseo";
@@ -100,6 +101,7 @@ async function prepareRankCheckKeywords(input: {
     input.devices,
     input.serpDepth,
     input.trigger === "scheduled" ? "queued" : "live",
+    await RankTrackingRepository.getTopRankShare(input.configId),
   );
   if (input.maxCostCredits != null && costCredits > input.maxCostCredits) {
     throw new NonRetryableError(
@@ -422,6 +424,8 @@ export class RankCheckWorkflow extends WorkflowEntrypoint<
           await runLiveCheck(step, checkContext);
         }
         await retryRankChecks(step, checkContext, configId, trigger);
+        // After retries, so a position a retry found gets confirmed too.
+        await confirmTopRanks(step, checkContext, trigger);
       } catch (error) {
         // Batch failure — snapshots for completed batches are already
         // persisted incrementally. Continue to finalization.

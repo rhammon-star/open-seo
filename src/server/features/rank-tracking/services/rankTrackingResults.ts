@@ -174,6 +174,8 @@ function createEmptyDeviceResult(
 ): RankTrackingDeviceResult {
   return {
     position: null,
+    visualPosition: null,
+    unstable: false,
     previousPosition,
     rankingUrl: null,
     serpFeatures: [],
@@ -187,6 +189,8 @@ function toDeviceResult(
 ): RankTrackingDeviceResult {
   return {
     position: snapshot.position,
+    visualPosition: snapshot.visualPosition,
+    unstable: snapshot.unstable,
     previousPosition,
     rankingUrl: snapshot.url,
     serpFeatures: parseSerpFeatures(snapshot.serpFeatures),

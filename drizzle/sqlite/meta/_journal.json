@@ -519,6 +519,13 @@
       "when": 1797291278984,
       "tag": "0073_illegal_cardiac",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "6",
+      "when": 1797299463673,
+      "tag": "0074_new_charles_xavier",
+      "breakpoints": true
     }
   ]
 }

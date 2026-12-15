@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   updateConfig: vi.fn(),
   getKeywordCountsForConfigs: vi.fn(),
   getKeywordsForConfig: vi.fn(),
+  getTopRankShare: vi.fn(),
   tryCreateRun: vi.fn(),
   startWorkflow: vi.fn(),
   isHosted: vi.fn(),

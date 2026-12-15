@@ -21,7 +21,6 @@ import {
   reconcileActiveRankCheckRun,
 } from "./rankCheckRunGuards";
 import {
-  estimateRankCheckCredits,
   MAX_CONFIGS_PER_PROJECT,
   rankCheckCostApprovalError,
 } from "@/shared/rank-tracking";
@@ -235,11 +234,10 @@ async function triggerCheck(input: {
   }
 
   if (input.maxCostCredits != null) {
-    const { costCredits } = estimateRankCheckCredits(
-      keywords.map((kw) => kw.keyword),
-      config.devices,
-      config.serpDepth,
-      "live",
+    // The same estimate estimate_rank_tracker_cost showed for approval.
+    const { costCredits } = await RankTrackingKeywordService.estimateCost(
+      config.id,
+      input.projectId,
     );
     if (costCredits > input.maxCostCredits) {
       throw new AppError(

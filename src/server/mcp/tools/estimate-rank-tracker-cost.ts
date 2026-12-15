@@ -37,7 +37,7 @@ export const estimateRankTrackerCostTool = {
   config: {
     title: "Estimate rank tracker cost",
     description:
-      "Estimate rank tracker cost without spending credits or starting a check. Each estimate is the most a check can cost: it includes up to two queued retries of every keyword/device check, which run only for checks that error or read as lost, so most checks cost less. The live estimate covers one explicit run_rank_tracker check. For a scheduled tracker, the response also includes the queued per-check and approximate monthly recurring cost. Pass additionalKeywords before adding keywords to project the post-add cost.",
+      "Estimate rank tracker cost without spending credits or starting a check. Each estimate is the most a check can cost: it includes up to two queued retries of every keyword/device check, which run only for checks that error or read as lost, so most checks cost less, plus a second reading of the checks expected in the top 10 (the share from the tracker's last check, or 10% before its first). The live estimate covers one explicit run_rank_tracker check. For a scheduled tracker, the response also includes the queued per-check and approximate monthly recurring cost. Pass additionalKeywords before adding keywords to project the post-add cost.",
     inputSchema,
     outputSchema: z
       .object({

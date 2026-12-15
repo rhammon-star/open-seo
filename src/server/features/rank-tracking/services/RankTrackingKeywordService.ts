@@ -72,12 +72,17 @@ async function addKeywords(
   let scheduledEstimate:
     | ReturnType<typeof estimateScheduledRankCheckCredits>
     | undefined;
+  const topRankShare =
+    rows.length > 0 && scheduleInterval
+      ? await RankTrackingRepository.getTopRankShare(configId)
+      : undefined;
   if (rows.length > 0 && scheduleInterval) {
     scheduledEstimate = estimateScheduledRankCheckCredits(
       [...existing, ...rows].map((kw) => kw.keyword),
       config.devices,
       config.serpDepth,
       scheduleInterval,
+      topRankShare,
     );
     if (
       approval.kind === "credit_ceiling" &&
@@ -107,6 +112,7 @@ async function addKeywords(
       config.devices,
       config.serpDepth,
       scheduleInterval,
+      topRankShare,
     );
     if (
       approval.maxEstimatedScheduledCheckCredits == null ||
@@ -162,11 +168,13 @@ async function estimateCost(
     ...additionalKeywords,
   ].slice(0, Math.max(existingKeywordCount, MAX_KEYWORDS_PER_CONFIG));
   const keywordCount = keywords.length;
+  const topRankShare = await RankTrackingRepository.getTopRankShare(configId);
   const { costUsd, costCredits } = estimateRankCheckCredits(
     keywords,
     config.devices,
     config.serpDepth,
     "live",
+    topRankShare,
   );
   const scheduleInterval = isScheduledRankTrackingInterval(
     config.scheduleInterval,
@@ -188,6 +196,7 @@ async function estimateCost(
           config.devices,
           config.serpDepth,
           scheduleInterval,
+          topRankShare,
         )
       : undefined,
   };
