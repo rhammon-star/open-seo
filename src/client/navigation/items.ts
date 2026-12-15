@@ -9,6 +9,7 @@ import {
   Globe,
   LayoutDashboard,
   ListChecks,
+  TrendingDown,
   Link2,
   MapPin,
   MessageSquare,
@@ -56,6 +57,11 @@ const projectNavItems = [
     to: "/p/$projectId/plano" as const,
     label: "Plano de ação",
     icon: ClipboardList,
+  },
+  {
+    to: "/p/$projectId/conteudo-em-queda" as const,
+    label: "Conteúdo em queda",
+    icon: TrendingDown,
   },
   {
     to: "/p/$projectId/search-performance" as const,
@@ -162,6 +168,7 @@ export function getProjectNavGroups(projectId: string) {
       label: "Meu site",
       items: [
         byPath("/p/$projectId/top10"),
+        byPath("/p/$projectId/conteudo-em-queda"),
         byPath("/p/$projectId/search-performance"),
         byPath("/p/$projectId/rank-tracking"),
         byPath("/p/$projectId/local-seo"),
