@@ -8,6 +8,7 @@ import {
 import { exportRows } from "@/client/lib/exportRows";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { isGoogleRedirect } from "@/shared/google-serp-url";
+import { LOCATIONS } from "@/client/features/keywords/locations";
 import { formatLocationLabel } from "@/shared/keyword-locations";
 import type {
   RankTrackingDeviceResult,
@@ -68,6 +69,73 @@ export function DeviceRankCell({
 }: {
   result: RankTrackingDeviceResult;
 }) {
+  const { position, visualPosition, unstable } = result;
+  // The visual position only matters when it differs from the organic one.
+  const showVisual =
+    position !== null && visualPosition != null && visualPosition !== position;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      <PositionChange result={result} />
+      {showVisual && (
+        <span
+          className="text-xs text-muted-foreground"
+          title="Posição visual: onde o resultado aparece na tela, contando blocos como anúncios e Shopping"
+        >
+          (≈{visualPosition} na tela)
+        </span>
+      )}
+      {unstable && (
+        <Tooltip>
+          <TooltipTrigger
+            delay={150}
+            render={
+              <Badge
+                variant="outline"
+                className="cursor-help border-warning/40 text-warning"
+              />
+            }
+          >
+            Instável
+          </TooltipTrigger>
+          <TooltipContent>
+            A posição variou entre leituras ou veio de um link do Google
+            Shopping.
+          </TooltipContent>
+        </Tooltip>
+      )}
+    </span>
+  );
+}
+
+export function MeasuredDeviceNote({
+  showDesktop,
+  showMobile,
+  locationCode,
+  locationName,
+}: {
+  showDesktop: boolean;
+  showMobile: boolean;
+  locationCode: number;
+  locationName?: string;
+}) {
+  const device =
+    showDesktop && showMobile
+      ? "no desktop e no celular"
+      : showMobile
+        ? "no celular"
+        : "no desktop";
+  const location = locationName
+    ? formatLocationLabel(locationName, 2)
+    : (LOCATIONS[locationCode] ?? "US");
+  return (
+    <span className="max-w-64 text-xs text-muted-foreground">
+      Medido {device}, {location}, sem personalização. Sua busca pode mostrar
+      outro resultado.
+    </span>
+  );
+}
+
+function PositionChange({ result }: { result: RankTrackingDeviceResult }) {
   const { position, previousPosition } = result;
 
   // Nothing at all
