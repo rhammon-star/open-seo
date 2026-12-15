@@ -321,6 +321,7 @@ const dataEnv = {
   // must come from the env file / GitHub environment — a dashboard-set one
   // would be wiped.
   OPENSEO_TELEMETRY_DISABLED: optionalVar("OPENSEO_TELEMETRY_DISABLED"),
+  AUDIT_CHUNK_SUBREQUEST_BUDGET: optionalVar("AUDIT_CHUNK_SUBREQUEST_BUDGET"),
 };
 
 export default Alchemy.Stack(
@@ -459,6 +460,7 @@ export default Alchemy.Stack(
         AUTUMN_SECRET_KEY: dataEnv.AUTUMN_SECRET_KEY,
         POSTHOG_PUBLIC_KEY: dataEnv.POSTHOG_PUBLIC_KEY,
         POSTHOG_HOST: dataEnv.POSTHOG_HOST,
+        AUDIT_CHUNK_SUBREQUEST_BUDGET: dataEnv.AUDIT_CHUNK_SUBREQUEST_BUDGET,
         AUTH_MODE: authMode,
         DATABASE_PROVIDER: databaseProvider || "d1",
         // This worker is the code home of the scratchpad DO and the

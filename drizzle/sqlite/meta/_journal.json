@@ -512,6 +512,13 @@
       "when": 1797208748810,
       "tag": "0072_slow_silver_fox",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "6",
+      "when": 1797291278984,
+      "tag": "0073_illegal_cardiac",
+      "breakpoints": true
     }
   ]
 }

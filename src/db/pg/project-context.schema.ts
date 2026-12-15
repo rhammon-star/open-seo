@@ -111,3 +111,23 @@ export const projectResearchLog = pgTable(
     ),
   ],
 );
+
+// Path prefixes the user declared as non-commercial (e.g. "/blog/", "/cid-*/").
+// Normalized by the app: lowercase, leading and trailing "/", "*" within one
+// segment.
+export const projectNonCommercialPaths = pgTable(
+  "project_non_commercial_paths",
+  {
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    pathPrefix: text("path_prefix").notNull(),
+    createdAt: text("created_at").notNull().default(isoNow),
+  },
+  (table) => [
+    uniqueIndex("project_non_commercial_paths_project_prefix_idx").on(
+      table.projectId,
+      table.pathPrefix,
+    ),
+  ],
+);

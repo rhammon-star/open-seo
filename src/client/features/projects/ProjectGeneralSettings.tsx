@@ -1,10 +1,16 @@
-import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
+import {
+  nonCommercialPathsQueryOptions,
+  projectsQueryOptions,
+} from "@/client/features/projects/projectQueries";
 import { useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
 import { revalidateLogic } from "@tanstack/react-form";
+import { useState } from "react";
 import { useAppForm } from "@/client/components/form/useAppForm";
+import { Button } from "@/client/components/ui/button";
+import { Input } from "@/client/components/ui/input";
 import { InlineConfirm } from "@/client/components/InlineConfirm";
 import { SectionHeader } from "@/client/components/PageHeader";
 import { QueryError, QueryState } from "@/client/components/QueryState";
@@ -14,7 +20,11 @@ import {
   getLastProjectId,
 } from "@/client/lib/active-project";
 import { toastInitialAudit } from "@/client/features/projects/initialAuditToast";
-import { archiveProject, updateProject } from "@/serverFunctions/projects";
+import {
+  archiveProject,
+  setNonCommercialPaths,
+  updateProject,
+} from "@/serverFunctions/projects";
 import { isEveryAppClientAuthMode } from "@/lib/auth-mode";
 import type { ProjectSummary } from "./types";
 
@@ -35,6 +45,10 @@ export function ProjectGeneralSettings({ projectId }: { projectId: string }) {
           <div className="space-y-8">
             {/* key resets the form's local state when switching between projects */}
             <GeneralSection key={project.id} project={project} />
+            <NonCommercialPathsSection
+              key={`paths-${project.id}`}
+              projectId={project.id}
+            />
             <DangerSection project={project} canArchive={projects.length > 1} />
           </div>
         );
@@ -156,6 +170,69 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
           </div>
         </form.Form>
       </form.AppForm>
+    </section>
+  );
+}
+
+function NonCommercialPathsSection({ projectId }: { projectId: string }) {
+  const queryClient = useQueryClient();
+  const query = useQuery(nonCommercialPathsQueryOptions(projectId));
+  const [draft, setDraft] = useState("");
+  const save = useMutation({
+    mutationFn: (prefixes: string[]) =>
+      setNonCommercialPaths({ data: { projectId, prefixes } }),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(
+        nonCommercialPathsQueryOptions(projectId).queryKey,
+        saved,
+      );
+      setDraft("");
+    },
+  });
+  const prefixes = query.data ?? [];
+
+  return (
+    <section className="space-y-3">
+      <SectionHeader title="Páginas não comerciais" />
+      <p className="text-sm text-muted-foreground">
+        Páginas sob estes caminhos nunca contam como comerciais em Ações da
+        semana. Use * dentro de um trecho do caminho, por exemplo /blog/ ou
+        /cid-*/.
+      </p>
+      <ul className="space-y-1">
+        {prefixes.map((prefix) => (
+          <li key={prefix} className="flex items-center justify-between gap-2">
+            <code className="text-sm">{prefix}</code>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={save.isPending}
+              onClick={() => save.mutate(prefixes.filter((p) => p !== prefix))}
+            >
+              Remover
+            </Button>
+          </li>
+        ))}
+      </ul>
+      <form
+        className="flex gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (draft.trim()) save.mutate([...prefixes, draft]);
+        }}
+      >
+        <Input
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          placeholder="/blog/"
+          maxLength={200}
+          aria-label="Prefixo de caminho"
+        />
+        <Button type="submit" disabled={save.isPending || !draft.trim()}>
+          Adicionar
+        </Button>
+      </form>
     </section>
   );
 }

@@ -3,8 +3,10 @@ import { getTracker } from "@/server/features/ai-visibility/repositories/aiVisib
 import { loadAiOpportunities } from "@/server/features/ai-visibility/services/aiVisibilityOpportunities";
 import { resolveDateRange } from "@/server/features/gsc/searchAnalytics";
 import { GscService } from "@/server/features/gsc/services/GscService";
+import { ProjectNonCommercialPathRepository } from "@/server/features/projects/repositories/ProjectNonCommercialPathRepository";
 import { GscNotConnectedError } from "@/server/lib/gscErrors";
 import type { GscSearchAnalyticsRow } from "@/server/lib/gscClient";
+import { matchesNonCommercialPath } from "@/shared/nonCommercialPaths";
 import { intentKey } from "@/shared/searchIntent";
 import { inferTopicIntent } from "@/shared/topicResearch";
 import type {
@@ -27,11 +29,15 @@ const QUESTION =
   /\?|^(como|o que|qual|quais|por que|porque|quando|onde|quem)\b/;
 
 /**
- * Same intent despite plural, word order, case or accents:
- * "Jalecos Femininos Brancos" and "jaleco branco feminino" share a key.
+ * Product and price terms rather than how-to questions. Pages under a path the
+ * project declared non-commercial never count.
  */
-/** Product and price terms rather than how-to questions. */
-function isCommercial(text: string) {
+function isCommercial(
+  text: string,
+  url: string | null,
+  nonCommercialPaths: readonly string[],
+) {
+  if (matchesNonCommercialPath(url, nonCommercialPaths)) return false;
   const lower = text.toLowerCase().trim();
   return (
     inferTopicIntent(lower, MARKET.languageCode) !== "informational" ||
@@ -153,7 +159,7 @@ async function getWeeklyActions(input: {
   const previousStart = new Date(previousEnd);
   previousStart.setUTCDate(previousStart.getUTCDate() - 27);
 
-  const [gscNow, gscBefore, snapshots, tracker, opportunities] =
+  const [gscNow, gscBefore, snapshots, tracker, opportunities, nonCommercial] =
     await Promise.all([
       loadGsc(input.projectId, current.startDate, current.endDate),
       loadGsc(input.projectId, day(previousStart), day(previousEnd)),
@@ -164,6 +170,7 @@ async function getWeeklyActions(input: {
       }),
       getTracker(input.projectId),
       loadAiOpportunities({ projectId: input.projectId, days: 28 }),
+      ProjectNonCommercialPathRepository.list(input.projectId),
     ]);
   // AI answers collected for another market say nothing about Brazil.
   const aiInMarket =
@@ -189,7 +196,7 @@ async function getWeeklyActions(input: {
   for (const q of gscQueries.values()) {
     if (q.position === null || q.position <= 10 || q.position > 20) continue;
     if (q.impressions < MIN_IMPRESSIONS) continue;
-    const commercial = isCommercial(q.query);
+    const commercial = isCommercial(q.query, q.url, nonCommercial);
     add({
       key: `top10:${intentKey(q.query)}`,
       kind: "reach_top10",
@@ -244,7 +251,7 @@ async function getWeeklyActions(input: {
       });
     const position = latest.position;
     if (position === null || position <= 10 || position > 20) continue;
-    const commercial = isCommercial(latest.keyword);
+    const commercial = isCommercial(latest.keyword, latest.url, nonCommercial);
     add({
       key: `top10:${intentKey(latest.keyword)}`,
       kind: "reach_top10",
@@ -283,7 +290,11 @@ async function getWeeklyActions(input: {
 
   // AI: prompts whose answers cite competitors and none of your pages.
   for (const row of ai.rows) {
-    const commercial = isCommercial(row.promptText);
+    const commercial = isCommercial(
+      row.promptText,
+      row.targetUrl,
+      nonCommercial,
+    );
     const gapShare = row.answered ? row.answers / row.answered : 0;
     add({
       key: `ai:${intentKey(row.promptText)}`,
