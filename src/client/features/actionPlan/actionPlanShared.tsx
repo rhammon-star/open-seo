@@ -1,0 +1,47 @@
+import { SafeExternalLink } from "@/client/components/SafeExternalLink";
+import { Badge } from "@/client/components/ui/badge";
+import type {
+  ActionPlanKind,
+  ActionPlanStatus,
+} from "@/types/schemas/actionPlan";
+
+export const ACTION_KIND_LABELS: Record<ActionPlanKind, string> = {
+  ai_citation: "IA",
+  search_ctr: "Busca",
+  search_top10: "Busca",
+  cannibalization: "Canibalização",
+  technical: "Técnico",
+};
+
+export const ACTION_STATUS_LABELS: Record<ActionPlanStatus, string> = {
+  todo: "A fazer",
+  queued: "Na fila",
+  in_progress: "Em andamento",
+  done: "Feito",
+  dismissed: "Descartado",
+};
+
+const KIND_VARIANTS = {
+  ai_citation: "info",
+  search_ctr: "soft",
+  search_top10: "soft",
+  cannibalization: "warning",
+  technical: "secondary",
+} as const;
+
+export function ActionKindBadge({ kind }: { kind: ActionPlanKind }) {
+  return (
+    <Badge variant={KIND_VARIANTS[kind]}>{ACTION_KIND_LABELS[kind]}</Badge>
+  );
+}
+
+export function ActionTargetLink({ url }: { url: string | null }) {
+  if (!url) return <span className="text-muted-foreground">-</span>;
+  return (
+    <SafeExternalLink
+      url={url}
+      label={url}
+      className="text-primary hover:underline"
+    />
+  );
+}
