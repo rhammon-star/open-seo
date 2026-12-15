@@ -7,14 +7,8 @@ import { QueryState } from "@/client/components/QueryState";
 import { SkeletonTableRows } from "@/client/components/SkeletonPresets";
 import { Alert, AlertDescription } from "@/client/components/ui/alert";
 import { Button } from "@/client/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
-import { OpportunityRow } from "@/client/features/opportunities/OpportunityRow";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
+import { opportunityColumns } from "@/client/features/opportunities/OpportunityRow";
 import { getProjectOpportunities } from "@/serverFunctions/opportunities";
 import {
   OPPORTUNITY_ACTION_LABELS,
@@ -28,8 +22,26 @@ import {
   OPPORTUNITY_ACTIONS,
   OPPORTUNITY_SORT_MODES,
   type OpportunityRevenueSummary,
+  type OpportunityItem,
   type OpportunitySortBy,
 } from "@/types/schemas/opportunities";
+
+function OpportunitiesTable({ items }: { items: OpportunityItem[] }) {
+  const table = useDataTable({
+    data: items,
+    columns: opportunityColumns,
+    getRowId: (item) => item.key,
+    withSorting: true,
+    withFilters: true,
+  });
+  return (
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar oportunidades"
+      empty={{ title: "Nenhuma oportunidade" }}
+    />
+  );
+}
 
 function RevenueSummaryBanner({
   summary,
@@ -201,25 +213,7 @@ export function OpportunitiesPanel({ projectId }: { projectId: string }) {
               ) : null}
 
               {visibleItems.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Prioridade e ação</TableHead>
-                        <TableHead>Termo e produto</TableHead>
-                        <TableHead>Fatores da nota</TableHead>
-                        <TableHead>Receita incremental e observada</TableHead>
-                        <TableHead>Página sugerida e auditoria</TableHead>
-                        <TableHead>Concorrente</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {visibleItems.map((item) => (
-                        <OpportunityRow key={item.key} item={item} />
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
+                <OpportunitiesTable items={visibleItems} />
               ) : totalCount > 0 ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">
                   Nenhuma oportunidade corresponde aos filtros selecionados.
