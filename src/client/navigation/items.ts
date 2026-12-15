@@ -10,7 +10,6 @@ import {
   Globe,
   LayoutDashboard,
   ListChecks,
-  TrendingDown,
   Link2,
   MapPin,
   MessageSquare,
