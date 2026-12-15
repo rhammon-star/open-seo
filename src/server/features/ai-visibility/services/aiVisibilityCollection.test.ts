@@ -11,6 +11,7 @@ import {
   postAiBatch,
   prepareAiRun,
 } from "./aiVisibilityCollection";
+import { AI_ANSWER_FAILURES } from "./aiVisibilityErrors";
 import { finalizeAiRun } from "./aiVisibilityRunOutcome";
 import { configuration, customer } from "./aiVisibilityTestFixtures";
 
@@ -353,11 +354,11 @@ describe("AI answer collection", () => {
     );
   });
 
-  it("collects a manual run live, saving answers and failing rejected calls", async () => {
+  it("collects a manual run live, saving answers and failing rejected calls with their reason", async () => {
     expect(await prepareAiRun(runId)).toMatchObject({ live: true });
     dataforseo.trackingLiveBatch.mockResolvedValue([
       liveAnswer,
-      { status: "rejected", reason: new Error("Timed out") },
+      { status: "rejected", reason: new Error("Too many subrequests") },
     ]);
 
     await collectAiLiveBatch(runId, customer, market, [
@@ -370,7 +371,7 @@ describe("AI answer collection", () => {
     });
     expect(await repo.getObservation("answer-1")).toMatchObject({
       status: "failed",
-      error: "INTERNAL_ERROR",
+      error: AI_ANSWER_FAILURES.subrequestLimit,
     });
     expect(dataforseo.trackingLiveBatch).toHaveBeenCalledOnce();
   });
