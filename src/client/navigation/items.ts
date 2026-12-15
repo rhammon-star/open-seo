@@ -179,12 +179,15 @@ export function getProjectNavGroups(projectId: string) {
         byPath("/p/$projectId/prompt-explorer"),
         byPath("/p/$projectId/ai-visibility"),
         byPath("/p/$projectId/ia-google"),
+        byPath("/p/$projectId/trafego-ia"),
       ],
     },
     {
       label: "Meu site",
       items: [
+        byPath("/p/$projectId/plano"),
         byPath("/p/$projectId/top10"),
+        byPath("/p/$projectId/curva-ctr"),
         byPath("/p/$projectId/conteudo-em-queda"),
         byPath("/p/$projectId/search-performance"),
         byPath("/p/$projectId/rank-tracking"),
