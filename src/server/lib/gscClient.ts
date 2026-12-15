@@ -42,7 +42,12 @@ export type GscSearchAnalyticsRequest = {
   type?: string;
   dataState?: string;
   aggregationType?: string;
+  /** "generativeAi" limits the data to Google's AI features (AI Overviews,
+   *  AI Mode). Google returns no position for it. Default "overall". */
+  scope?: GscSearchScope;
 };
+
+export type GscSearchScope = "overall" | "generativeAi";
 
 /** Subset of the URL Inspection API `inspectionResult` we surface. The wire
  *  shape is richer; extra fields are ignored. */
