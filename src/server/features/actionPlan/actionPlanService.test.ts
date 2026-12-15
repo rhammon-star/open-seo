@@ -1,0 +1,186 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { GscNotConnectedError } from "@/server/lib/gscErrors";
+import { ActionPlanService } from "./actionPlanService";
+
+const { testDb, sources } = await vi.hoisted(async () => {
+  const { createAiVisibilityTestDb } =
+    await import("@/server/features/ai-visibility/aiVisibilityTestDb");
+  return {
+    testDb: await createAiVisibilityTestDb(),
+    sources: {
+      weekly: vi.fn(),
+      opportunities: vi.fn(),
+      cannibalization: vi.fn(),
+      latestAudit: vi.fn(),
+      auditIssues: vi.fn(),
+      gsc: vi.fn(),
+    },
+  };
+});
+vi.mock("cloudflare:workers", () => ({ env: { DATABASE_PROVIDER: "d1" } }));
+vi.mock("@/db", () => ({ db: testDb.db }));
+vi.mock("@/db/runBatch", () => ({
+  runBatch: testDb.runBatch,
+  DB_BATCH_SIZE: 100,
+}));
+vi.mock("@/server/features/top10Actions/top10ActionsService", () => ({
+  Top10ActionsService: { getWeeklyActions: sources.weekly },
+}));
+vi.mock("@/server/features/ga4/services/SearchOpportunityService", () => ({
+  SearchOpportunityService: { getOpportunities: sources.opportunities },
+}));
+vi.mock(
+  "@/server/features/cannibalization/services/CannibalizationService",
+  () => ({ CannibalizationService: { getReport: sources.cannibalization } }),
+);
+vi.mock("@/server/features/audit/repositories/AuditRepository", () => ({
+  AuditRepository: {
+    getLatestAuditForProject: sources.latestAudit,
+    getIssuesForAudit: sources.auditIssues,
+  },
+}));
+vi.mock("@/server/features/gsc/services/GscService", () => ({
+  GscService: { getPerformance: sources.gsc },
+}));
+
+const project = {
+  projectId: "project",
+  domain: "jaleca.com.br",
+  locationCode: 2076,
+  languageCode: "pt",
+};
+
+const ctrRow = {
+  page: "https://jaleca.com.br/jaleco-para-enfermagem",
+  clicks: 4,
+  impressions: 1696,
+  ctr: 0.0024,
+  position: 5.3,
+  ga4: { keyEvents: 2, transactions: 0 },
+  score: 84,
+};
+
+const conflict = {
+  query: "jaleco feminino",
+  classification: "probable_conflict",
+  severity: "high",
+  recommendation: "Consolidar na categoria principal.",
+  metrics: {
+    urlCount: 2,
+    gscTotalImpressions: 5889,
+    gscTotalClicks: 24,
+    secondaryUrlShare: 0.4,
+    rankTrackingLatestUrl: null,
+    rankTrackingLatestPosition: null,
+  },
+  urls: [
+    { url: "https://jaleca.com.br/jaleco-feminino", gsc: { clicks: 20 } },
+    { url: "https://jaleca.com.br/blog/jaleco-feminino", gsc: { clicks: 4 } },
+  ],
+};
+
+const list = (status?: ("todo" | "queued" | "done" | "dismissed")[]) =>
+  ActionPlanService.listActionPlan({
+    projectId: "project",
+    limit: 50,
+    cursor: 0,
+    status,
+  });
+
+beforeEach(async () => {
+  await testDb.seedProject();
+  await testDb.client.execute(
+    `INSERT INTO projects (id, organization_id, name, domain)
+      VALUES ('other', 'organization', 'Other', 'other.com')`,
+  );
+  sources.weekly.mockResolvedValue({ groups: [], notes: [] });
+  sources.opportunities.mockResolvedValue({ rows: [ctrRow] });
+  sources.cannibalization.mockResolvedValue({
+    items: [conflict],
+    limitations: [],
+  });
+  sources.latestAudit.mockResolvedValue(null);
+  sources.gsc.mockResolvedValue({ rows: [] });
+});
+
+describe("ActionPlanService", () => {
+  it("refreshing twice keeps one item per finding and preserves its status", async () => {
+    await ActionPlanService.refreshActionPlan(project);
+    const first = await list();
+    const ctr = first.items.find((item) => item.kind === "search_ctr");
+    expect(ctr).toBeDefined();
+    await ActionPlanService.setActionPlanItemStatus({
+      projectId: "project",
+      itemIds: [ctr?.id ?? ""],
+      status: "queued",
+      queuedRef: "091",
+    });
+
+    const second = await ActionPlanService.refreshActionPlan(project);
+    const after = await list();
+
+    expect(second.added).toBe(0);
+    expect(after.totalCount).toBe(first.totalCount);
+    expect(after.items.find((item) => item.id === ctr?.id)).toMatchObject({
+      status: "queued",
+      queuedRef: "091",
+    });
+    // Key events without purchases become a technical item.
+    expect(after.counts.byKind.technical).toBe(1);
+  });
+
+  it("names the winning page and the competing pages of a cannibalization", async () => {
+    await ActionPlanService.refreshActionPlan(project);
+
+    const { items } = await list();
+    const item = items.find((i) => i.kind === "cannibalization");
+
+    expect(item?.targetUrl).toBe("https://jaleca.com.br/jaleco-feminino");
+    expect(item?.urls).toEqual([
+      {
+        url: "https://jaleca.com.br/blog/jaleco-feminino",
+        role: "competing",
+        label: "4 cliques",
+      },
+    ]);
+  });
+
+  it("keeps using the other sources when one fails and does not retire its items", async () => {
+    await ActionPlanService.refreshActionPlan(project);
+    sources.opportunities.mockRejectedValue(
+      new GscNotConnectedError("project"),
+    );
+    sources.cannibalization.mockResolvedValue({ items: [], limitations: [] });
+
+    const result = await ActionPlanService.refreshActionPlan(project);
+    const todo = await list(["todo"]);
+
+    expect(result.sources.search_ctr).toBe("not_connected");
+    expect(result.notes.join(" ")).toContain("conexão ausente");
+    expect(todo.counts.byStatus.dismissed).toBe(1);
+    expect(todo.items.map((i) => i.kind)).toEqual(
+      expect.arrayContaining(["search_ctr", "technical"]),
+    );
+    expect(todo.totalCount).toBe(2);
+  });
+
+  it("another project neither sees nor changes the plan", async () => {
+    await ActionPlanService.refreshActionPlan(project);
+    const { items } = await list();
+
+    const result = await ActionPlanService.setActionPlanItemStatus({
+      projectId: "other",
+      itemIds: items.map((item) => item.id),
+      status: "done",
+    });
+    const other = await ActionPlanService.listActionPlan({
+      projectId: "other",
+      limit: 50,
+      cursor: 0,
+    });
+
+    expect(result.updated).toBe(0);
+    expect(other.totalCount).toBe(0);
+    expect((await list(["todo"])).totalCount).toBe(items.length);
+  });
+});
