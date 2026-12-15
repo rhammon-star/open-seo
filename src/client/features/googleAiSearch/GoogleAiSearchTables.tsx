@@ -1,12 +1,6 @@
+import type { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/client/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import type { getGoogleAiSearchReport } from "@/serverFunctions/googleAiSearch";
 
 export type Report = Extract<
@@ -35,139 +29,146 @@ export function Empty({ children }: { children: string }) {
   );
 }
 
-function PageCell({ page }: { page: PageRow }) {
-  return (
-    <TableCell className="max-w-80 truncate">
-      <a
-        href={page.key}
-        target="_blank"
-        rel="noreferrer"
-        className="hover:underline"
-      >
-        {pathOf(page.key)}
-      </a>
-      {page.nonCommercial && (
-        <Badge variant="outline" className="ml-2">
-          não comercial
-        </Badge>
-      )}
-    </TableCell>
-  );
+const right = {
+  filter: { kind: "number" },
+  headerClassName: "text-right",
+  cellClassName: "text-right",
+} as const;
+
+function pageColumn<
+  T extends { key: string; nonCommercial: boolean },
+>(): ColumnDef<T> {
+  return {
+    accessorKey: "key",
+    header: "Página",
+    meta: { filter: { kind: "text" }, cellClassName: "max-w-80 truncate" },
+    cell: ({ row }) => (
+      <>
+        <a
+          href={row.original.key}
+          target="_blank"
+          rel="noreferrer"
+          className="hover:underline"
+        >
+          {pathOf(row.original.key)}
+        </a>
+        {row.original.nonCommercial && (
+          <Badge variant="outline" className="ml-2">
+            não comercial
+          </Badge>
+        )}
+      </>
+    ),
+  };
 }
+
+function numberColumn<T>(
+  accessorKey: keyof T & string,
+  header: string,
+  format: (value: number) => string,
+): ColumnDef<T> {
+  return {
+    accessorKey,
+    header,
+    meta: right,
+    cell: ({ getValue }) => format(getValue<number>()),
+  };
+}
+
+const pagesColumns: ColumnDef<PageRow>[] = [
+  pageColumn<PageRow>(),
+  numberColumn("clicks", "Cliques", number),
+  numberColumn("aiClicks", "Cliques IA", number),
+  numberColumn("aiClickShare", "% IA", percent),
+  numberColumn("impressions", "Impressões", number),
+  numberColumn("aiCtr", "CTR IA", percent),
+  numberColumn("restCtr", "CTR restante", percent),
+];
 
 export function PagesTable({ pages }: { pages: PageRow[] }) {
+  const table = useDataTable({
+    data: pages,
+    columns: pagesColumns,
+    getRowId: (page) => page.key,
+    withSorting: true,
+    withFilters: true,
+  });
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Página</TableHead>
-          <TableHead className="text-right">Cliques</TableHead>
-          <TableHead className="text-right">Cliques IA</TableHead>
-          <TableHead className="text-right">% IA</TableHead>
-          <TableHead className="text-right">Impressões</TableHead>
-          <TableHead className="text-right">CTR IA</TableHead>
-          <TableHead className="text-right">CTR restante</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {pages.map((page) => (
-          <TableRow key={page.key}>
-            <PageCell page={page} />
-            <TableCell className="text-right">{number(page.clicks)}</TableCell>
-            <TableCell className="text-right">
-              {number(page.aiClicks)}
-            </TableCell>
-            <TableCell className="text-right">
-              {percent(page.aiClickShare)}
-            </TableCell>
-            <TableCell className="text-right">
-              {number(page.impressions)}
-            </TableCell>
-            <TableCell className="text-right">{percent(page.aiCtr)}</TableCell>
-            <TableCell className="text-right">
-              {percent(page.restCtr)}
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar página"
+      empty={{ title: "Sem páginas no período." }}
+    />
   );
 }
 
-export function GapTable({ pages }: { pages: Report["lowCtrInAi"] }) {
+type GapRow = Report["lowCtrInAi"][number];
+
+const gapColumns: ColumnDef<GapRow>[] = [
+  pageColumn<GapRow>(),
+  numberColumn("aiImpressions", "Impressões IA", number),
+  numberColumn("aiImpressionShare", "% impressões IA", percent),
+  numberColumn("aiCtr", "CTR IA", percent),
+  numberColumn("restCtr", "CTR restante", percent),
+  numberColumn(
+    "ctrGapPoints",
+    "Gap",
+    (value) =>
+      `${value.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p.`,
+  ),
+];
+
+export function GapTable({ pages }: { pages: GapRow[] }) {
+  const table = useDataTable({
+    data: pages,
+    columns: gapColumns,
+    getRowId: (page) => page.key,
+    withSorting: true,
+    withFilters: true,
+  });
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Página</TableHead>
-          <TableHead className="text-right">Impressões IA</TableHead>
-          <TableHead className="text-right">% impressões IA</TableHead>
-          <TableHead className="text-right">CTR IA</TableHead>
-          <TableHead className="text-right">CTR restante</TableHead>
-          <TableHead className="text-right">Gap</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {pages.map((page) => (
-          <TableRow key={page.key}>
-            <PageCell page={page} />
-            <TableCell className="text-right">
-              {number(page.aiImpressions)}
-            </TableCell>
-            <TableCell className="text-right">
-              {percent(page.aiImpressionShare)}
-            </TableCell>
-            <TableCell className="text-right">{percent(page.aiCtr)}</TableCell>
-            <TableCell className="text-right">
-              {percent(page.restCtr)}
-            </TableCell>
-            <TableCell className="text-right">
-              {page.ctrGapPoints.toLocaleString("pt-BR", {
-                maximumFractionDigits: 1,
-              })}{" "}
-              p.p.
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar página"
+      empty={{ title: "Sem páginas no período." }}
+    />
   );
 }
+
+type SplitRow = Split & { key: string };
+
+const splitColumns = (label: string): ColumnDef<SplitRow>[] => [
+  {
+    accessorKey: "key",
+    header: label,
+    meta: { filter: { kind: "text" } },
+  },
+  numberColumn("clicks", "Cliques", number),
+  numberColumn("aiClicks", "Cliques IA", number),
+  numberColumn("aiClickShare", "% IA", percent),
+  numberColumn("aiCtr", "CTR IA", percent),
+  numberColumn("restCtr", "CTR restante", percent),
+];
 
 export function SplitTable({
   label,
   rows,
 }: {
   label: string;
-  rows: Array<Split & { key: string }>;
+  rows: SplitRow[];
 }) {
-  if (!rows.length) return <Empty>Sem dados no período.</Empty>;
+  const table = useDataTable({
+    data: rows,
+    columns: splitColumns(label),
+    getRowId: (row) => row.key,
+    withSorting: true,
+    withFilters: true,
+  });
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{label}</TableHead>
-          <TableHead className="text-right">Cliques</TableHead>
-          <TableHead className="text-right">Cliques IA</TableHead>
-          <TableHead className="text-right">% IA</TableHead>
-          <TableHead className="text-right">CTR IA</TableHead>
-          <TableHead className="text-right">CTR restante</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((row) => (
-          <TableRow key={row.key}>
-            <TableCell>{row.key}</TableCell>
-            <TableCell className="text-right">{number(row.clicks)}</TableCell>
-            <TableCell className="text-right">{number(row.aiClicks)}</TableCell>
-            <TableCell className="text-right">
-              {percent(row.aiClickShare)}
-            </TableCell>
-            <TableCell className="text-right">{percent(row.aiCtr)}</TableCell>
-            <TableCell className="text-right">{percent(row.restCtr)}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <DataTable
+      table={table}
+      searchPlaceholder={`Buscar ${label.toLowerCase()}`}
+      empty={{ title: "Sem dados no período." }}
+    />
   );
 }
