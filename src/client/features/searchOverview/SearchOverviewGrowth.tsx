@@ -7,15 +7,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/client/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import type { SearchOverview } from "@/types/schemas/searchOverview";
 import {
   buildGrowthComparison,
@@ -148,6 +141,113 @@ function GrowthHighlightList({
   );
 }
 
+function GrowthAllTable({
+  rows,
+  previousRange,
+  currentRange,
+}: {
+  rows: GrowthIndicatorRow[];
+  previousRange: string;
+  currentRange: string;
+}) {
+  const columns: ColumnDef<GrowthIndicatorRow>[] = [
+    {
+      id: "indicator",
+      header: "Indicador",
+      accessorFn: ({ indicator }) => indicator.label,
+      meta: { filter: { kind: "text" }, cellClassName: "whitespace-normal" },
+      cell: ({ row: { original } }) => {
+        const explanation = explanationLine(original.indicator);
+        return (
+          <>
+            <p className="font-medium text-foreground">
+              {original.indicator.label}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {sourceLine(original.indicator)}
+              {explanation ? ` · ${explanation}` : ""}
+            </p>
+          </>
+        );
+      },
+    },
+    {
+      id: "previous",
+      header: `Anterior (${previousRange})`,
+      accessorFn: ({ indicator }) => indicator.previous,
+      meta: {
+        label: "Anterior",
+        filter: { kind: "number" },
+        headerClassName: "text-right",
+        cellClassName: "text-right tabular-nums",
+      },
+      cell: ({ row: { original } }) =>
+        original.indicator.previous === null
+          ? "—"
+          : formatValue(original.indicator.previous, original.indicator.unit),
+    },
+    {
+      id: "current",
+      header: `Atual (${currentRange})`,
+      accessorFn: ({ indicator }) => indicator.value,
+      meta: {
+        label: "Atual",
+        filter: { kind: "number" },
+        headerClassName: "text-right",
+        cellClassName:
+          "text-right font-semibold text-indigo-600 tabular-nums dark:text-indigo-400",
+      },
+      cell: ({ row: { original } }) =>
+        formatValue(original.indicator.value, original.indicator.unit),
+    },
+    {
+      id: "change",
+      header: "Variação",
+      accessorFn: ({ indicator }) => indicator.change,
+      meta: {
+        filter: { kind: "number" },
+        headerClassName: "text-right",
+        cellClassName: "text-right tabular-nums",
+      },
+      cell: ({ row: { original } }) => formatChange(original.indicator).text,
+    },
+    {
+      id: "direction",
+      header: "Situação",
+      accessorFn: ({ direction }) => DIRECTION_BADGE[direction].label,
+      meta: {
+        filter: { kind: "select" },
+        headerClassName: "text-right",
+        cellClassName: "text-right",
+      },
+      cell: ({ row: { original } }) => {
+        const badge = DIRECTION_BADGE[original.direction];
+        return (
+          <Badge variant="soft" className={badge.className}>
+            {original.direction === "flat" ? (
+              <Minus className="size-3" aria-hidden="true" />
+            ) : null}
+            {badge.label}
+          </Badge>
+        );
+      },
+    },
+  ];
+  const table = useDataTable({
+    data: rows,
+    columns,
+    withSorting: true,
+    withFilters: true,
+  });
+  return (
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar indicador"
+      empty={{ title: "Nenhum indicador no período" }}
+    />
+  );
+}
+
 /**
  * Growth view comparing equivalent date windows and highlighting gaining and
  * losing indicators before the page-level movements table.
@@ -216,68 +316,11 @@ export function SearchOverviewGrowth({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableCaption className="sr-only">
-              Comparação de todos os indicadores entre {previousRange} e{" "}
-              {currentRange}
-            </TableCaption>
-            <TableHeader>
-              <TableRow>
-                <TableHead scope="col">Indicador</TableHead>
-                <TableHead scope="col" className="text-right">
-                  Anterior ({previousRange})
-                </TableHead>
-                <TableHead scope="col" className="text-right">
-                  Atual ({currentRange})
-                </TableHead>
-                <TableHead scope="col" className="text-right">
-                  Variação
-                </TableHead>
-                <TableHead scope="col" className="text-right">
-                  Situação
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {growth.all.map(({ indicator, direction }) => {
-                const change = formatChange(indicator);
-                const badge = DIRECTION_BADGE[direction];
-                const explanation = explanationLine(indicator);
-                return (
-                  <TableRow key={indicator.key}>
-                    <TableCell className="whitespace-normal">
-                      <p className="font-medium text-foreground">
-                        {indicator.label}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {sourceLine(indicator)}
-                        {explanation ? ` · ${explanation}` : ""}
-                      </p>
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {indicator.previous === null
-                        ? "—"
-                        : formatValue(indicator.previous, indicator.unit)}
-                    </TableCell>
-                    <TableCell className="text-right font-semibold text-indigo-600 tabular-nums dark:text-indigo-400">
-                      {formatValue(indicator.value, indicator.unit)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {change.text}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Badge variant="soft" className={badge.className}>
-                        {direction === "flat" ? (
-                          <Minus className="size-3" aria-hidden="true" />
-                        ) : null}
-                        {badge.label}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+          <GrowthAllTable
+            rows={growth.all}
+            previousRange={previousRange}
+            currentRange={currentRange}
+          />
         </CardContent>
       </Card>
     </div>

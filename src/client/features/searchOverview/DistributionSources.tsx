@@ -1,13 +1,6 @@
 import { Badge } from "@/client/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import type { SearchOverview } from "@/types/schemas/searchOverview";
 
 const numberFormat = new Intl.NumberFormat("pt-BR");
@@ -116,6 +109,80 @@ export function DistributionSerpFeatures({
 }
 
 /** Domínios mais citados pelas respostas de IA, com seleção opcional pelo painel. */
+type SourceDomain = SearchOverview["citedSources"]["domains"][number];
+
+function SourceDomainsTable({
+  domains,
+  selectedDomain,
+  onSelectDomain,
+}: {
+  domains: SourceDomain[];
+  selectedDomain: string | null;
+  onSelectDomain?: (domain: string | null) => void;
+}) {
+  const columns: ColumnDef<SourceDomain>[] = [
+    {
+      id: "domain",
+      header: "Domínio",
+      accessorFn: (d) => d.domain,
+      meta: { filter: { kind: "text" }, cellClassName: "max-w-44 truncate" },
+      cell: ({ row: { original: d } }) => {
+        const isSelected = selectedDomain === d.domain;
+        return onSelectDomain ? (
+          <button
+            type="button"
+            aria-pressed={isSelected}
+            onClick={() => onSelectDomain(isSelected ? null : d.domain)}
+            className="truncate text-left font-medium hover:text-indigo-600 hover:underline dark:hover:text-indigo-400"
+          >
+            {d.domain}
+          </button>
+        ) : (
+          d.domain
+        );
+      },
+    },
+    {
+      id: "urls",
+      header: "URLs",
+      accessorFn: (d) => d.urls,
+      meta: {
+        filter: { kind: "number" },
+        headerClassName: "text-right",
+        cellClassName: "text-right tabular-nums",
+      },
+      cell: ({ row: { original: d } }) => numberFormat.format(d.urls),
+    },
+    {
+      id: "citations",
+      header: "Citações",
+      accessorFn: (d) => d.citations,
+      meta: {
+        filter: { kind: "number" },
+        headerClassName: "text-right",
+        cellClassName:
+          "text-right text-indigo-600 tabular-nums dark:text-indigo-400",
+      },
+      cell: ({ row: { original: d } }) => numberFormat.format(d.citations),
+    },
+  ];
+  const table = useDataTable({
+    data: domains,
+    columns,
+    getRowId: (d) => d.domain,
+    state: { rowSelection: selectedDomain ? { [selectedDomain]: true } : {} },
+    withSorting: true,
+    withFilters: true,
+  });
+  return (
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar domínio"
+      empty={{ title: "Nenhuma fonte citada no período" }}
+    />
+  );
+}
+
 export function DistributionCitedSources({
   sources,
   selectedDomain = null,
@@ -144,57 +211,11 @@ export function DistributionCitedSources({
           {numberFormat.format(sources.distinctUrls)} URLs distintas
         </Badge>
       </div>
-      <Table>
-        <TableCaption className="sr-only">
-          Domínios mais citados nas respostas de IA
-        </TableCaption>
-        <TableHeader>
-          <TableRow>
-            <TableHead scope="col">Domínio</TableHead>
-            <TableHead scope="col" className="text-right">
-              URLs
-            </TableHead>
-            <TableHead scope="col" className="text-right">
-              Citações
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {sources.domains.map((d) => {
-            const isSelected = selectedDomain === d.domain;
-            return (
-              <TableRow
-                key={d.domain}
-                aria-selected={isSelected}
-                data-state={isSelected ? "selected" : undefined}
-              >
-                <TableCell className="max-w-44 truncate">
-                  {onSelectDomain ? (
-                    <button
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() =>
-                        onSelectDomain(isSelected ? null : d.domain)
-                      }
-                      className="truncate text-left font-medium hover:text-indigo-600 hover:underline dark:hover:text-indigo-400"
-                    >
-                      {d.domain}
-                    </button>
-                  ) : (
-                    d.domain
-                  )}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {numberFormat.format(d.urls)}
-                </TableCell>
-                <TableCell className="text-right text-indigo-600 tabular-nums dark:text-indigo-400">
-                  {numberFormat.format(d.citations)}
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
+      <SourceDomainsTable
+        domains={sources.domains}
+        selectedDomain={selectedDomain}
+        onSelectDomain={onSelectDomain}
+      />
     </section>
   );
 }

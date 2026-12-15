@@ -1,12 +1,6 @@
 import { Badge } from "@/client/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import { SafeExternalLink } from "@/client/components/SafeExternalLink";
 import {
   CaseStatusBadge,
@@ -16,6 +10,7 @@ import {
 import {
   CANNIBALIZATION_DATE_RANGE_LABELS,
   CASE_STATUS_LABELS,
+  CLASSIFICATION_LABELS,
   HUMAN_DECISION_LABELS,
   INTERVENTION_TYPE_LABELS,
 } from "@/shared/cannibalization";
@@ -38,6 +33,102 @@ function formatPct(value: number | null): string {
   return `${Math.round(value * 100)}%`;
 }
 
+const SNAPSHOT_COLUMNS: ColumnDef<CannibalizationPeriodEvolutionPoint>[] = [
+  {
+    id: "window",
+    header: "Janela e período",
+    accessorFn: (snap) =>
+      `${snap.windowStart} a ${snap.windowEnd} ${CANNIBALIZATION_DATE_RANGE_LABELS[snap.dateRange]}`,
+    meta: { label: "Janela e período", cellClassName: "text-xs" },
+    cell: ({ row: { original: snap } }) => (
+      <>
+        <div className="font-medium">
+          {snap.windowStart} a {snap.windowEnd}
+        </div>
+        <div className="text-muted-foreground">
+          {CANNIBALIZATION_DATE_RANGE_LABELS[snap.dateRange]}
+        </div>
+      </>
+    ),
+  },
+  {
+    id: "classification",
+    header: "Classificação",
+    accessorFn: (snap) => CLASSIFICATION_LABELS[snap.classification],
+    meta: { filter: { kind: "select" } },
+    cell: ({ row: { original: snap } }) => (
+      <div className="flex flex-wrap items-center gap-1">
+        <ClassificationBadge classification={snap.classification} />
+        <SeverityBadge severity={snap.severity} />
+      </div>
+    ),
+  },
+  {
+    id: "urlCount",
+    header: "URLs",
+    accessorFn: (snap) => snap.urlCount,
+    meta: {
+      filter: { kind: "number" },
+      headerClassName: "text-right",
+      cellClassName: "text-right tabular-nums",
+    },
+  },
+  {
+    id: "secondary",
+    header: "Secundárias",
+    accessorFn: (snap) =>
+      snap.secondaryUrlShare === null ? null : snap.secondaryUrlShare * 100,
+    meta: {
+      label: "Secundárias (%)",
+      filter: { kind: "number" },
+      headerClassName: "text-right",
+      cellClassName: "text-right tabular-nums",
+    },
+    cell: ({ row: { original: snap } }) => formatPct(snap.secondaryUrlShare),
+  },
+  {
+    id: "switches",
+    header: "Trocas",
+    accessorFn: (snap) => snap.rankTrackingSwitchCount,
+    meta: {
+      filter: { kind: "number" },
+      headerClassName: "text-right",
+      cellClassName: "text-right tabular-nums",
+    },
+  },
+  {
+    id: "evaluatedAt",
+    header: "Atualizado em",
+    accessorFn: (snap) => Date.parse(snap.evaluatedAt) || null,
+    enableColumnFilter: false,
+    meta: {
+      headerClassName: "text-right",
+      cellClassName: "text-right text-xs text-muted-foreground tabular-nums",
+    },
+    cell: ({ row: { original: snap } }) => formatDateTime(snap.evaluatedAt),
+  },
+];
+
+function SnapshotsTable({
+  snapshots,
+}: {
+  snapshots: CannibalizationPeriodEvolutionPoint[];
+}) {
+  const table = useDataTable({
+    data: snapshots,
+    columns: SNAPSHOT_COLUMNS,
+    withSorting: true,
+    withFilters: true,
+  });
+  return (
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar janela ou classificação"
+      empty={{ title: "Nenhum snapshot de período" }}
+    />
+  );
+}
+
 export function CannibalizationCaseEvolutionSection({
   snapshots,
   reviews,
@@ -56,54 +147,7 @@ export function CannibalizationCaseEvolutionSection({
             Nenhum snapshot de período registrado ainda para este caso.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Janela e período</TableHead>
-                  <TableHead>Classificação</TableHead>
-                  <TableHead className="text-right">URLs</TableHead>
-                  <TableHead className="text-right">Secundárias</TableHead>
-                  <TableHead className="text-right">Trocas</TableHead>
-                  <TableHead className="text-right">Atualizado em</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {snapshots.map((snap) => (
-                  <TableRow key={snap.snapshotId}>
-                    <TableCell className="text-xs">
-                      <div className="font-medium">
-                        {snap.windowStart} a {snap.windowEnd}
-                      </div>
-                      <div className="text-muted-foreground">
-                        {CANNIBALIZATION_DATE_RANGE_LABELS[snap.dateRange]}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap items-center gap-1">
-                        <ClassificationBadge
-                          classification={snap.classification}
-                        />
-                        <SeverityBadge severity={snap.severity} />
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {snap.urlCount}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatPct(snap.secondaryUrlShare)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {snap.rankTrackingSwitchCount}
-                    </TableCell>
-                    <TableCell className="text-right text-xs text-muted-foreground tabular-nums">
-                      {formatDateTime(snap.evaluatedAt)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+          <SnapshotsTable snapshots={snapshots} />
         )}
       </div>
 

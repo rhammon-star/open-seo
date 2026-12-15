@@ -4,20 +4,15 @@ import {
   AlertTitle,
 } from "@/client/components/ui/alert";
 import { Badge } from "@/client/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import { SafeExternalLink } from "@/client/components/SafeExternalLink";
 import { PageRoleBadge } from "@/client/features/cannibalization/CannibalizationBadges";
-import { AXIS_LABELS } from "@/shared/cannibalization";
+import { AXIS_LABELS, PAGE_ROLE_LABELS } from "@/shared/cannibalization";
 import type {
   CannibalizationCaseDetail,
   CannibalizationQueryDiagnostic,
+  CannibalizationUrlDetail,
 } from "@/types/schemas/cannibalization";
 
 function formatPct(value: number | null): string {
@@ -28,6 +23,221 @@ function formatPct(value: number | null): string {
 function formatPosition(value: number | null): string {
   if (value === null) return "—";
   return Number.isInteger(value) ? `#${value}` : `#${value.toFixed(1)}`;
+}
+
+const RIGHT = {
+  headerClassName: "text-right",
+  cellClassName: "text-right tabular-nums",
+} as const;
+
+function LiveUrlsTable({
+  urls,
+  primaryUrl,
+}: {
+  urls: CannibalizationUrlDetail[];
+  primaryUrl: string | null;
+}) {
+  const columns: ColumnDef<CannibalizationUrlDetail>[] = [
+    {
+      id: "url",
+      header: "URL e papel",
+      accessorFn: (urlItem) => urlItem.url,
+      meta: {
+        label: "URL",
+        filter: { kind: "text" },
+        cellClassName: "max-w-xs",
+      },
+      cell: ({ row: { original: urlItem } }) => (
+        <div className="space-y-1">
+          <SafeExternalLink
+            url={urlItem.url}
+            label={urlItem.url}
+            className="inline-flex max-w-full items-center gap-1 truncate font-mono text-xs text-primary hover:underline"
+          />
+          <div className="flex flex-wrap items-center gap-1">
+            <PageRoleBadge role={urlItem.pageRole} />
+            {primaryUrl === urlItem.url ? (
+              <Badge variant="success" size="sm">
+                URL principal
+              </Badge>
+            ) : null}
+            {urlItem.rankTracking?.isLatestWinner ? (
+              <Badge variant="soft" size="sm">
+                Atual no SERP
+              </Badge>
+            ) : null}
+            {urlItem.variantAttributes.colors.map((color) => (
+              <Badge key={`c-${color}`} variant="outline" size="sm">
+                cor: {color}
+              </Badge>
+            ))}
+            {urlItem.variantAttributes.sizes.map((size) => (
+              <Badge key={`s-${size}`} variant="outline" size="sm">
+                tam: {size}
+              </Badge>
+            ))}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "role",
+      header: "Papel", // só no painel de filtros; o papel aparece na coluna da URL
+      accessorFn: (urlItem) => PAGE_ROLE_LABELS[urlItem.pageRole],
+      meta: { filter: { kind: "select" } },
+      cell: ({ row: { original: urlItem } }) => (
+        <PageRoleBadge role={urlItem.pageRole} />
+      ),
+    },
+    {
+      id: "impressions",
+      header: "Impressões",
+      accessorFn: (urlItem) => urlItem.gsc?.impressions ?? null,
+      meta: { ...RIGHT, filter: { kind: "number" } },
+      cell: ({ row: { original: urlItem } }) =>
+        urlItem.gsc ? (
+          <div>
+            <div>{urlItem.gsc.impressions.toLocaleString("pt-BR")}</div>
+            <div className="text-xs text-muted-foreground">
+              {formatPct(urlItem.gsc.impressionShare)}
+            </div>
+          </div>
+        ) : (
+          "—"
+        ),
+    },
+    {
+      id: "clicks",
+      header: "Cliques",
+      accessorFn: (urlItem) => urlItem.gsc?.clicks ?? null,
+      meta: { ...RIGHT, filter: { kind: "number" } },
+      cell: ({ row: { original: urlItem } }) =>
+        urlItem.gsc ? urlItem.gsc.clicks.toLocaleString("pt-BR") : "—",
+    },
+    {
+      id: "gscPosition",
+      header: "Pos. GSC",
+      accessorFn: (urlItem) => urlItem.gsc?.position ?? null,
+      meta: { ...RIGHT, filter: { kind: "number" } },
+      cell: ({ row: { original: urlItem } }) =>
+        urlItem.gsc ? formatPosition(urlItem.gsc.position) : "—",
+    },
+    {
+      id: "rank",
+      header: "Rank-tracking",
+      accessorFn: (urlItem) => urlItem.rankTracking?.currentPosition ?? null,
+      meta: { ...RIGHT, filter: { kind: "number" } },
+      cell: ({ row: { original: urlItem } }) =>
+        urlItem.rankTracking ? (
+          <div>
+            <div>{formatPosition(urlItem.rankTracking.currentPosition)}</div>
+            <div className="text-xs text-muted-foreground">
+              {urlItem.rankTracking.appearances} coleta(s)
+            </div>
+          </div>
+        ) : (
+          "—"
+        ),
+    },
+  ];
+  const table = useDataTable({
+    data: urls,
+    columns,
+    state: { columnVisibility: { role: false } },
+    withSorting: true,
+    withFilters: true,
+  });
+  return (
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar URL"
+      empty={{ title: "Nenhuma URL observada" }}
+    />
+  );
+}
+
+type PersistedUrl = CannibalizationCaseDetail["urls"][number];
+
+const PERSISTED_URL_COLUMNS: ColumnDef<PersistedUrl>[] = [
+  {
+    id: "url",
+    header: "URL observada",
+    accessorFn: (u) => u.url,
+    meta: { label: "URL", filter: { kind: "text" }, cellClassName: "max-w-sm" },
+    cell: ({ row: { original: u } }) => (
+      <div className="space-y-1">
+        <SafeExternalLink
+          url={u.url}
+          label={u.url}
+          className="inline-flex max-w-full truncate font-mono text-xs text-primary hover:underline"
+        />
+        <div className="flex flex-wrap items-center gap-1">
+          <PageRoleBadge role={u.pageRole} />
+          {u.isPrimary ? (
+            <Badge variant="success" size="sm">
+              URL principal
+            </Badge>
+          ) : null}
+          {!u.isActiveInLatest ? (
+            <Badge variant="outline" size="sm">
+              Inativa na última janela
+            </Badge>
+          ) : null}
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: "role",
+    header: "Papel", // só no painel de filtros; o papel aparece na coluna da URL
+    accessorFn: (u) => PAGE_ROLE_LABELS[u.pageRole],
+    meta: { filter: { kind: "select" } },
+    cell: ({ row: { original: u } }) => <PageRoleBadge role={u.pageRole} />,
+  },
+  {
+    id: "impressions",
+    header: "Impressões",
+    accessorFn: (u) => u.latestGscImpressions,
+    meta: { ...RIGHT, filter: { kind: "number" } },
+    cell: ({ row: { original: u } }) =>
+      u.latestGscImpressions !== null
+        ? u.latestGscImpressions.toLocaleString("pt-BR")
+        : "—",
+  },
+  {
+    id: "clicks",
+    header: "Cliques",
+    accessorFn: (u) => u.latestGscClicks,
+    meta: { ...RIGHT, filter: { kind: "number" } },
+    cell: ({ row: { original: u } }) =>
+      u.latestGscClicks !== null
+        ? u.latestGscClicks.toLocaleString("pt-BR")
+        : "—",
+  },
+  {
+    id: "rank",
+    header: "Rank",
+    accessorFn: (u) => u.latestRankPosition,
+    meta: { ...RIGHT, filter: { kind: "number" } },
+    cell: ({ row: { original: u } }) => formatPosition(u.latestRankPosition),
+  },
+];
+
+function PersistedUrlsTable({ urls }: { urls: PersistedUrl[] }) {
+  const table = useDataTable({
+    data: urls,
+    columns: PERSISTED_URL_COLUMNS,
+    state: { columnVisibility: { role: false } },
+    withSorting: true,
+    withFilters: true,
+  });
+  return (
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar URL"
+      empty={{ title: "Nenhuma URL observada" }}
+    />
+  );
 }
 
 export function LiveDiagnosisTabContent({
@@ -87,93 +297,7 @@ export function LiveDiagnosisTabContent({
         <h3 className="mb-2 text-sm font-medium">
           URLs observadas ({item.urls.length})
         </h3>
-        <div className="overflow-x-auto rounded-lg border border-border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>URL e papel</TableHead>
-                <TableHead className="text-right">Impressões</TableHead>
-                <TableHead className="text-right">Cliques</TableHead>
-                <TableHead className="text-right">Pos. GSC</TableHead>
-                <TableHead className="text-right">Rank-tracking</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {item.urls.map((urlItem) => (
-                <TableRow key={urlItem.url}>
-                  <TableCell className="max-w-xs">
-                    <div className="space-y-1">
-                      <SafeExternalLink
-                        url={urlItem.url}
-                        label={urlItem.url}
-                        className="inline-flex max-w-full items-center gap-1 truncate font-mono text-xs text-primary hover:underline"
-                      />
-                      <div className="flex flex-wrap items-center gap-1">
-                        <PageRoleBadge role={urlItem.pageRole} />
-                        {primaryUrl === urlItem.url ? (
-                          <Badge variant="success" size="sm">
-                            URL principal
-                          </Badge>
-                        ) : null}
-                        {urlItem.rankTracking?.isLatestWinner ? (
-                          <Badge variant="soft" size="sm">
-                            Atual no SERP
-                          </Badge>
-                        ) : null}
-                        {urlItem.variantAttributes.colors.map((color) => (
-                          <Badge key={`c-${color}`} variant="outline" size="sm">
-                            cor: {color}
-                          </Badge>
-                        ))}
-                        {urlItem.variantAttributes.sizes.map((size) => (
-                          <Badge key={`s-${size}`} variant="outline" size="sm">
-                            tam: {size}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {urlItem.gsc ? (
-                      <div>
-                        <div>
-                          {urlItem.gsc.impressions.toLocaleString("pt-BR")}
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          {formatPct(urlItem.gsc.impressionShare)}
-                        </div>
-                      </div>
-                    ) : (
-                      "—"
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {urlItem.gsc
-                      ? urlItem.gsc.clicks.toLocaleString("pt-BR")
-                      : "—"}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {urlItem.gsc ? formatPosition(urlItem.gsc.position) : "—"}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {urlItem.rankTracking ? (
-                      <div>
-                        <div>
-                          {formatPosition(urlItem.rankTracking.currentPosition)}
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          {urlItem.rankTracking.appearances} coleta(s)
-                        </div>
-                      </div>
-                    ) : (
-                      "—"
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        <LiveUrlsTable urls={item.urls} primaryUrl={primaryUrl} />
       </div>
     </div>
   );
@@ -192,59 +316,7 @@ export function PersistedUrlsTabContent({
           <AlertDescription>{detail.suggestedAction}</AlertDescription>
         </Alert>
       ) : null}
-      <div className="overflow-x-auto rounded-lg border border-border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>URL observada</TableHead>
-              <TableHead className="text-right">Impressões</TableHead>
-              <TableHead className="text-right">Cliques</TableHead>
-              <TableHead className="text-right">Rank</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {detail.urls.map((u) => (
-              <TableRow key={u.url}>
-                <TableCell className="max-w-sm">
-                  <div className="space-y-1">
-                    <SafeExternalLink
-                      url={u.url}
-                      label={u.url}
-                      className="inline-flex max-w-full truncate font-mono text-xs text-primary hover:underline"
-                    />
-                    <div className="flex flex-wrap items-center gap-1">
-                      <PageRoleBadge role={u.pageRole} />
-                      {u.isPrimary ? (
-                        <Badge variant="success" size="sm">
-                          URL principal
-                        </Badge>
-                      ) : null}
-                      {!u.isActiveInLatest ? (
-                        <Badge variant="outline" size="sm">
-                          Inativa na última janela
-                        </Badge>
-                      ) : null}
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {u.latestGscImpressions !== null
-                    ? u.latestGscImpressions.toLocaleString("pt-BR")
-                    : "—"}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {u.latestGscClicks !== null
-                    ? u.latestGscClicks.toLocaleString("pt-BR")
-                    : "—"}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {formatPosition(u.latestRankPosition)}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+      <PersistedUrlsTable urls={detail.urls} />
     </div>
   );
 }
