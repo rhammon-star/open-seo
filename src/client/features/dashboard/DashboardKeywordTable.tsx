@@ -14,8 +14,9 @@ type Keyword = {
 const columns: ColumnDef<Keyword>[] = [
   {
     accessorKey: "query",
-    header: ({ column }) => <SortableHeader column={column} label="Palavra-chave" />,
-    filterFn: "includesString",
+    header: ({ column }) => (
+      <SortableHeader column={column} label="Palavra-chave" />
+    ),
   },
   ...(["impressions", "clicks", "position"] as const).map(
     (id) =>
@@ -38,7 +39,6 @@ const columns: ColumnDef<Keyword>[] = [
           id === "position"
             ? Number(getValue()).toFixed(1)
             : Number(getValue()).toLocaleString("pt-BR"),
-        filterFn: "inNumberRange",
         meta: {
           headerClassName: "text-right",
           cellClassName: "text-right tabular-nums",
@@ -62,7 +62,6 @@ export function DashboardKeywordTable({
   const pageColumn: ColumnDef<Keyword> = {
     accessorKey: "page",
     header: "Página",
-    filterFn: "includesString",
     cell: ({ row }) => <ExternalPage url={row.original.page ?? null} />,
   };
   return (
@@ -73,15 +72,7 @@ export function DashboardKeywordTable({
         showPages ? [columns[0], pageColumn, ...columns.slice(1)] : columns
       }
       initialSorting={[{ id: sortBy, desc: true }]}
-      filters={[
-        { id: "query", label: "Palavra-chave", kind: "text" },
-        ...(showPages
-          ? [{ id: "page", label: "Página", kind: "text" as const }]
-          : []),
-        { id: "impressions", label: "Impressões", kind: "number" },
-        { id: "clicks", label: "Cliques", kind: "number" },
-        { id: "position", label: "Posição média", kind: "number" },
-      ]}
+      searchPlaceholder="Buscar palavra-chave"
     />
   );
 }
