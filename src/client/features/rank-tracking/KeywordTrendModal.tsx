@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Copy, Download, ExternalLink } from "lucide-react";
 import { reverse, sortBy } from "remeda";
 import { toast } from "sonner";
@@ -69,6 +69,7 @@ export function KeywordTrendModal({
   languageCode,
   locationName,
   serpDepth,
+  deviceNote,
   onClose,
 }: {
   target: KeywordTrendTarget;
@@ -79,6 +80,7 @@ export function KeywordTrendModal({
   languageCode: string;
   locationName?: string;
   serpDepth: number;
+  deviceNote: ReactNode;
   onClose: () => void;
 }) {
   const [sinceDays, setSinceDays] = useState(730);
@@ -184,7 +186,7 @@ export function KeywordTrendModal({
               &middot; Posição ao longo do tempo
             </DialogDescription>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <Button
               variant="outline"
               size="sm"
@@ -205,6 +207,7 @@ export function KeywordTrendModal({
               <ExternalLink data-icon="inline-start" />
               Abrir no Google
             </Button>
+            {deviceNote}
             <TrendRangeToggle value={sinceDays} onChange={setSinceDays} />
           </div>
         </DialogHeader>
@@ -279,9 +282,9 @@ export function KeywordTrendModal({
                         return (
                           <TableRow key={`${r.device}-${r.checkedAt}-${idx}`}>
                             <TableCell className="text-xs whitespace-nowrap">
-                              {parseDbTimestamp(
-                                r.checkedAt,
-                              ).toLocaleDateString("pt-BR")}
+                              {parseDbTimestamp(r.checkedAt).toLocaleDateString(
+                                "pt-BR",
+                              )}
                             </TableCell>
                             {devices.length > 1 && (
                               <TableCell className="text-xs">

@@ -162,7 +162,9 @@ function PinButton({
   pinned: boolean;
   onClick: () => void;
 }) {
-  const label = pinned ? "Desafixar palavra-chave" : "Fixar palavra-chave no topo";
+  const label = pinned
+    ? "Desafixar palavra-chave"
+    : "Fixar palavra-chave no topo";
   return (
     <Button
       variant="ghost"
@@ -195,8 +197,8 @@ function makeDeviceColumn(
         className={RANK_TRACKING_HEADER_CLASS}
       />
     ),
-    size: 120,
-    maxSize: 140,
+    size: 200,
+    maxSize: 240,
     cell: ({ row }) => <DeviceRankCell result={row.original[device]} />,
     sortUndefined: "last",
   };

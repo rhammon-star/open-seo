@@ -18,7 +18,10 @@ import {
   useRankTrackingColumns,
 } from "./RankTrackingColumns";
 import { useSetKeywordPinned } from "./useSetKeywordPinned";
-import { exportRankTracking } from "./RankTrackingTableParts";
+import {
+  exportRankTracking,
+  MeasuredDeviceNote,
+} from "./RankTrackingTableParts";
 import {
   KeywordTrendModal,
   type KeywordTrendTarget,
@@ -204,6 +207,14 @@ export function RankTrackingTable({
           languageCode={languageCode}
           locationName={locationName ?? undefined}
           serpDepth={serpDepth}
+          deviceNote={
+            <MeasuredDeviceNote
+              showDesktop={showDesktop}
+              showMobile={showMobile}
+              locationCode={locationCode}
+              locationName={locationName ?? undefined}
+            />
+          }
           onClose={() => setTrendTarget(null)}
         />
       )}
