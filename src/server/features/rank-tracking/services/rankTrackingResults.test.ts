@@ -84,7 +84,7 @@ describe("getLatestResults", () => {
       { id: "kw_1", keyword: "scrub feminino", pinnedAt: null },
     ]);
     mocks.getLatestSnapshotsForKeywords.mockResolvedValue([
-      reading("run_1", 2),
+      reading("run_1", "2026-12-10 10:00:00", 2),
     ]);
     mocks.getLatestRunForConfig.mockResolvedValue({
       id: "run_2",
