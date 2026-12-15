@@ -61,6 +61,18 @@ export async function getLatestResults(
     throw new AppError("INTERNAL_ERROR", "Rank tracking config not found");
   }
 
+  // A run still checking (or rechecking) has saved newer readings that the
+  // completed-run snapshots above don't include. Show each position it found;
+  // its misses may still be rechecked or dropped, so they wait for the end.
+  const inProgress =
+    latestRun?.status === "running" || latestRun?.status === "pending"
+      ? await RankTrackingRepository.getSnapshotsForRun(latestRun.id)
+      : [];
+  const shownSnapshots = [
+    ...currentSnapshots,
+    ...inProgress.filter((snapshot) => snapshot.position !== null),
+  ];
+
   const previousPositions = new Map<string, number | null>();
   for (const snap of comparisonSnapshots) {
     previousPositions.set(
@@ -72,7 +84,7 @@ export async function getLatestResults(
   // Fallback: for keyword+device combos with no comparison snapshot before
   // the target date, use the earliest available snapshot as a baseline.
   const missingKeywordIds: string[] = [];
-  for (const snap of currentSnapshots) {
+  for (const snap of shownSnapshots) {
     const key = `${snap.trackingKeywordId}:${snap.device}`;
     if (!previousPositions.has(key)) {
       missingKeywordIds.push(snap.trackingKeywordId);
@@ -120,7 +132,8 @@ export async function getLatestResults(
   // it, so a newer failed run doesn't erase the date of the results shown.
   let latestStartedAt: string | null = null;
 
-  for (const snapshot of currentSnapshots) {
+  // Later entries win, so a run in progress replaces the completed reading.
+  for (const snapshot of shownSnapshots) {
     const row = rows.get(snapshot.trackingKeywordId);
     if (!row) continue;
     row[snapshot.device] = toDeviceResult(

@@ -10,12 +10,25 @@ const mocks = vi.hoisted(() => ({
   getSnapshotsBeforeDate: vi.fn(),
   getLatestRunForConfig: vi.fn(),
   getEarliestSnapshotsForKeywords: vi.fn(),
+  getSnapshotsForRun: vi.fn(),
 }));
 
 vi.mock(
   "@/server/features/rank-tracking/repositories/RankTrackingRepository",
   () => ({ RankTrackingRepository: mocks }),
 );
+
+function reading(runId: string, checkedAt: string, position: number) {
+  return {
+    trackingKeywordId: "kw_1",
+    device: "mobile",
+    runId,
+    checkedAt,
+    position,
+    url: null,
+    serpFeatures: null,
+  };
+}
 
 describe("getLatestResults", () => {
   beforeEach(() => {
@@ -24,6 +37,7 @@ describe("getLatestResults", () => {
     mocks.getLatestSnapshotsForKeywords.mockResolvedValue([]);
     mocks.getSnapshotsBeforeDate.mockResolvedValue([]);
     mocks.getEarliestSnapshotsForKeywords.mockResolvedValue([]);
+    mocks.getSnapshotsForRun.mockResolvedValue([]);
   });
 
   it("keeps snapshot freshness when a newer run fails before writing snapshots", async () => {
@@ -63,6 +77,27 @@ describe("getLatestResults", () => {
         errorMessage: "Provider request timed out",
       },
     });
+  });
+
+  it("shows a running run's newest saved position instead of the last completed one", async () => {
+    mocks.getKeywordsForConfig.mockResolvedValue([
+      { id: "kw_1", keyword: "scrub feminino", pinnedAt: null },
+    ]);
+    mocks.getLatestSnapshotsForKeywords.mockResolvedValue([
+      reading("run_1", 2),
+    ]);
+    mocks.getLatestRunForConfig.mockResolvedValue({
+      id: "run_2",
+      status: "running",
+      errorMessage: null,
+    });
+    mocks.getSnapshotsForRun.mockResolvedValue([
+      reading("run_2", "2026-12-14 10:00:00", 5),
+    ]);
+
+    const { rows } = await getLatestResults("config_1", "project_1");
+
+    expect(rows[0].mobile.position).toBe(5);
   });
 
   it("hides a running run's first-pass error while its retries are still going", async () => {
