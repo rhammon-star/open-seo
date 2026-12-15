@@ -30,6 +30,12 @@ export type RankCheckTriggerResult =
 
 export interface RankTrackingDeviceResult {
   position: number | null;
+  // Optional only so client-built rows still type-check; the server always
+  // sends both.
+  /** Place on the page counting every block; null on older checks. */
+  visualPosition?: number | null;
+  /** Readings disagreed or the result was only a Shopping link. */
+  unstable?: boolean;
   previousPosition: number | null;
   rankingUrl: string | null;
   serpFeatures: string[];

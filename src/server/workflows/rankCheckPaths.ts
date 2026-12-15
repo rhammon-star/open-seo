@@ -12,10 +12,11 @@ import type {
 } from "@/server/lib/dataforseo";
 import { AppError } from "@/server/lib/errors";
 import type { RankTrackingConfig } from "@/types/schemas/rank-tracking";
+import { isGoogleRedirect } from "@/shared/google-serp-url";
 import { KEYWORDS_PER_BATCH } from "@/shared/rank-tracking";
 import { pgStep } from "@/server/workflows/pgStep";
 
-const SINGLE_ATTEMPT_STEP_CONFIG = {
+export const SINGLE_ATTEMPT_STEP_CONFIG = {
   retries: { limit: 0, delay: "1 second" as const },
   timeout: "2 minutes" as const,
 };
@@ -24,6 +25,20 @@ type KeywordEntry = { id: string; keyword: string };
 export type RankCheckResultWithDevice = RankCheckResult & {
   device: "desktop" | "mobile";
 };
+
+/**
+ * A google.com/goto link or one tagged with srsltid comes from Shopping or
+ * Merchant listings, which Google shows to some searchers and not others.
+ */
+export function isShoppingResultUrl(url: string | null): boolean {
+  if (!url) return false;
+  if (isGoogleRedirect(url)) return true;
+  try {
+    return new URL(url).searchParams.has("srsltid");
+  } catch {
+    return false;
+  }
+}
 
 export function mapResultsToSnapshotRows(
   runId: string,
@@ -35,7 +50,9 @@ export function mapResultsToSnapshotRows(
     keyword: r.keyword,
     device: r.device,
     position: r.position,
+    visualPosition: r.visualPosition,
     url: r.url,
+    unstable: isShoppingResultUrl(r.url),
     serpFeatures:
       r.serpFeatures.length > 0 ? JSON.stringify(r.serpFeatures) : null,
   }));
@@ -85,6 +102,23 @@ async function checkBatchLive(
   ctx: CheckContext,
   tasks: RankCheckTaskInput[],
 ): Promise<number> {
+  const results = await fetchLiveResults(ctx, tasks);
+  if (results.length > 0) {
+    await RankTrackingRepository.insertSnapshots(
+      mapResultsToSnapshotRows(ctx.runId, results),
+    );
+  }
+  return results.length;
+}
+
+/**
+ * Ask the live endpoint for each pair, billed as one batch. Records the first
+ * rejection on the run and returns the results that came back.
+ */
+export async function fetchLiveResults(
+  ctx: CheckContext,
+  tasks: RankCheckTaskInput[],
+): Promise<RankCheckResultWithDevice[]> {
   let settled: PromiseSettledResult<RankCheckResult>[];
   try {
     settled = await ctx.client.serp.rankCheckBatch(
@@ -128,12 +162,7 @@ async function checkBatchLive(
   if (firstError) {
     await RankTrackingRepository.setRunErrorIfEmpty(ctx.runId, firstError);
   }
-  if (results.length > 0) {
-    await RankTrackingRepository.insertSnapshots(
-      mapResultsToSnapshotRows(ctx.runId, results),
-    );
-  }
-  return results.length;
+  return results;
 }
 
 /**

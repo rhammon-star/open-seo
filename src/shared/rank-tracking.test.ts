@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { creditsForProviderUsd } from "./billing";
 import { computeNextCheckAt, estimateRankCheckCredits } from "./rank-tracking";
 
 describe("rank tracking cost estimates", () => {
@@ -36,7 +37,7 @@ describe("rank tracking cost estimates", () => {
       costCredits: 22_500,
     },
   ])(
-    "matches per-call billing for a $method check plus two queued retries",
+    "matches per-call billing for a $method check plus two queued retries, with no top 10 share",
     ({ keywordCount, devices, depth, method, costUsd, costCredits }) => {
       expect(
         estimateRankCheckCredits(
@@ -44,10 +45,26 @@ describe("rank tracking cost estimates", () => {
           devices,
           depth,
           method,
+          0,
         ),
       ).toEqual({ costUsd, costCredits });
     },
   );
+
+  it("adds a second reading at the check's price for the expected top 10 share", () => {
+    const keywords = Array.from({ length: 30 }, (_, i) => `kw ${i}`);
+    const without = estimateRankCheckCredits(
+      keywords,
+      "desktop",
+      10,
+      "live",
+      0,
+    );
+    // 30 × 0.1 is 3.0000000000000004 in floats; it must still be 3 readings.
+    expect(
+      estimateRankCheckCredits(keywords, "desktop", 10, "live").costCredits,
+    ).toBe(without.costCredits + 3 * creditsForProviderUsd(0.002));
+  });
 });
 
 describe("rank tracking schedules", () => {

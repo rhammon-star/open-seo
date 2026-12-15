@@ -386,6 +386,10 @@ export const rankSnapshots = sqliteTable(
     position: integer("position"), // null = not found in top 20
     url: text("url"),
     serpFeatures: text("serp_features"), // JSON array of feature type strings
+    // Place on the page counting every SERP block (rank_absolute).
+    visualPosition: integer("visual_position"),
+    // Readings disagreed, or the result only showed as a Shopping link.
+    unstable: integer("unstable", { mode: "boolean" }).notNull().default(false),
     checkedAt: text("checked_at")
       .notNull()
       .default(sql`(current_timestamp)`),

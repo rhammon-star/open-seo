@@ -1,8 +1,9 @@
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { InferInsertModel } from "drizzle-orm";
 import { db } from "@/db";
 import { rankCheckRuns, rankSnapshots } from "@/db/schema";
 import { executeInBatches } from "@/db/runBatch";
+import { CONFIRM_TOP_POSITION } from "@/shared/rank-tracking";
 
 // ---------------------------------------------------------------------------
 // Run CRUD
@@ -136,7 +137,9 @@ export async function upsertSnapshots(
         ],
         set: {
           position: snapshot.position,
+          visualPosition: snapshot.visualPosition,
           url: snapshot.url,
+          unstable: snapshot.unstable,
           serpFeatures: snapshot.serpFeatures,
         },
       }),
@@ -179,4 +182,35 @@ export async function deleteNotFoundSnapshots(
 
 export async function getSnapshotsForRun(runId: string) {
   return db.select().from(rankSnapshots).where(eq(rankSnapshots.runId, runId));
+}
+
+/**
+ * Share of the config's last full check that landed in the top 10, which
+ * prices the second readings of the next one. Undefined before its first.
+ */
+export async function getTopRankShare(
+  configId: string,
+): Promise<number | undefined> {
+  const [run] = await db
+    .select({ id: rankCheckRuns.id })
+    .from(rankCheckRuns)
+    .where(
+      and(
+        eq(rankCheckRuns.configId, configId),
+        eq(rankCheckRuns.status, "completed"),
+        eq(rankCheckRuns.isSubsetRun, false),
+      ),
+    )
+    .orderBy(desc(rankCheckRuns.completedAt))
+    .limit(1);
+  if (!run) return undefined;
+  const [row] = await db
+    .select({
+      total: count(),
+      top: sql<number>`sum(case when ${rankSnapshots.position} <= ${CONFIRM_TOP_POSITION} then 1 else 0 end)`,
+    })
+    .from(rankSnapshots)
+    .where(eq(rankSnapshots.runId, run.id));
+  if (!row || row.total === 0) return undefined;
+  return Number(row.top) / row.total;
 }

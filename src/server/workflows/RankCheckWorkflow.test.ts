@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   getConfigById: vi.fn(),
   getRunById: vi.fn(),
   getKeywordsForConfig: vi.fn(),
+  getTopRankShare: vi.fn(),
   updateRun: vi.fn(),
   updateConfig: vi.fn(),
   getSnapshotsForRun: vi.fn(),
@@ -124,6 +125,8 @@ function runWorkflow(
 
 describe("rank check workflow credit ceiling", () => {
   beforeEach(() => {
+    // No top 10 confirmations, so the ceilings below are the check and retries.
+    mocks.getTopRankShare.mockResolvedValue(0);
     mocks.getConfigById.mockResolvedValue({ isActive: true });
     mocks.getRunById.mockResolvedValue(activeRun);
     mocks.getSnapshotsForRun.mockResolvedValue([]);

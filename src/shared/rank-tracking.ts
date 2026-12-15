@@ -1,3 +1,4 @@
+import { sort } from "remeda";
 import {
   applyBillingMarkupUsd,
   creditsForProviderUsd,
@@ -38,6 +39,15 @@ export const KEYWORDS_PER_BATCH = 10;
  * reads as lost or far below its known position.
  */
 export const RETRY_ROUNDS = 2;
+
+/** A check that lands at this position or better is read a second time. */
+export const CONFIRM_TOP_POSITION = 10;
+
+/**
+ * Share of keyword/device checks expected to land in the top 10, for the cost
+ * of their second reading, when the tracker has no finished check yet.
+ */
+const DEFAULT_TOP_RANK_SHARE = 0.1;
 
 /** Approximate seconds per batch */
 export const SECONDS_PER_BATCH = 6;
@@ -93,13 +103,16 @@ export function serpKeywordCostMultiplier(keyword: string) {
 /**
  * The most one rank check can cost: the check itself at `method` price, plus
  * RETRY_ROUNDS queued retries of every keyword/device pair (retries go to
- * pairs that error or read as lost, so most checks cost far less).
+ * pairs that error or read as lost, so most checks cost far less), plus a
+ * second reading at `method` price of the share expected in the top 10
+ * (`topRankShare`, from the tracker's last check when it has one).
  */
 export function estimateRankCheckCredits(
   keywords: readonly string[],
   devices: RankTrackingConfig["devices"],
   depth: number,
   method: RankCheckMethod,
+  topRankShare = DEFAULT_TOP_RANK_SHARE,
 ) {
   // One entry per keyword/device pair, keyword-major like the workflow's
   // task list, so queued chunks group the same pairs the real posts do.
@@ -110,9 +123,24 @@ export function estimateRankCheckCredits(
   );
   const check = meteredCost(checkMultipliers, depth, method);
   const retry = meteredCost(checkMultipliers, depth, "queued");
+  // Which pairs land in the top 10 is unknown, so price the dearest ones. The
+  // epsilon keeps float noise (30 × 0.1 = 3.0000000000000004) from adding one.
+  const confirmations = Math.ceil(
+    checkMultipliers.length * topRankShare - 1e-9,
+  );
+  const confirm = meteredCost(
+    sort(checkMultipliers, (a, b) => b - a).slice(0, confirmations),
+    depth,
+    method,
+  );
   return {
-    costUsd: roundUsdForBilling(check.costUsd + RETRY_ROUNDS * retry.costUsd),
-    costCredits: check.costCredits + RETRY_ROUNDS * retry.costCredits,
+    costUsd: roundUsdForBilling(
+      check.costUsd + RETRY_ROUNDS * retry.costUsd + confirm.costUsd,
+    ),
+    costCredits:
+      check.costCredits +
+      RETRY_ROUNDS * retry.costCredits +
+      confirm.costCredits,
   };
 }
 
@@ -165,12 +193,14 @@ export function estimateScheduledRankCheckCredits(
   devices: RankTrackingConfig["devices"],
   depth: number,
   scheduleInterval: ScheduledRankTrackingInterval,
+  topRankShare?: number,
 ) {
   const { costUsd, costCredits } = estimateRankCheckCredits(
     keywords,
     devices,
     depth,
     "queued",
+    topRankShare,
   );
   const checksPerMonth = scheduledChecksPerMonth(scheduleInterval);
   return {

@@ -139,6 +139,8 @@ export interface RankCheckResult {
   keywordId: string;
   keyword: string;
   position: number | null;
+  /** Place on the page counting every block (rank_absolute). */
+  visualPosition: number | null;
   url: string | null;
   serpFeatures: string[];
 }
@@ -163,6 +165,7 @@ function buildRankCheckResult(
     position: organicMatch
       ? (organicMatch.rank_group ?? organicMatch.rank_absolute ?? null)
       : null,
+    visualPosition: organicMatch?.rank_absolute ?? null,
     url: organicMatch?.url ?? null,
     serpFeatures: [...new Set(items.map((item) => item.type).filter(Boolean))],
   };

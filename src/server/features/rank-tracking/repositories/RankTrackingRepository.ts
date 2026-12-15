@@ -42,6 +42,7 @@ import {
   updateSnapshotUrls,
   deleteNotFoundSnapshots,
   getSnapshotsForRun,
+  getTopRankShare,
 } from "./runQueries";
 
 // ---------------------------------------------------------------------------
@@ -443,6 +444,7 @@ export const RankTrackingRepository = {
   updateSnapshotUrls,
   deleteNotFoundSnapshots,
   getSnapshotsForRun,
+  getTopRankShare,
   getKeywordsForConfig,
   getTopKeywordsForProject,
   addKeywordsToConfig,
