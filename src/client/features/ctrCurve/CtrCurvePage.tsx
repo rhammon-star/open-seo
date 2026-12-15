@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Info } from "lucide-react";
 import { useState } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
 import { Bar, ComposedChart, Line } from "recharts";
 import {
   ChartGrid,
@@ -27,16 +28,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/client/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import { getCtrCurve } from "@/serverFunctions/ctrCurve";
-import type { CtrCurveInput } from "@/types/schemas/ctrCurve";
+import type {
+  CtrCurveInput,
+  CtrCurveUnderperformer,
+} from "@/types/schemas/ctrCurve";
 
 const CHART_CONFIG: ChartConfig = {
   real: { label: "CTR real", color: "#2563eb" },
@@ -158,58 +155,7 @@ export function CtrCurvePage({ projectId }: { projectId: string }) {
             </CardShell>
             <CardShell title="Abaixo do esperado">
               {report.underperformers.length ? (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Página</TableHead>
-                      <TableHead>Consulta principal</TableHead>
-                      <TableHead className="text-right">Posição</TableHead>
-                      <TableHead className="text-right">Impressões</TableHead>
-                      <TableHead className="text-right">CTR real</TableHead>
-                      <TableHead className="text-right">CTR esperado</TableHead>
-                      <TableHead className="text-right">
-                        Cliques perdidos
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {report.underperformers.map((row) => (
-                      <TableRow key={row.url}>
-                        <TableCell className="max-w-72 truncate">
-                          <a
-                            href={row.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="hover:underline"
-                          >
-                            {row.url}
-                          </a>
-                          {row.nonCommercial && (
-                            <Badge variant="outline" className="ml-2">
-                              Não comercial
-                            </Badge>
-                          )}
-                        </TableCell>
-                        <TableCell>{row.topQuery}</TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {row.position.toLocaleString("pt-BR")}
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {integer(row.impressions)}
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {percent(row.ctr)}
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {percent(row.expectedCtr)}
-                        </TableCell>
-                        <TableCell className="text-right font-medium tabular-nums">
-                          {integer(row.lostClicks)}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                <UnderperformersTable rows={report.underperformers} />
               ) : (
                 <p className="py-6 text-center text-sm text-muted-foreground">
                   Nenhuma página com CTR bem abaixo do esperado.
@@ -220,6 +166,105 @@ export function CtrCurvePage({ projectId }: { projectId: string }) {
         )}
       </QueryState>
     </div>
+  );
+}
+
+type Underperformer = CtrCurveUnderperformer;
+
+const num = "text-right tabular-nums";
+const columns: ColumnDef<Underperformer>[] = [
+  {
+    accessorKey: "url",
+    header: "Página",
+    meta: { filter: { kind: "text" }, cellClassName: "max-w-72 truncate" },
+    cell: ({ row }) => (
+      <>
+        <a
+          href={row.original.url}
+          target="_blank"
+          rel="noreferrer"
+          className="hover:underline"
+        >
+          {row.original.url}
+        </a>
+        {row.original.nonCommercial && (
+          <Badge variant="outline" className="ml-2">
+            Não comercial
+          </Badge>
+        )}
+      </>
+    ),
+  },
+  {
+    accessorKey: "topQuery",
+    header: "Consulta principal",
+    meta: { filter: { kind: "text" } },
+  },
+  {
+    accessorKey: "position",
+    header: "Posição",
+    meta: {
+      filter: { kind: "number" },
+      headerClassName: "text-right",
+      cellClassName: num,
+    },
+    cell: ({ row }) => row.original.position.toLocaleString("pt-BR"),
+  },
+  {
+    accessorKey: "impressions",
+    header: "Impressões",
+    meta: {
+      filter: { kind: "number" },
+      headerClassName: "text-right",
+      cellClassName: num,
+    },
+    cell: ({ row }) => integer(row.original.impressions),
+  },
+  {
+    accessorKey: "ctr",
+    header: "CTR real",
+    meta: {
+      filter: { kind: "number" },
+      headerClassName: "text-right",
+      cellClassName: num,
+    },
+    cell: ({ row }) => percent(row.original.ctr),
+  },
+  {
+    accessorKey: "expectedCtr",
+    header: "CTR esperado",
+    meta: {
+      filter: { kind: "number" },
+      headerClassName: "text-right",
+      cellClassName: num,
+    },
+    cell: ({ row }) => percent(row.original.expectedCtr),
+  },
+  {
+    accessorKey: "lostClicks",
+    header: "Cliques perdidos",
+    meta: {
+      filter: { kind: "number" },
+      headerClassName: "text-right",
+      cellClassName: `${num} font-medium`,
+    },
+    cell: ({ row }) => integer(row.original.lostClicks),
+  },
+];
+
+function UnderperformersTable({ rows }: { rows: Underperformer[] }) {
+  const table = useDataTable({
+    data: rows,
+    columns,
+    withSorting: true,
+    withFilters: true,
+  });
+  return (
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar página ou consulta"
+      empty={{ title: "Nenhuma página com CTR bem abaixo do esperado." }}
+    />
   );
 }
 

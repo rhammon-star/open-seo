@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Info } from "lucide-react";
+import type { ColumnDef } from "@tanstack/react-table";
 import { useState } from "react";
 import { Bar, BarChart, ReferenceLine } from "recharts";
 import { CardShell } from "@/client/components/CardShell";
@@ -25,14 +26,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/client/components/ui/dialog";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import { getContentDecay } from "@/serverFunctions/contentDecay";
 import type { DecayCause, DecayPage } from "@/types/schemas/contentDecay";
 
@@ -104,6 +98,67 @@ export function ContentDecayPage({ projectId }: { projectId: string }) {
   );
 }
 
+const num = "text-right tabular-nums";
+const right = { headerClassName: "text-right", cellClassName: num };
+const columns: ColumnDef<DecayPage>[] = [
+  {
+    accessorKey: "url",
+    header: "Página",
+    meta: { filter: { kind: "text" }, cellClassName: "max-w-xs truncate" },
+    cell: ({ row }) => <span title={row.original.url}>{row.original.url}</span>,
+  },
+  {
+    accessorKey: "clicksNow",
+    header: "Cliques",
+    meta: { filter: { kind: "number" }, ...right },
+    cell: ({ row }) =>
+      `${row.original.clicksBefore} → ${row.original.clicksNow}`,
+  },
+  {
+    accessorKey: "changePercent",
+    header: "Variação",
+    meta: {
+      filter: { kind: "number" },
+      headerClassName: "text-right",
+      cellClassName: `${num} text-destructive`,
+    },
+    cell: ({ row }) => `${row.original.changePercent}%`,
+  },
+  {
+    accessorKey: "clicksLost",
+    header: "Perdidos",
+    meta: { filter: { kind: "number" }, ...right },
+  },
+  {
+    accessorKey: "positionNow",
+    header: "Posição",
+    meta: { filter: { kind: "number" }, ...right },
+    cell: ({ row }) =>
+      `${row.original.positionBefore} → ${row.original.positionNow}`,
+  },
+  {
+    id: "cause",
+    header: "Causa",
+    // Sorts and filters by the label the user sees.
+    accessorFn: (page) => CAUSE_LABELS[page.cause],
+    meta: {
+      filter: {
+        kind: "select",
+        options: Object.values(CAUSE_LABELS).map((label) => ({
+          value: label,
+          label,
+        })),
+      },
+    },
+  },
+  {
+    accessorKey: "startedAt",
+    header: "Início",
+    enableColumnFilter: false,
+    cell: ({ row }) => fmtDate(row.original.startedAt),
+  },
+];
+
 function DecayTable({
   pages,
   onOpen,
@@ -111,47 +166,20 @@ function DecayTable({
   pages: DecayPage[];
   onOpen: (page: DecayPage) => void;
 }) {
+  const table = useDataTable({
+    data: pages,
+    columns,
+    getRowId: (page) => page.url,
+    withSorting: true,
+    withFilters: true,
+  });
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Página</TableHead>
-          <TableHead className="text-right">Cliques</TableHead>
-          <TableHead className="text-right">Variação</TableHead>
-          <TableHead className="text-right">Perdidos</TableHead>
-          <TableHead className="text-right">Posição</TableHead>
-          <TableHead>Causa</TableHead>
-          <TableHead>Início</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {pages.map((page) => (
-          <TableRow
-            key={page.url}
-            className="cursor-pointer"
-            onClick={() => onOpen(page)}
-          >
-            <TableCell className="max-w-xs truncate" title={page.url}>
-              {page.url}
-            </TableCell>
-            <TableCell className="text-right tabular-nums">
-              {page.clicksBefore} → {page.clicksNow}
-            </TableCell>
-            <TableCell className="text-right tabular-nums text-destructive">
-              {page.changePercent}%
-            </TableCell>
-            <TableCell className="text-right tabular-nums">
-              {page.clicksLost}
-            </TableCell>
-            <TableCell className="text-right tabular-nums">
-              {page.positionBefore} → {page.positionNow}
-            </TableCell>
-            <TableCell>{CAUSE_LABELS[page.cause]}</TableCell>
-            <TableCell>{fmtDate(page.startedAt)}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar página"
+      onRowClick={(row) => onOpen(row.original)}
+      empty={{ title: "Nenhuma página com queda sustentada neste período." }}
+    />
   );
 }
 

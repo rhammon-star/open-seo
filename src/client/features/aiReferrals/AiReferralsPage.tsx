@@ -1,17 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
+import type { ColumnDef } from "@tanstack/react-table";
 import { Info, TriangleAlert } from "lucide-react";
 import { CardShell } from "@/client/components/CardShell";
 import { QueryState } from "@/client/components/QueryState";
 import { SkeletonTableRows } from "@/client/components/SkeletonPresets";
 import { Alert, AlertDescription } from "@/client/components/ui/alert";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import { getAiReferrals } from "@/serverFunctions/aiReferrals";
 
 type Report = Extract<
@@ -189,45 +183,59 @@ function UsageTable({
   rows: Row[];
   money: Intl.NumberFormat;
 }) {
-  if (rows.length === 0) {
-    return (
-      <p className="py-6 text-center text-sm text-muted-foreground">
-        Nenhuma sessão vinda de assistentes de IA no período.
-      </p>
-    );
-  }
+  const right = {
+    filter: { kind: "number" },
+    headerClassName: "text-right",
+    cellClassName: "text-right tabular-nums",
+  } as const;
+  const columns: ColumnDef<Row>[] = [
+    {
+      accessorKey: "name",
+      header: firstColumn,
+      meta: { filter: { kind: "text" }, cellClassName: "max-w-md truncate" },
+    },
+    {
+      accessorKey: "sessions",
+      header: "Sessões",
+      meta: right,
+      cell: ({ row }) => number.format(row.original.sessions),
+    },
+    {
+      id: "engagement",
+      header: "Engajamento",
+      accessorFn: (row) =>
+        row.sessions > 0 ? (row.engagedSessions / row.sessions) * 100 : null,
+      meta: right,
+      cell: ({ getValue }) => {
+        const value = getValue<number | null>();
+        return value === null ? "-" : `${value.toFixed(0)}%`;
+      },
+    },
+    {
+      accessorKey: "keyEvents",
+      header: "Eventos-chave",
+      meta: right,
+      cell: ({ row }) => number.format(row.original.keyEvents),
+    },
+    {
+      accessorKey: "purchaseRevenue",
+      header: "Receita",
+      meta: right,
+      cell: ({ row }) => money.format(row.original.purchaseRevenue),
+    },
+  ];
+  const table = useDataTable({
+    data: rows,
+    columns,
+    getRowId: (row) => row.name,
+    withSorting: true,
+    withFilters: true,
+  });
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{firstColumn}</TableHead>
-          <TableHead className="text-right">Sessões</TableHead>
-          <TableHead className="text-right">Engajamento</TableHead>
-          <TableHead className="text-right">Eventos-chave</TableHead>
-          <TableHead className="text-right">Receita</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((row) => (
-          <TableRow key={row.name}>
-            <TableCell className="max-w-md truncate">{row.name}</TableCell>
-            <TableCell className="text-right tabular-nums">
-              {number.format(row.sessions)}
-            </TableCell>
-            <TableCell className="text-right tabular-nums">
-              {row.sessions > 0
-                ? `${((row.engagedSessions / row.sessions) * 100).toFixed(0)}%`
-                : "-"}
-            </TableCell>
-            <TableCell className="text-right tabular-nums">
-              {number.format(row.keyEvents)}
-            </TableCell>
-            <TableCell className="text-right tabular-nums">
-              {money.format(row.purchaseRevenue)}
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <DataTable
+      table={table}
+      searchPlaceholder={`Buscar ${firstColumn.toLowerCase()}`}
+      empty={{ title: "Nenhuma sessão vinda de assistentes de IA no período." }}
+    />
   );
 }
