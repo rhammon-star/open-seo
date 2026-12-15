@@ -5,6 +5,7 @@ import {
   ChartLine,
   ClipboardCheck,
   ClipboardList,
+  TrendingDown,
   FileText,
   Globe,
   LayoutDashboard,
@@ -57,6 +58,11 @@ const projectNavItems = [
     to: "/p/$projectId/plano" as const,
     label: "Plano de ação",
     icon: ClipboardList,
+  },
+  {
+    to: "/p/$projectId/curva-ctr" as const,
+    label: "Curva de CTR",
+    icon: TrendingDown,
   },
   {
     to: "/p/$projectId/search-performance" as const,
