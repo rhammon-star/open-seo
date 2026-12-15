@@ -122,6 +122,10 @@ import {
   deleteSiteAuditTool,
   listSiteAuditsTool,
 } from "@/server/mcp/tools/site-audit-cleanup-tools";
+import {
+  listActionPlanTool,
+  setActionPlanStatusTool,
+} from "@/server/mcp/tools/action-plan-tools";
 import { whoamiTool } from "@/server/mcp/tools/whoami";
 import { explorePromptTool } from "@/server/mcp/tools/explore-prompt";
 import { registerWidgetResource } from "@/server/mcp/widget-resource";
@@ -336,6 +340,8 @@ export function registerOpenSeoTools(
   register(listReportTemplatesTool);
   register(saveReportTemplateTool);
   register(deleteReportTemplateTool);
+  register(listActionPlanTool);
+  register(setActionPlanStatusTool);
 }
 
 export function createOpenSeoMcpServer(
