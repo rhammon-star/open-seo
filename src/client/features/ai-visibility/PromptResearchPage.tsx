@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronRight, Globe, Telescope } from "lucide-react";
@@ -17,14 +17,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/client/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import type { AiPromptResearchMarket } from "@/shared/ai-visibility";
 import { PromptResearchKeyword } from "./PromptResearchKeyword";
 import {
@@ -120,7 +114,6 @@ export function PromptResearchPage({
 }
 
 function KeywordList({ projectId }: { projectId: string }) {
-  const navigate = useNavigate();
   const query = useQuery(aiResearchKeywordsQueryOptions(projectId));
   return (
     <div className="overflow-hidden rounded-lg border bg-card border-border">
@@ -146,50 +139,71 @@ function KeywordList({ projectId }: { projectId: string }) {
           acima.
         </p>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Palavra-chave</TableHead>
-              <TableHead className="w-10">
-                <span className="sr-only">Abrir</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {query.data.keywords.map((keyword) => (
-              // Any cell opens the keyword; the link keeps it keyboard reachable.
-              <TableRow
-                key={keyword}
-                className="cursor-pointer"
-                onClick={() =>
-                  void navigate({
-                    to: "/p/$projectId/ai-visibility/research",
-                    params: { projectId },
-                    search: { q: keyword },
-                  })
-                }
-              >
-                <TableCell>
-                  <Link
-                    to="/p/$projectId/ai-visibility/research"
-                    params={{ projectId }}
-                    search={{ q: keyword }}
-                    className="font-medium hover:underline"
-                    // The row navigates too; this keeps new-tab clicks to one tab.
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                    {keyword}
-                  </Link>
-                </TableCell>
-                <TableCell>
-                  <ChevronRight className="size-4 text-muted-foreground" />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <KeywordTable projectId={projectId} keywords={query.data.keywords} />
       )}
     </div>
+  );
+}
+
+function KeywordTable({
+  projectId,
+  keywords,
+}: {
+  projectId: string;
+  keywords: string[];
+}) {
+  const navigate = useNavigate();
+  const columns = useMemo<ColumnDef<string>[]>(
+    () => [
+      {
+        id: "keyword",
+        header: "Palavra-chave",
+        accessorFn: (keyword) => keyword,
+        cell: ({ row }) => (
+          <Link
+            to="/p/$projectId/ai-visibility/research"
+            params={{ projectId }}
+            search={{ q: row.original }}
+            className="font-medium hover:underline"
+            // The row navigates too; this keeps new-tab clicks to one tab.
+            onClick={(event) => event.stopPropagation()}
+          >
+            {row.original}
+          </Link>
+        ),
+      },
+      {
+        id: "open",
+        enableSorting: false,
+        enableColumnFilter: false,
+        meta: { headerClassName: "w-10" },
+        header: () => <span className="sr-only">Abrir</span>,
+        cell: () => <ChevronRight className="size-4 text-muted-foreground" />,
+      },
+    ],
+    [projectId],
+  );
+  const table = useDataTable({
+    data: keywords,
+    columns,
+    withSorting: true,
+    withFilters: true,
+    getRowId: (keyword) => keyword,
+  });
+  return (
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar palavra-chave"
+      empty={{ title: "Sem palavras-chave" }}
+      // Any cell opens the keyword; the link keeps it keyboard reachable.
+      onRowClick={(row) =>
+        void navigate({
+          to: "/p/$projectId/ai-visibility/research",
+          params: { projectId },
+          search: { q: row.original },
+        })
+      }
+    />
   );
 }
 

@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, BookmarkPlus, Search } from "lucide-react";
 import { toast } from "sonner";
@@ -46,6 +48,114 @@ function coverageWarning(idea: TopicIdea): string | null {
   if (idea.coverage === "existing_page" && idea.existingPage)
     return `Já coberta por ${idea.existingPage.url}`;
   return null;
+}
+
+function TopicIdeasTable({
+  ideas,
+  selectedKey,
+  onSelect,
+}: {
+  ideas: TopicIdea[];
+  selectedKey: string | null;
+  onSelect: (key: string) => void;
+}) {
+  const columns = useMemo<ColumnDef<TopicIdea>[]>(
+    () => [
+      {
+        id: "select",
+        enableSorting: false,
+        enableColumnFilter: false,
+        meta: { headerClassName: "w-8" },
+        header: () => <span className="sr-only">Escolher</span>,
+        cell: ({ row: { original: idea } }) => (
+          <input
+            type="radio"
+            name="topic-idea"
+            aria-label={`Escolher ${idea.keyword}`}
+            checked={selectedKey === idea.key}
+            onChange={() => onSelect(idea.key)}
+          />
+        ),
+      },
+      {
+        accessorKey: "keyword",
+        header: "Pauta / palavra principal",
+        cell: ({ row: { original: idea } }) => (
+          <>
+            {idea.keyword}
+            {idea.isQuestion ? (
+              <Badge variant="outline" className="ml-2">
+                Pergunta
+              </Badge>
+            ) : null}
+            {idea.coverage === "saved_topic" ? (
+              <Badge variant="secondary" className="ml-2">
+                Pauta salva
+              </Badge>
+            ) : null}
+          </>
+        ),
+      },
+      {
+        id: "sources",
+        header: "Fontes",
+        accessorFn: (idea) =>
+          idea.sources.map((s) => TOPIC_SOURCE_LABELS[s]).join(", "),
+        meta: { cellClassName: "text-xs" },
+      },
+      {
+        id: "intent",
+        header: "Intenção",
+        accessorFn: (idea) => INTENT_LABELS[idea.intent],
+        meta: { filter: { kind: "select" } },
+      },
+      {
+        accessorKey: "searchVolume",
+        header: "Volume",
+        meta: { filter: { kind: "number" } },
+        cell: ({ row }) => row.original.searchVolume ?? "—",
+      },
+      {
+        id: "trend",
+        header: "Tendência",
+        accessorFn: (idea) => TREND_LABELS[idea.trend],
+        meta: { filter: { kind: "select" } },
+      },
+      {
+        id: "existingPage",
+        header: "Página existente",
+        accessorFn: (idea) => idea.existingPage?.url ?? null,
+        meta: { cellClassName: "max-w-64 truncate text-xs" },
+        cell: ({ row: { original: idea } }) =>
+          idea.existingPage ? (
+            <span title={idea.existingPage.url}>
+              {idea.existingPage.url}
+              {idea.existingPage.position != null
+                ? ` (pos. ${idea.existingPage.position})`
+                : ""}
+            </span>
+          ) : (
+            "—"
+          ),
+      },
+    ],
+    [selectedKey, onSelect],
+  );
+  const table = useDataTable({
+    data: ideas,
+    columns,
+    withSorting: true,
+    withFilters: true,
+    getRowId: (idea) => idea.key,
+  });
+  return (
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar pauta"
+      scrollClassName="max-h-[480px]"
+      empty={{ title: "Nenhuma ideia" }}
+    />
+  );
 }
 
 export function TopicResearchPanel({ projectId }: { projectId: string }) {
@@ -256,69 +366,11 @@ export function TopicResearchPanel({ projectId }: { projectId: string }) {
                   {selectedWarning}
                 </p>
               ) : null}
-              <div className="max-h-[480px] overflow-auto">
-                <table className="w-full text-sm">
-                  <thead className="text-left text-xs text-muted-foreground">
-                    <tr>
-                      <th className="w-8" />
-                      <th>Pauta / palavra principal</th>
-                      <th>Fontes</th>
-                      <th>Intenção</th>
-                      <th>Volume</th>
-                      <th>Tendência</th>
-                      <th>Página existente</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.ideas.map((idea) => (
-                      <tr key={idea.key} className="border-t align-top">
-                        <td className="py-1.5">
-                          <input
-                            type="radio"
-                            name="topic-idea"
-                            aria-label={`Escolher ${idea.keyword}`}
-                            checked={selectedKey === idea.key}
-                            onChange={() => setSelectedKey(idea.key)}
-                          />
-                        </td>
-                        <td className="py-1.5">
-                          {idea.keyword}
-                          {idea.isQuestion ? (
-                            <Badge variant="outline" className="ml-2">
-                              Pergunta
-                            </Badge>
-                          ) : null}
-                          {idea.coverage === "saved_topic" ? (
-                            <Badge variant="secondary" className="ml-2">
-                              Pauta salva
-                            </Badge>
-                          ) : null}
-                        </td>
-                        <td className="py-1.5 text-xs">
-                          {idea.sources
-                            .map((s) => TOPIC_SOURCE_LABELS[s])
-                            .join(", ")}
-                        </td>
-                        <td className="py-1.5">{INTENT_LABELS[idea.intent]}</td>
-                        <td className="py-1.5">{idea.searchVolume ?? "—"}</td>
-                        <td className="py-1.5">{TREND_LABELS[idea.trend]}</td>
-                        <td className="max-w-64 truncate py-1.5 text-xs">
-                          {idea.existingPage ? (
-                            <span title={idea.existingPage.url}>
-                              {idea.existingPage.url}
-                              {idea.existingPage.position != null
-                                ? ` (pos. ${idea.existingPage.position})`
-                                : ""}
-                            </span>
-                          ) : (
-                            "—"
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <TopicIdeasTable
+                ideas={data.ideas}
+                selectedKey={selectedKey}
+                onSelect={setSelectedKey}
+              />
             </CardContent>
           </Card>
 

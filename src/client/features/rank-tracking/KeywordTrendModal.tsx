@@ -5,11 +5,6 @@ import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { QueryState } from "@/client/components/QueryState";
 import { Skeleton } from "@/client/components/ui/skeleton";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/client/components/ui/tooltip";
 import { Button } from "@/client/components/ui/button";
 import {
   Dialog,
@@ -19,14 +14,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/client/components/ui/dialog";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
 import { buildCsv, type CsvValue } from "@/client/lib/csv";
 import { exportRows } from "@/client/lib/exportRows";
 import { captureClientEvent } from "@/client/lib/posthog";
@@ -35,7 +22,8 @@ import type { RankKeywordHistoryPoint } from "@/serverFunctions/rank-tracking";
 import { LOCATIONS } from "@/client/features/keywords/locations";
 import { formatLocationLabel } from "@/shared/keyword-locations";
 import { googleSerpUrl } from "@/shared/google-serp-url";
-import { csvChange, DeviceRankCell } from "./RankTrackingTableParts";
+import { csvChange } from "./RankTrackingTableParts";
+import { KeywordHistoryTable, type HistoryRow } from "./KeywordHistoryTable";
 import {
   RankTrendChart,
   TrendEmptyState,
@@ -259,91 +247,11 @@ export function KeywordTrendModal({
                   </Button>
                 </div>
 
-                <div className="overflow-hidden rounded-lg border border-border">
-                  <Table containerClassName="max-h-64">
-                    <TableHeader className="sticky top-0 z-10 bg-popover">
-                      <TableRow>
-                        <TableHead>Data</TableHead>
-                        {devices.length > 1 && (
-                          <TableHead>Dispositivo</TableHead>
-                        )}
-                        <TableHead>Posição</TableHead>
-                        <TableHead>Δ vs verificação anterior</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {historyRows.map((r, idx) => {
-                        // No prior ranking to compare against (first check, or the
-                        // previous check was unranked): show the lone position as a
-                        // centered neutral pill so it doesn't look like a stray number
-                        // next to the "before → after" rows.
-                        const noPrevious =
-                          r.position !== null && r.previousPosition === null;
-                        return (
-                          <TableRow key={`${r.device}-${r.checkedAt}-${idx}`}>
-                            <TableCell className="text-xs whitespace-nowrap">
-                              {parseDbTimestamp(r.checkedAt).toLocaleDateString(
-                                "pt-BR",
-                              )}
-                            </TableCell>
-                            {devices.length > 1 && (
-                              <TableCell className="text-xs">
-                                {DEVICE_STYLE[r.device].label}
-                              </TableCell>
-                            )}
-                            <TableCell>
-                              {r.position === null ? (
-                                <Tooltip>
-                                  <TooltipTrigger
-                                    delay={150}
-                                    render={
-                                      <span className="cursor-help text-xs text-muted-foreground underline decoration-dotted underline-offset-2" />
-                                    }
-                                  >
-                                    Não encontrado
-                                  </TooltipTrigger>
-                                  <TooltipContent>
-                                    Sem posicionamento ou resultados incompletos
-                                  </TooltipContent>
-                                </Tooltip>
-                              ) : (
-                                <span className="font-mono text-sm">
-                                  {r.position}
-                                </span>
-                              )}
-                            </TableCell>
-                            <TableCell>
-                              {noPrevious ? (
-                                // Invisible placeholders matching the "before → after"
-                                // layout so the lone pill lines up under the position
-                                // badge column instead of floating.
-                                <span className="inline-flex items-center gap-1.5">
-                                  <span className="w-6" aria-hidden />
-                                  <span aria-hidden className="opacity-0">
-                                    →
-                                  </span>
-                                  <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-muted-foreground">
-                                    {r.position}
-                                  </span>
-                                </span>
-                              ) : (
-                                <DeviceRankCell
-                                  result={{
-                                    position: r.position,
-                                    previousPosition: r.previousPosition,
-                                    rankingUrl: null,
-                                    serpFeatures: [],
-                                    checkedAt: r.checkedAt,
-                                  }}
-                                />
-                              )}
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
-                </div>
+                <KeywordHistoryTable
+                  rows={historyRows}
+                  devices={devices}
+                  deviceLabel={(device) => DEVICE_STYLE[device].label}
+                />
               </>
             )
           }
@@ -389,13 +297,6 @@ function buildChartData(
     byTime.set(ts, row);
   }
   return sortBy([...byTime.values()], (row) => row.checkedAt);
-}
-
-interface HistoryRow {
-  device: "desktop" | "mobile";
-  checkedAt: string;
-  position: number | null;
-  previousPosition: number | null;
 }
 
 /**

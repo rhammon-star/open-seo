@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronDown, ChevronRight } from "lucide-react";
@@ -14,14 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/client/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import { getAiVisibilitySources } from "@/serverFunctions/ai-visibility";
 import {
   type AiEngine,
@@ -196,6 +190,12 @@ const OWNERSHIP_ITEMS = [
   { value: "other", label: "Domínios de terceiros" },
 ] as const;
 
+const OWNERSHIP_LABELS = {
+  own: "Seu domínio",
+  competitor: "Concorrente",
+  other: "Terceiros",
+} as const;
+
 function SourcesTable({
   projectId,
   prompts,
@@ -209,83 +209,57 @@ function SourcesTable({
   groupBy: "url" | "domain";
   engines: AiEngine[];
 }) {
-  const [expanded, setExpanded] = useState<string | null>(null);
-  return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>
-            {groupBy === "domain" ? "Domínio" : "Página citada"}
-          </TableHead>
-          <TableHead>Titularidade</TableHead>
-          <TableHead>Respostas</TableHead>
-          <TableHead>Prompts</TableHead>
-          <TableHead>Mecanismos</TableHead>
-          <TableHead />
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((row) => (
-          <SourceRow
-            key={row.key}
-            projectId={projectId}
-            prompts={prompts.filter((prompt) =>
-              row.promptIds.includes(prompt.id),
-            )}
-            row={row}
-            engines={engines}
-            expanded={expanded === row.key}
-            onExpand={() => setExpanded(expanded === row.key ? null : row.key)}
-          />
-        ))}
-      </TableBody>
-    </Table>
-  );
-}
-
-function SourceRow({
-  projectId,
-  prompts,
-  row,
-  engines,
-  expanded,
-  onExpand,
-}: {
-  projectId: string;
-  prompts: AiPrompt[];
-  row: AiSourceRow;
-  engines: AiEngine[];
-  expanded: boolean;
-  onExpand: () => void;
-}) {
-  return (
-    <>
-      <TableRow
-        className="cursor-pointer"
-        onClick={(event) => {
-          // Opening the cited page should not also toggle the row.
-          if (!(event.target instanceof Element && event.target.closest("a")))
-            onExpand();
-        }}
-      >
-        <TableCell className="min-w-60 max-w-lg whitespace-normal">
-          <SafeExternalLink
-            url={row.url || `https://${row.domain}`}
-            label={row.title || row.url || row.domain}
-            className="flex items-start gap-1.5 break-all text-sm text-primary hover:underline"
-          />
-          <p className="mt-1 text-xs text-muted-foreground">{row.domain}</p>
-        </TableCell>
-        <TableCell className="whitespace-nowrap text-xs">
-          {row.ownership === "own"
-            ? "Seu domínio"
-            : row.ownership === "competitor"
-              ? "Concorrente"
-              : "Terceiros"}
-        </TableCell>
-        <TableCell>{row.answerCount}</TableCell>
-        <TableCell>{row.promptCount}</TableCell>
-        <TableCell>
+  const columns = useMemo<ColumnDef<AiSourceRow>[]>(
+    () => [
+      {
+        id: "page",
+        header: groupBy === "domain" ? "Domínio" : "Página citada",
+        accessorFn: (row) => row.title || row.url || row.domain,
+        meta: { cellClassName: "min-w-60 max-w-lg whitespace-normal" },
+        cell: ({ row: { original: row } }) => (
+          <>
+            <SafeExternalLink
+              url={row.url || `https://${row.domain}`}
+              label={row.title || row.url || row.domain}
+              className="flex items-start gap-1.5 break-all text-sm text-primary hover:underline"
+            />
+            <p className="mt-1 text-xs text-muted-foreground">{row.domain}</p>
+          </>
+        ),
+      },
+      {
+        id: "ownership",
+        header: "Titularidade",
+        accessorFn: (row) => row.ownership,
+        meta: {
+          cellClassName: "whitespace-nowrap text-xs",
+          filter: {
+            kind: "select",
+            options: Object.entries(OWNERSHIP_LABELS).map(([value, label]) => ({
+              value,
+              label,
+            })),
+          },
+        },
+        cell: ({ row }) => OWNERSHIP_LABELS[row.original.ownership],
+      },
+      {
+        accessorKey: "answerCount",
+        header: "Respostas",
+        meta: { filter: { kind: "number" } },
+      },
+      {
+        accessorKey: "promptCount",
+        header: "Prompts",
+        meta: { filter: { kind: "number" } },
+      },
+      {
+        id: "engines",
+        header: "Mecanismos",
+        accessorFn: (row) =>
+          row.engines.reduce((total, item) => total + item.answerCount, 0),
+        meta: { filter: { kind: "number" } },
+        cell: ({ row: { original: row } }) => (
           <div className="flex flex-wrap items-center gap-3">
             {engines.map((tracked) => {
               const count = row.engines.find(
@@ -303,25 +277,54 @@ function SourceRow({
               );
             })}
           </div>
-        </TableCell>
-        <TableCell className="w-10">
-          {/* The click bubbles to the row, which does the toggling. */}
+        ),
+      },
+      {
+        id: "expand",
+        enableSorting: false,
+        enableColumnFilter: false,
+        meta: { headerClassName: "w-10" },
+        header: () => <span className="sr-only">Detalhes</span>,
+        cell: ({ row }) => (
+          // The click bubbles to the row, which does the toggling.
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-expanded={expanded}
-            aria-label={`Mostrar prompts que citaram ${row.title || row.url || row.domain}`}
+            aria-expanded={row.getIsExpanded()}
+            aria-label={`Mostrar prompts que citaram ${row.original.title || row.original.url || row.original.domain}`}
           >
-            {expanded ? <ChevronDown /> : <ChevronRight />}
+            {row.getIsExpanded() ? <ChevronDown /> : <ChevronRight />}
           </Button>
-        </TableCell>
-      </TableRow>
-      {expanded &&
-        prompts.map((prompt) => (
-          <TableRow key={prompt.id} className="bg-muted/30">
-            {/* The link fills the cell so the whole row opens the prompt. */}
-            <TableCell colSpan={6} className="p-0 whitespace-normal">
+        ),
+      },
+    ],
+    [groupBy, engines],
+  );
+  const table = useDataTable({
+    data: rows,
+    columns,
+    withSorting: true,
+    withFilters: true,
+    withExpanded: true,
+    getRowId: (row) => row.key,
+  });
+  return (
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar página ou domínio"
+      empty={{ title: "Nenhuma citação" }}
+      onRowClick={(row, event) => {
+        // Opening the cited page should not also toggle the row.
+        if (!(event.target instanceof Element && event.target.closest("a")))
+          row.toggleExpanded();
+      }}
+      renderExpandedRow={(row) => (
+        <div className="-mx-2 -my-2">
+          {prompts
+            .filter((prompt) => row.original.promptIds.includes(prompt.id))
+            .map((prompt) => (
               <Link
+                key={prompt.id}
                 to="/p/$projectId/ai-visibility/prompts/$promptId"
                 params={{ projectId, promptId: prompt.id }}
                 className="block py-1.5 pr-4 pl-8 text-sm whitespace-pre-wrap"
@@ -329,9 +332,9 @@ function SourceRow({
               >
                 {prompt.text}
               </Link>
-            </TableCell>
-          </TableRow>
-        ))}
-    </>
+            ))}
+        </div>
+      )}
+    />
   );
 }

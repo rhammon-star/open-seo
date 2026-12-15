@@ -1,5 +1,9 @@
+import { useMemo } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import { Badge } from "@/client/components/ui/badge";
 import { LOCATIONS } from "@/shared/keyword-locations";
+import type { TrafficChannelMetric } from "@/types/schemas/traffic";
 import {
   buildTrafficChannels,
   formatTrafficChannelDisplay,
@@ -18,8 +22,48 @@ type Props = {
   locationCode: number | undefined;
 };
 
+const columns: ColumnDef<TrafficChannelMetric>[] = [
+  {
+    id: "channel",
+    header: "Canal",
+    accessorFn: (metric) => TRAFFIC_CHANNEL_LABELS[metric.channel],
+  },
+  {
+    id: "value",
+    header: "Valor mensal",
+    // Unavailable and no-estimate channels have no number to order by.
+    accessorFn: (metric) => metric.value,
+    meta: { cellClassName: "tabular-nums", filter: { kind: "number" } },
+    cell: ({ row: { original: metric } }) => (
+      <span title={TRAFFIC_CHANNEL_STATUS_LABELS[metric.status]}>
+        {formatTrafficChannelDisplay(metric)}
+      </span>
+    ),
+  },
+  { accessorKey: "source", header: "Fonte" },
+  {
+    id: "updatedAt",
+    header: "Atualização",
+    accessorFn: (metric) => metric.updatedAt,
+    enableColumnFilter: false,
+    cell: ({ row }) => formatTrafficUpdatedAt(row.original.updatedAt),
+  },
+  {
+    accessorKey: "uncertaintyNote",
+    header: "Incerteza",
+    meta: { cellClassName: "text-xs text-muted-foreground" },
+  },
+];
+
 export function TrafficChannelsPanel({ overview, locationCode }: Props) {
-  const channels = buildTrafficChannels(overview);
+  const channels = useMemo(() => buildTrafficChannels(overview), [overview]);
+  const table = useDataTable({
+    data: channels,
+    columns,
+    withSorting: true,
+    withFilters: true,
+    getRowId: (metric) => metric.channel,
+  });
   const month = overview.fetchedAt.slice(0, 7);
   const country =
     locationCode != null
@@ -33,41 +77,11 @@ export function TrafficChannelsPanel({ overview, locationCode }: Props) {
         <Badge variant="outline">País: {country}</Badge>
         <Badge variant="outline">Mês: {month}</Badge>
       </div>
-      <table className="w-full text-sm">
-        <thead className="text-left text-muted-foreground">
-          <tr>
-            <th className="py-1 pr-2 font-normal">Canal</th>
-            <th className="py-1 pr-2 font-normal">Valor mensal</th>
-            <th className="py-1 pr-2 font-normal">Fonte</th>
-            <th className="py-1 pr-2 font-normal">Atualização</th>
-            <th className="py-1 font-normal">Incerteza</th>
-          </tr>
-        </thead>
-        <tbody>
-          {channels.map((metric) => (
-            <tr
-              key={metric.channel}
-              className="border-t border-border align-top"
-            >
-              <td className="py-1 pr-2">
-                {TRAFFIC_CHANNEL_LABELS[metric.channel]}
-              </td>
-              <td className="py-1 pr-2 tabular-nums">
-                <span title={TRAFFIC_CHANNEL_STATUS_LABELS[metric.status]}>
-                  {formatTrafficChannelDisplay(metric)}
-                </span>
-              </td>
-              <td className="py-1 pr-2">{metric.source}</td>
-              <td className="py-1 pr-2">
-                {formatTrafficUpdatedAt(metric.updatedAt)}
-              </td>
-              <td className="py-1 text-xs text-muted-foreground">
-                {metric.uncertaintyNote}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <DataTable
+        table={table}
+        searchPlaceholder="Buscar canal"
+        empty={{ title: "Sem canais" }}
+      />
     </div>
   );
 }

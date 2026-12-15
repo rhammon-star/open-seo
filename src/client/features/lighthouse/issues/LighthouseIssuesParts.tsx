@@ -2,13 +2,7 @@ import { BackButton } from "@/client/components/PageHeader";
 import { ExportMenu } from "@/client/components/ExportMenu";
 import { SkeletonTableRows } from "@/client/components/SkeletonPresets";
 import { Card, CardContent } from "@/client/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import { Tabs, TabsList, TabsTrigger } from "@/client/components/ui/tabs";
 import { SeverityBadge } from "@/client/features/audit/shared";
 import type {
@@ -18,7 +12,11 @@ import type {
   LighthouseMetrics,
   LighthouseScores,
 } from "./types";
-import { LighthouseIssueRow } from "./LighthouseIssueRow";
+import {
+  hasIssueDetails,
+  LighthouseIssueDetails,
+  lighthouseIssueColumns,
+} from "./LighthouseIssueRow";
 import { LighthouseIssuesSummary } from "./LighthouseIssuesSummary";
 import { categoryLabel } from "./utils";
 import { categoryTabs } from "./types";
@@ -229,28 +227,28 @@ export function LighthouseIssueList({
       </p>
     );
   }
+  return <IssueTable issues={issues} />;
+}
+
+function IssueTable({ issues }: { issues: LighthouseIssue[] }) {
+  const table = useDataTable({
+    data: issues,
+    columns: lighthouseIssueColumns,
+    withSorting: true,
+    withFilters: true,
+    withExpanded: true,
+    getRowId: (issue, index) => `${issue.category}-${issue.auditKey}-${index}`,
+    getRowCanExpand: (row) => hasIssueDetails(row.original),
+  });
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead className="w-8" />
-          <TableHead className="w-24">Severidade</TableHead>
-          <TableHead>Problema</TableHead>
-          <TableHead className="hidden w-28 sm:table-cell">Categoria</TableHead>
-          <TableHead className="hidden w-28 md:table-cell text-right">
-            Impacto
-          </TableHead>
-          <TableHead className="w-14 text-right">Pontuação</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {issues.map((issue, issueIndex) => (
-          <LighthouseIssueRow
-            key={`${issue.category}-${issue.auditKey}-${issueIndex}`}
-            issue={issue}
-          />
-        ))}
-      </TableBody>
-    </Table>
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar problema"
+      empty={{ title: "Nenhum problema" }}
+      onRowClick={(row) => row.toggleExpanded()}
+      renderExpandedRow={(row) => (
+        <LighthouseIssueDetails issue={row.original} />
+      )}
+    />
   );
 }

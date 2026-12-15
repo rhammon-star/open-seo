@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { reverse } from "remeda";
 import { Line, LineChart } from "recharts";
@@ -17,14 +17,8 @@ import {
 } from "@/client/components/ui/chart";
 import { Input } from "@/client/components/ui/input";
 import { Spinner } from "@/client/components/ui/spinner";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import { getSeoHistory } from "@/serverFunctions/seoHistory";
 import {
   addDays,
@@ -128,7 +122,74 @@ function SourceCard({ source }: { source: SeoHistorySource }) {
   );
 }
 
+const dash = "—";
+
+const numberRight = {
+  headerClassName: "text-right",
+  cellClassName: "text-right",
+};
+
+const historyColumns: ColumnDef<SeoHistoryRow>[] = [
+  {
+    id: "date",
+    header: "Data",
+    accessorFn: (row) => row.date,
+    cell: ({ row }) => formatDate(row.original.date),
+    meta: { filter: { kind: "text" } },
+  },
+  {
+    id: "clicks",
+    header: "Cliques (GSC)",
+    accessorFn: (row) => row.gsc?.clicks ?? null,
+    cell: ({ row }) => row.original.gsc?.clicks ?? dash,
+    meta: { ...numberRight, filter: { kind: "number" } },
+  },
+  {
+    id: "impressions",
+    header: "Impressões (GSC)",
+    accessorFn: (row) => row.gsc?.impressions ?? null,
+    cell: ({ row }) => row.original.gsc?.impressions ?? dash,
+    meta: { ...numberRight, filter: { kind: "number" } },
+  },
+  {
+    id: "gscPosition",
+    header: "Posição média (GSC)",
+    accessorFn: (row) => row.gsc?.position ?? null,
+    cell: ({ row }) =>
+      row.original.gsc ? row.original.gsc.position.toFixed(1) : dash,
+    meta: { ...numberRight, filter: { kind: "number" } },
+  },
+  {
+    id: "rankPosition",
+    header: "Posição (rastreamento)",
+    accessorFn: (row) => row.rank?.position ?? null,
+    cell: ({ row: { original: row } }) =>
+      row.rank ? (row.rank.position ?? "fora do topo verificado") : dash,
+    meta: { ...numberRight, filter: { kind: "number" } },
+  },
+  {
+    id: "audit",
+    header: "Auditoria",
+    accessorFn: (row) =>
+      row.audit
+        ? `HTTP ${row.audit.statusCode ?? "?"}, ${
+            row.audit.isIndexable ? "indexável" : "não indexável"
+          }, ${row.audit.wordCount} palavras`
+        : null,
+    cell: ({ getValue }) => getValue<string | null>() ?? dash,
+  },
+];
+
 function HistoryTable({ rows }: { rows: SeoHistoryRow[] }) {
+  // Newest first until a column is sorted.
+  const data = useMemo(() => reverse(rows), [rows]);
+  const table = useDataTable({
+    data,
+    columns: historyColumns,
+    withSorting: true,
+    withFilters: true,
+    getRowId: (row) => row.date,
+  });
   if (rows.length === 0) {
     return (
       <p className="p-4 text-sm text-muted-foreground">
@@ -136,48 +197,12 @@ function HistoryTable({ rows }: { rows: SeoHistoryRow[] }) {
       </p>
     );
   }
-  const dash = "—";
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Data</TableHead>
-          <TableHead className="text-right">Cliques (GSC)</TableHead>
-          <TableHead className="text-right">Impressões (GSC)</TableHead>
-          <TableHead className="text-right">Posição média (GSC)</TableHead>
-          <TableHead className="text-right">Posição (rastreamento)</TableHead>
-          <TableHead>Auditoria</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {reverse(rows).map((row) => (
-          <TableRow key={row.date}>
-            <TableCell>{formatDate(row.date)}</TableCell>
-            <TableCell className="text-right">
-              {row.gsc?.clicks ?? dash}
-            </TableCell>
-            <TableCell className="text-right">
-              {row.gsc?.impressions ?? dash}
-            </TableCell>
-            <TableCell className="text-right">
-              {row.gsc ? row.gsc.position.toFixed(1) : dash}
-            </TableCell>
-            <TableCell className="text-right">
-              {row.rank
-                ? (row.rank.position ?? "fora do topo verificado")
-                : dash}
-            </TableCell>
-            <TableCell>
-              {row.audit
-                ? `HTTP ${row.audit.statusCode ?? "?"}, ${
-                    row.audit.isIndexable ? "indexável" : "não indexável"
-                  }, ${row.audit.wordCount} palavras`
-                : dash}
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar auditoria"
+      empty={{ title: "Nenhum dado" }}
+    />
   );
 }
 

@@ -46,11 +46,7 @@ const SUMMARY_CARDS: readonly CompetitorChangeDisplayCategory[] = [
   "collection_failed",
 ] as const;
 
-export function CompetitorEvolutionPanel({
-  projectId,
-}: {
-  projectId: string;
-}) {
+export function CompetitorEvolutionPanel({ projectId }: { projectId: string }) {
   const queryClient = useQueryClient();
   const [device, setDevice] = useState<KeywordGapDevice>("all");
   const [pickedFromDate, setPickedFromDate] = useState<string>("");
@@ -180,8 +176,7 @@ export function CompetitorEvolutionPanel({
             <h2 className="text-lg font-semibold">Evolução dos concorrentes</h2>
             {dates.length > 0 ? (
               <Badge variant="outline" size="sm">
-                {dates.length}{" "}
-                {dates.length === 1 ? "coleta" : "coletas"}
+                {dates.length} {dates.length === 1 ? "coleta" : "coletas"}
               </Badge>
             ) : null}
           </div>
@@ -322,8 +317,6 @@ export function CompetitorEvolutionPanel({
                 <CompetitorEvolutionTable
                   changes={visibleChanges}
                   targetDomain={overview.targetDomain}
-                  fromDate={fromDate}
-                  toDate={toDate}
                 />
               </>
             )

@@ -1,19 +1,13 @@
 import { ExternalLink } from "lucide-react";
 import { Badge } from "@/client/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import { useMemo } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import {
   COMPETITOR_CATEGORY_LABELS,
   COMPETITOR_SOURCE_LABELS,
   classifyCompetitorChange,
   formatCompactEvidenceUrl,
-  formatCompetitorDate,
   formatPositionDelta,
 } from "@/shared/competitorHistory";
 import type {
@@ -64,9 +58,7 @@ function EvidenceLink({
 
   return (
     <div className="flex flex-wrap items-center gap-1 text-xs">
-      {prefix ? (
-        <span className="text-muted-foreground">{prefix}</span>
-      ) : null}
+      {prefix ? <span className="text-muted-foreground">{prefix}</span> : null}
       <a
         href={safe.href}
         target="_blank"
@@ -90,7 +82,10 @@ function EvidenceCell({ change }: { change: CompetitorSeriesChange }) {
     return <span className="text-xs text-muted-foreground">—</span>;
   }
 
-  if (change.kind === "url_changed" || (hasFrom && hasTo && change.fromUrl !== change.toUrl)) {
+  if (
+    change.kind === "url_changed" ||
+    (hasFrom && hasTo && change.fromUrl !== change.toUrl)
+  ) {
     return (
       <div className="flex flex-col gap-1">
         <EvidenceLink prefix="Antes:" url={change.fromUrl} />
@@ -102,17 +97,119 @@ function EvidenceCell({ change }: { change: CompetitorSeriesChange }) {
   return <EvidenceLink url={change.toUrl ?? change.fromUrl} />;
 }
 
+const rowKey = (change: CompetitorSeriesChange) =>
+  `${change.domain}\u0000${change.keyword}\u0000${change.kind}`;
+
+function buildColumns(
+  targetDomain: string | null,
+): ColumnDef<CompetitorSeriesChange>[] {
+  return [
+    {
+      accessorKey: "keyword",
+      header: "Termo",
+      meta: { cellClassName: "min-w-40 whitespace-normal align-top" },
+      cell: ({ row: { original: change } }) => (
+        <div className="flex flex-col gap-1">
+          <span className="font-medium text-foreground">{change.keyword}</span>
+          <span className="text-[11px] text-muted-foreground">
+            Fonte: {COMPETITOR_SOURCE_LABELS[change.source]}
+          </span>
+        </div>
+      ),
+    },
+    {
+      accessorKey: "domain",
+      header: "Domínio",
+      meta: { cellClassName: "min-w-36 whitespace-normal align-top" },
+      cell: ({ row: { original: change } }) => {
+        const isTarget =
+          targetDomain !== null && change.domain === targetDomain;
+        return (
+          <div className="flex flex-col gap-1">
+            <span className="font-medium text-foreground">{change.domain}</span>
+            <Badge variant={isTarget ? "soft" : "outline"} size="sm">
+              {isTarget ? "Seu domínio" : "Concorrente"}
+            </Badge>
+          </div>
+        );
+      },
+    },
+    {
+      id: "category",
+      header: "Evento",
+      accessorFn: (change) =>
+        COMPETITOR_CATEGORY_LABELS[classifyCompetitorChange(change)],
+      meta: {
+        cellClassName: "min-w-44 whitespace-normal align-top",
+        filter: { kind: "select" },
+      },
+      cell: ({ row: { original: change } }) => {
+        const category = classifyCompetitorChange(change);
+        const note = CATEGORY_NOTE[category];
+        return (
+          <div className="flex flex-col gap-1">
+            <Badge variant={CATEGORY_BADGE_VARIANT[category]}>
+              {COMPETITOR_CATEGORY_LABELS[category]}
+            </Badge>
+            {note ? (
+              <span className="text-[11px] text-muted-foreground">{note}</span>
+            ) : null}
+          </div>
+        );
+      },
+    },
+    {
+      id: "position",
+      header: "Posição",
+      // Sorts and filters by the position at the end of the period.
+      accessorFn: (change) => change.toPosition,
+      meta: {
+        cellClassName: "min-w-36 whitespace-normal tabular-nums align-top",
+        filter: { kind: "number" },
+      },
+      cell: ({ row: { original: change } }) => {
+        const deltaText = formatPositionDelta(change);
+        return (
+          <div className="flex flex-col gap-1">
+            <span>
+              {formatStatusEndpoint(change.fromStatus, change.fromPosition)} →{" "}
+              {formatStatusEndpoint(change.toStatus, change.toPosition)}
+            </span>
+            {deltaText !== "—" ? (
+              <span className="text-xs font-medium text-muted-foreground">
+                {deltaText}
+              </span>
+            ) : null}
+          </div>
+        );
+      },
+    },
+    {
+      id: "evidence",
+      header: "Evidências (URLs)",
+      accessorFn: (change) => change.toUrl ?? change.fromUrl,
+      meta: { cellClassName: "min-w-52 whitespace-normal align-top" },
+      cell: ({ row }) => <EvidenceCell change={row.original} />,
+    },
+  ];
+}
+
 export function CompetitorEvolutionTable({
   changes,
   targetDomain,
-  fromDate,
-  toDate,
 }: {
   changes: readonly CompetitorSeriesChange[];
   targetDomain: string | null;
-  fromDate: string;
-  toDate: string;
 }) {
+  const columns = useMemo(() => buildColumns(targetDomain), [targetDomain]);
+  const data = useMemo(() => [...changes], [changes]);
+  const table = useDataTable({
+    data,
+    columns,
+    withSorting: true,
+    withFilters: true,
+    getRowId: rowKey,
+  });
   if (changes.length === 0) {
     return (
       <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
@@ -122,98 +219,10 @@ export function CompetitorEvolutionTable({
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
-      <Table>
-        <caption className="sr-only">
-          Comparação de evolução dos concorrentes entre{" "}
-          {formatCompetitorDate(fromDate)} e {formatCompetitorDate(toDate)}
-        </caption>
-        <TableHeader>
-          <TableRow>
-            <TableHead scope="col">Termo</TableHead>
-            <TableHead scope="col">Domínio</TableHead>
-            <TableHead scope="col">Evento</TableHead>
-            <TableHead scope="col">Posição</TableHead>
-            <TableHead scope="col">Evidências (URLs)</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {changes.map((change) => {
-            const category = classifyCompetitorChange(change);
-            const note = CATEGORY_NOTE[category];
-            const isTarget =
-              targetDomain !== null && change.domain === targetDomain;
-            const deltaText = formatPositionDelta(change);
-
-            return (
-              <TableRow
-                key={`${change.domain}\u0000${change.keyword}\u0000${change.kind}`}
-                className="align-top"
-              >
-                <TableCell className="min-w-40 whitespace-normal">
-                  <div className="flex flex-col gap-1">
-                    <span className="font-medium text-foreground">
-                      {change.keyword}
-                    </span>
-                    <span className="text-[11px] text-muted-foreground">
-                      Fonte: {COMPETITOR_SOURCE_LABELS[change.source]}
-                    </span>
-                  </div>
-                </TableCell>
-
-                <TableCell className="min-w-36 whitespace-normal">
-                  <div className="flex flex-col gap-1">
-                    <span className="font-medium text-foreground">
-                      {change.domain}
-                    </span>
-                    <Badge
-                      variant={isTarget ? "soft" : "outline"}
-                      size="sm"
-                    >
-                      {isTarget ? "Seu domínio" : "Concorrente"}
-                    </Badge>
-                  </div>
-                </TableCell>
-
-                <TableCell className="min-w-44 whitespace-normal">
-                  <div className="flex flex-col gap-1">
-                    <Badge variant={CATEGORY_BADGE_VARIANT[category]}>
-                      {COMPETITOR_CATEGORY_LABELS[category]}
-                    </Badge>
-                    {note ? (
-                      <span className="text-[11px] text-muted-foreground">
-                        {note}
-                      </span>
-                    ) : null}
-                  </div>
-                </TableCell>
-
-                <TableCell className="min-w-36 whitespace-normal tabular-nums">
-                  <div className="flex flex-col gap-1">
-                    <span>
-                      {formatStatusEndpoint(
-                        change.fromStatus,
-                        change.fromPosition,
-                      )}{" "}
-                      →{" "}
-                      {formatStatusEndpoint(change.toStatus, change.toPosition)}
-                    </span>
-                    {deltaText !== "—" ? (
-                      <span className="text-xs font-medium text-muted-foreground">
-                        {deltaText}
-                      </span>
-                    ) : null}
-                  </div>
-                </TableCell>
-
-                <TableCell className="min-w-52 whitespace-normal">
-                  <EvidenceCell change={change} />
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
-    </div>
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar termo ou domínio"
+      empty={{ title: "Nenhuma mudança" }}
+    />
   );
 }

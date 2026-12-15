@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { Info } from "lucide-react";
@@ -22,6 +24,8 @@ import {
   type KeywordGapCell,
   type KeywordGapDevice,
   type KeywordGapFilter,
+  type KeywordGapReport,
+  type KeywordGapRow,
 } from "@/types/schemas/keywordGap";
 
 function parseDomains(raw: string): string[] {
@@ -50,6 +54,74 @@ function CellText({ cell }: { cell: KeywordGapCell }) {
         </span>
       ) : null}
     </span>
+  );
+}
+
+const targetCell = (
+  report: KeywordGapReport,
+  row: KeywordGapRow,
+): KeywordGapCell => ({
+  domain: report.targetDomain ?? "",
+  status: row.targetStatus,
+  position: row.targetPosition,
+  url: row.targetUrl,
+  source: row.targetSource,
+});
+
+function cellColumn(
+  id: string,
+  header: string,
+  cellOf: (row: KeywordGapRow) => KeywordGapCell | undefined,
+): ColumnDef<KeywordGapRow> {
+  return {
+    id,
+    header,
+    // Unranked cells have no position, so they sort last and drop out of ranges.
+    accessorFn: (row) => cellOf(row)?.position ?? null,
+    meta: { filter: { kind: "number" } },
+    cell: ({ row }) => {
+      const cell = cellOf(row.original);
+      return cell ? <CellText cell={cell} /> : null;
+    },
+  };
+}
+
+function KeywordGapTable({ report }: { report: KeywordGapReport }) {
+  const columns = useMemo<ColumnDef<KeywordGapRow>[]>(
+    () => [
+      { accessorKey: "keyword", header: "Palavra-chave" },
+      {
+        id: "category",
+        header: "Tipo",
+        accessorFn: (row) => GAP_FILTER_LABELS[row.category],
+        meta: { filter: { kind: "select" } },
+      },
+      {
+        accessorKey: "searchVolume",
+        header: "Volume",
+        meta: { filter: { kind: "number" } },
+        cell: ({ row }) => row.original.searchVolume ?? "-",
+      },
+      cellColumn("target", "Você", (row) => targetCell(report, row)),
+      ...report.competitorDomains.map((domain, i) =>
+        cellColumn(`rival:${domain}`, domain, (row) => row.rivals[i]),
+      ),
+    ],
+    [report],
+  );
+  const table = useDataTable({
+    data: report.items,
+    columns,
+    withSorting: true,
+    withFilters: true,
+    getRowId: (row) => row.keyword,
+  });
+  return (
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar palavra-chave"
+      empty={{ title: "Nenhuma lacuna encontrada" }}
+    />
   );
 }
 
@@ -177,50 +249,7 @@ export function KeywordGapPanel({ projectId }: { projectId: string }) {
             </Alert>
           ))}
           {report.items.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-left text-muted-foreground">
-                    <th className="py-2 pr-3">Palavra-chave</th>
-                    <th className="pr-3">Tipo</th>
-                    <th className="pr-3">Volume</th>
-                    <th className="pr-3">Você</th>
-                    {report.competitorDomains.map((d) => (
-                      <th key={d} className="pr-3">
-                        {d}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {report.items.map((row) => (
-                    <tr key={row.keyword} className="border-b">
-                      <td className="py-2 pr-3">{row.keyword}</td>
-                      <td className="pr-3">
-                        {GAP_FILTER_LABELS[row.category]}
-                      </td>
-                      <td className="pr-3">{row.searchVolume ?? "-"}</td>
-                      <td className="pr-3">
-                        <CellText
-                          cell={{
-                            domain: report.targetDomain ?? "",
-                            status: row.targetStatus,
-                            position: row.targetPosition,
-                            url: row.targetUrl,
-                            source: row.targetSource,
-                          }}
-                        />
-                      </td>
-                      {row.rivals.map((cell) => (
-                        <td key={cell.domain} className="pr-3">
-                          <CellText cell={cell} />
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <KeywordGapTable report={report} />
           ) : report.hasMinimumCompetitors ? (
             <p className="text-sm text-muted-foreground">
               Nenhuma lacuna encontrada com os dados coletados.

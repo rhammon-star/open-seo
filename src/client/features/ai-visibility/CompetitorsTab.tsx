@@ -2,20 +2,18 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { getAiVisibilityResults } from "@/serverFunctions/ai-visibility";
-import type { AiEngine, AiTrackerState } from "@/shared/ai-visibility";
+import type {
+  AiBrandSummary,
+  AiEngine,
+  AiTrackerState,
+} from "@/shared/ai-visibility";
 import { SkeletonTableRows } from "@/client/components/SkeletonPresets";
 import { DataTableToolbar } from "@/client/components/table/DataTableToolbar";
 import { Badge } from "@/client/components/ui/badge";
 import { Button } from "@/client/components/ui/button";
 import { EngineFilter } from "./EngineFilter";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import { DomainFavicon } from "./DomainFavicon";
 import { SuggestedCompetitors } from "./SuggestedCompetitors";
 import { AiQueryError, aiVisibilityKey } from "./shared";
@@ -88,55 +86,7 @@ export function CompetitorsTab({
             : "Nenhuma resposta corresponde a estes filtros."}
         </p>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Marca</TableHead>
-              <TableHead>Mencionada em</TableHead>
-              <TableHead>Citada em</TableHead>
-              <TableHead>Posição média</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map(({ name, domain, own, summary }) => (
-              <TableRow key={domain}>
-                <TableCell>
-                  <span className="flex items-center gap-2">
-                    <DomainFavicon domain={domain} />
-                    {name}
-                    {own && (
-                      <Badge variant="secondary" className="ml-2">
-                        Você
-                      </Badge>
-                    )}
-                  </span>
-                </TableCell>
-                <TableCell>
-                  {summary ? share(summary.mentions, summary.answers) : "—"}
-                </TableCell>
-                <TableCell>
-                  {summary ? share(summary.citations, summary.answers) : "—"}
-                </TableCell>
-                <TableCell>
-                  {summary?.positionCount
-                    ? (summary.positionTotal / summary.positionCount).toFixed(1)
-                    : "—"}
-                </TableCell>
-              </TableRow>
-            ))}
-            {!rows.length && (
-              <TableRow>
-                <TableCell
-                  colSpan={4}
-                  className="py-8 text-center text-muted-foreground"
-                >
-                  Nenhum concorrente salvo ainda. Use Gerenciar concorrentes
-                  para adicioná-los.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+        <CompetitorsTable rows={rows} />
       )}
       {!runId && (
         <p className="border-t border-border p-4 text-sm text-muted-foreground">
@@ -160,6 +110,89 @@ export function CompetitorsTab({
         />
       )}
     </>
+  );
+}
+
+type CompetitorRow = {
+  name: string;
+  domain: string;
+  own: boolean;
+  summary: AiBrandSummary | null;
+};
+
+const ratio = (count: number, total: number) =>
+  total ? (count / total) * 100 : null;
+
+const competitorColumns: ColumnDef<CompetitorRow>[] = [
+  {
+    accessorKey: "name",
+    header: "Marca",
+    cell: ({ row: { original: brand } }) => (
+      <span className="flex items-center gap-2">
+        <DomainFavicon domain={brand.domain} />
+        {brand.name}
+        {brand.own && (
+          <Badge variant="secondary" className="ml-2">
+            Você
+          </Badge>
+        )}
+      </span>
+    ),
+  },
+  {
+    id: "mentions",
+    header: "Mencionada em",
+    accessorFn: ({ summary }) =>
+      summary && ratio(summary.mentions, summary.answers),
+    meta: { filter: { kind: "number" } },
+    cell: ({ row: { original: brand } }) =>
+      brand.summary
+        ? share(brand.summary.mentions, brand.summary.answers)
+        : "—",
+  },
+  {
+    id: "citations",
+    header: "Citada em",
+    accessorFn: ({ summary }) =>
+      summary && ratio(summary.citations, summary.answers),
+    meta: { filter: { kind: "number" } },
+    cell: ({ row: { original: brand } }) =>
+      brand.summary
+        ? share(brand.summary.citations, brand.summary.answers)
+        : "—",
+  },
+  {
+    id: "position",
+    header: "Posição média",
+    accessorFn: ({ summary }) =>
+      summary?.positionCount
+        ? summary.positionTotal / summary.positionCount
+        : null,
+    meta: { filter: { kind: "number" } },
+    cell: ({ getValue }) => {
+      const position = getValue<number | null>();
+      return position === null ? "—" : position.toFixed(1);
+    },
+  },
+];
+
+function CompetitorsTable({ rows }: { rows: CompetitorRow[] }) {
+  const table = useDataTable({
+    data: rows,
+    columns: competitorColumns,
+    withSorting: true,
+    withFilters: true,
+    getRowId: (row) => row.domain,
+  });
+  return (
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar marca"
+      empty={{
+        title: "Nenhum concorrente salvo ainda",
+        description: "Use Gerenciar concorrentes para adicioná-los.",
+      }}
+    />
   );
 }
 

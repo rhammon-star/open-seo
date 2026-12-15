@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Download } from "lucide-react";
@@ -9,14 +9,8 @@ import { SkeletonTableRows } from "@/client/components/SkeletonPresets";
 import { DataTableToolbar } from "@/client/components/table/DataTableToolbar";
 import { Badge } from "@/client/components/ui/badge";
 import { Button } from "@/client/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import { downloadFile } from "@/client/lib/download";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { planAiVisibilityOpportunity } from "@/serverFunctions/ai-visibility";
@@ -115,32 +109,12 @@ function OpportunitiesBody({
           .join(", ")}
         .
       </p>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Prompt</TableHead>
-            <TableHead>Fonte citada</TableHead>
-            <TableHead>Mecanismos</TableHead>
-            <TableHead>Evidência</TableHead>
-            <TableHead>Sugestão</TableHead>
-            <TableHead />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {data.rows.map((row) => (
-            <OpportunityRow
-              key={row.promptId}
-              projectId={projectId}
-              row={row}
-            />
-          ))}
-        </TableBody>
-      </Table>
+      <OpportunitiesTable projectId={projectId} rows={data.rows} />
     </div>
   );
 }
 
-function OpportunityRow({
+function PlanButton({
   projectId,
   row,
 }: {
@@ -165,85 +139,169 @@ function OpportunityRow({
     },
     onError: (error) => toast.error(getStandardErrorMessage(error)),
   });
-  return (
-    <TableRow className="align-top">
-      <TableCell className="min-w-56 max-w-sm whitespace-normal">
-        <Link
-          to="/p/$projectId/ai-visibility/prompts/$promptId"
-          params={{ projectId, promptId: row.promptId }}
-          className="text-sm hover:underline"
-          data-ph-mask
-        >
-          {row.promptText}
-        </Link>
-        <p className="mt-1 text-xs text-muted-foreground">{row.topic}</p>
-      </TableCell>
-      <TableCell className="min-w-56 max-w-sm whitespace-normal">
-        <ul className="space-y-1">
-          {row.sources.slice(0, 3).map((source) => (
-            <li key={source.url}>
-              <SafeExternalLink
-                url={source.url}
-                label={source.title || source.url}
-                className="break-all text-sm text-primary hover:underline"
-              />
-              <p className="text-xs text-muted-foreground">
-                {source.brand} · {source.answers}{" "}
-                {source.answers === 1 ? "resposta" : "respostas"}
-              </p>
-            </li>
-          ))}
-          {row.sources.length > 3 && (
-            <li className="text-xs text-muted-foreground">
-              +{row.sources.length - 3} páginas
-            </li>
-          )}
-        </ul>
-      </TableCell>
-      <TableCell className="text-xs">
-        {row.engines.map(aiEngineLabelPt).join(", ")}
-      </TableCell>
-      <TableCell className="whitespace-nowrap text-xs tabular-nums">
-        {row.answers} de {row.answered} respostas
-        <ul className="mt-1 text-muted-foreground">
-          {row.evidence.map((item) => (
-            <li key={item.observationId}>
-              {aiEngineLabelPt(item.engine)} ·{" "}
-              {new Date(item.createdAt).toLocaleDateString("pt-BR")}
-            </li>
-          ))}
-        </ul>
-      </TableCell>
-      <TableCell className="min-w-48 max-w-xs whitespace-normal text-xs">
-        {row.targetUrl ? (
+  return row.plannedTopic ? (
+    <Badge variant="secondary" title={row.plannedTopic.keyword}>
+      Já é pauta
+    </Badge>
+  ) : (
+    <Button
+      size="sm"
+      variant="outline"
+      disabled={plan.isPending}
+      onClick={() => plan.mutate()}
+    >
+      Levar ao planejamento
+    </Button>
+  );
+}
+
+function OpportunitiesTable({
+  projectId,
+  rows,
+}: {
+  projectId: string;
+  rows: AiCitationOpportunity[];
+}) {
+  const columns = useMemo<ColumnDef<AiCitationOpportunity>[]>(
+    () => [
+      {
+        id: "prompt",
+        header: "Prompt",
+        accessorFn: (row) => row.promptText,
+        meta: {
+          cellClassName: "min-w-56 max-w-sm whitespace-normal align-top",
+        },
+        cell: ({ row: { original: row } }) => (
           <>
-            Atualizar{" "}
-            <SafeExternalLink
-              url={row.targetUrl}
-              label={row.targetUrl}
-              className="break-all text-primary hover:underline"
-            />
+            <Link
+              to="/p/$projectId/ai-visibility/prompts/$promptId"
+              params={{ projectId, promptId: row.promptId }}
+              className="text-sm hover:underline"
+              data-ph-mask
+            >
+              {row.promptText}
+            </Link>
+            <p className="mt-1 text-xs text-muted-foreground">{row.topic}</p>
           </>
-        ) : (
-          "Criar conteúdo novo para este tema"
-        )}
-      </TableCell>
-      <TableCell className="whitespace-nowrap">
-        {row.plannedTopic ? (
-          <Badge variant="secondary" title={row.plannedTopic.keyword}>
-            Já é pauta
-          </Badge>
-        ) : (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={plan.isPending}
-            onClick={() => plan.mutate()}
-          >
-            Levar ao planejamento
-          </Button>
-        )}
-      </TableCell>
-    </TableRow>
+        ),
+      },
+      {
+        id: "sources",
+        header: "Fonte citada",
+        accessorFn: (row) =>
+          row.sources.map((source) => source.title || source.url).join(" "),
+        meta: {
+          cellClassName: "min-w-56 max-w-sm whitespace-normal align-top",
+        },
+        cell: ({ row: { original: row } }) => (
+          <ul className="space-y-1">
+            {row.sources.slice(0, 3).map((source) => (
+              <li key={source.url}>
+                <SafeExternalLink
+                  url={source.url}
+                  label={source.title || source.url}
+                  className="break-all text-sm text-primary hover:underline"
+                />
+                <p className="text-xs text-muted-foreground">
+                  {source.brand} · {source.answers}{" "}
+                  {source.answers === 1 ? "resposta" : "respostas"}
+                </p>
+              </li>
+            ))}
+            {row.sources.length > 3 && (
+              <li className="text-xs text-muted-foreground">
+                +{row.sources.length - 3} páginas
+              </li>
+            )}
+          </ul>
+        ),
+      },
+      {
+        id: "engines",
+        header: "Mecanismos",
+        accessorFn: (row) => row.engines.map(aiEngineLabelPt).join(", "),
+        meta: { cellClassName: "text-xs align-top" },
+      },
+      {
+        id: "evidence",
+        header: "Evidência",
+        accessorFn: (row) => row.answers,
+        meta: {
+          cellClassName: "whitespace-nowrap text-xs tabular-nums align-top",
+          filter: { kind: "number" },
+        },
+        cell: ({ row: { original: row } }) => (
+          <>
+            {row.answers} de {row.answered} respostas
+            <ul className="mt-1 text-muted-foreground">
+              {row.evidence.map((item) => (
+                <li key={item.observationId}>
+                  {aiEngineLabelPt(item.engine)} ·{" "}
+                  {new Date(item.createdAt).toLocaleDateString("pt-BR")}
+                </li>
+              ))}
+            </ul>
+          </>
+        ),
+      },
+      {
+        id: "suggestion",
+        header: "Sugestão",
+        accessorFn: (row) =>
+          row.targetUrl
+            ? `Atualizar ${row.targetUrl}`
+            : "Criar conteúdo novo para este tema",
+        meta: {
+          cellClassName:
+            "min-w-48 max-w-xs whitespace-normal text-xs align-top",
+        },
+        cell: ({ row: { original: row } }) =>
+          row.targetUrl ? (
+            <>
+              Atualizar{" "}
+              <SafeExternalLink
+                url={row.targetUrl}
+                label={row.targetUrl}
+                className="break-all text-primary hover:underline"
+              />
+            </>
+          ) : (
+            "Criar conteúdo novo para este tema"
+          ),
+      },
+      {
+        id: "plan",
+        header: "Planejamento",
+        accessorFn: (row) => (row.plannedTopic ? "Já é pauta" : "Sem pauta"),
+        meta: {
+          cellClassName: "whitespace-nowrap align-top",
+          filter: {
+            kind: "select",
+            options: [
+              { value: "Já é pauta", label: "Já é pauta" },
+              { value: "Sem pauta", label: "Sem pauta" },
+            ],
+          },
+        },
+        cell: ({ row }) => (
+          <PlanButton projectId={projectId} row={row.original} />
+        ),
+      },
+    ],
+    [projectId],
+  );
+  const table = useDataTable({
+    data: rows,
+    columns,
+    withSorting: true,
+    withFilters: true,
+    getRowId: (row) => row.promptId,
+  });
+  return (
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar prompt ou fonte"
+      empty={{ title: "Sem oportunidades" }}
+    />
   );
 }
