@@ -48,9 +48,8 @@ export function ExportToSheetsModal() {
             <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
               <Check className="size-4" />
             </span>
-            {rowCount}{" "}
-            {rowCount === 1 ? "linha copiada" : "linhas copiadas"} para a área
-            de transferência
+            {rowCount} {rowCount === 1 ? "linha copiada" : "linhas copiadas"}{" "}
+            para a área de transferência
           </DialogTitle>
           <DialogDescription>
             Abra uma nova Planilha Google e cole para preenchê-la.
