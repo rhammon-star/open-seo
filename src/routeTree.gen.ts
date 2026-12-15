@@ -63,6 +63,7 @@ import { Route as AppPProjectIdSavedRouteImport } from './routes/_app/p/$project
 import { Route as AppPProjectIdSearchPerformanceRouteImport } from './routes/_app/p/$projectId/search-performance'
 import { Route as AppPProjectIdSettingsRouteImport } from './routes/_app/p/$projectId/settings'
 import { Route as AppPProjectIdTop10RouteImport } from './routes/_app/p/$projectId/top10'
+import { Route as AppPProjectIdTrafegoIaRouteImport } from './routes/_app/p/$projectId/trafego-ia'
 import { Route as ApiGa4OauthCallbackRouteImport } from './routes/api/ga4/oauth/callback'
 import { Route as ApiGscOauthCallbackRouteImport } from './routes/api/gsc/oauth/callback'
 import { Route as AppPProjectIdAiVisibilityIndexRouteImport } from './routes/_app/p/$projectId/ai-visibility/index'
@@ -359,6 +360,11 @@ const AppPProjectIdTop10Route = AppPProjectIdTop10RouteImport.update({
   path: '/top10',
   getParentRoute: () => AppPProjectIdRouteRoute,
 } as any)
+const AppPProjectIdTrafegoIaRoute = AppPProjectIdTrafegoIaRouteImport.update({
+  id: '/trafego-ia',
+  path: '/trafego-ia',
+  getParentRoute: () => AppPProjectIdRouteRoute,
+} as any)
 const ApiGa4OauthCallbackRoute = ApiGa4OauthCallbackRouteImport.update({
   id: '/api/ga4/oauth/callback',
   path: '/api/ga4/oauth/callback',
@@ -521,6 +527,7 @@ export interface FileRoutesByFullPath {
   '/p/$projectId/search-performance': typeof AppPProjectIdSearchPerformanceRoute
   '/p/$projectId/settings': typeof AppPProjectIdSettingsRouteWithChildren
   '/p/$projectId/top10': typeof AppPProjectIdTop10Route
+  '/p/$projectId/trafego-ia': typeof AppPProjectIdTrafegoIaRoute
   '/api/ga4/oauth/callback': typeof ApiGa4OauthCallbackRoute
   '/api/gsc/oauth/callback': typeof ApiGscOauthCallbackRoute
   '/p/$projectId/': typeof AppPProjectIdIndexRoute
@@ -587,6 +594,7 @@ export interface FileRoutesByTo {
   '/p/$projectId/saved': typeof AppPProjectIdSavedRoute
   '/p/$projectId/search-performance': typeof AppPProjectIdSearchPerformanceRoute
   '/p/$projectId/top10': typeof AppPProjectIdTop10Route
+  '/p/$projectId/trafego-ia': typeof AppPProjectIdTrafegoIaRoute
   '/api/ga4/oauth/callback': typeof ApiGa4OauthCallbackRoute
   '/api/gsc/oauth/callback': typeof ApiGscOauthCallbackRoute
   '/p/$projectId': typeof AppPProjectIdIndexRoute
@@ -663,6 +671,7 @@ export interface FileRoutesById {
   '/_app/p/$projectId/search-performance': typeof AppPProjectIdSearchPerformanceRoute
   '/_app/p/$projectId/settings': typeof AppPProjectIdSettingsRouteWithChildren
   '/_app/p/$projectId/top10': typeof AppPProjectIdTop10Route
+  '/_app/p/$projectId/trafego-ia': typeof AppPProjectIdTrafegoIaRoute
   '/api/ga4/oauth/callback': typeof ApiGa4OauthCallbackRoute
   '/api/gsc/oauth/callback': typeof ApiGscOauthCallbackRoute
   '/_app/p/$projectId/': typeof AppPProjectIdIndexRoute
@@ -737,6 +746,7 @@ export interface FileRouteTypes {
     | '/p/$projectId/search-performance'
     | '/p/$projectId/settings'
     | '/p/$projectId/top10'
+    | '/p/$projectId/trafego-ia'
     | '/api/ga4/oauth/callback'
     | '/api/gsc/oauth/callback'
     | '/p/$projectId/'
@@ -803,6 +813,7 @@ export interface FileRouteTypes {
     | '/p/$projectId/saved'
     | '/p/$projectId/search-performance'
     | '/p/$projectId/top10'
+    | '/p/$projectId/trafego-ia'
     | '/api/ga4/oauth/callback'
     | '/api/gsc/oauth/callback'
     | '/p/$projectId'
@@ -878,6 +889,7 @@ export interface FileRouteTypes {
     | '/_app/p/$projectId/search-performance'
     | '/_app/p/$projectId/settings'
     | '/_app/p/$projectId/top10'
+    | '/_app/p/$projectId/trafego-ia'
     | '/api/ga4/oauth/callback'
     | '/api/gsc/oauth/callback'
     | '/_app/p/$projectId/'
@@ -1307,6 +1319,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPProjectIdTop10RouteImport
       parentRoute: typeof AppPProjectIdRouteRoute
     }
+    '/_app/p/$projectId/trafego-ia': {
+      id: '/_app/p/$projectId/trafego-ia'
+      path: '/trafego-ia'
+      fullPath: '/p/$projectId/trafego-ia'
+      preLoaderRoute: typeof AppPProjectIdTrafegoIaRouteImport
+      parentRoute: typeof AppPProjectIdRouteRoute
+    }
     '/api/ga4/oauth/callback': {
       id: '/api/ga4/oauth/callback'
       path: '/api/ga4/oauth/callback'
@@ -1543,6 +1562,7 @@ interface AppPProjectIdRouteRouteChildren {
   AppPProjectIdSearchPerformanceRoute: typeof AppPProjectIdSearchPerformanceRoute
   AppPProjectIdSettingsRoute: typeof AppPProjectIdSettingsRouteWithChildren
   AppPProjectIdTop10Route: typeof AppPProjectIdTop10Route
+  AppPProjectIdTrafegoIaRoute: typeof AppPProjectIdTrafegoIaRoute
   AppPProjectIdIndexRoute: typeof AppPProjectIdIndexRoute
   AppPProjectIdReportsReportIdRoute: typeof AppPProjectIdReportsReportIdRoute
   AppPProjectIdReportsTemplatesRoute: typeof AppPProjectIdReportsTemplatesRoute
@@ -1567,6 +1587,7 @@ const AppPProjectIdRouteRouteChildren: AppPProjectIdRouteRouteChildren = {
   AppPProjectIdSearchPerformanceRoute: AppPProjectIdSearchPerformanceRoute,
   AppPProjectIdSettingsRoute: AppPProjectIdSettingsRouteWithChildren,
   AppPProjectIdTop10Route: AppPProjectIdTop10Route,
+  AppPProjectIdTrafegoIaRoute: AppPProjectIdTrafegoIaRoute,
   AppPProjectIdIndexRoute: AppPProjectIdIndexRoute,
   AppPProjectIdReportsReportIdRoute: AppPProjectIdReportsReportIdRoute,
   AppPProjectIdReportsTemplatesRoute: AppPProjectIdReportsTemplatesRoute,
@@ -1669,7 +1690,6 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
 
 import type { getRouter } from './router.tsx'
 import type { startInstance } from './start.ts'
