@@ -1,20 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
+import type { ColumnDef } from "@tanstack/react-table";
 import { Link } from "@tanstack/react-router";
 import { Info } from "lucide-react";
 import { CardShell } from "@/client/components/CardShell";
 import { QueryState } from "@/client/components/QueryState";
 import { SafeExternalLink } from "@/client/components/SafeExternalLink";
 import { SkeletonTableRows } from "@/client/components/SkeletonPresets";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import { Alert, AlertDescription } from "@/client/components/ui/alert";
 import { Badge } from "@/client/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
 import { getTop10WeeklyActions } from "@/serverFunctions/top10Actions";
 import type {
   Top10Action,
@@ -83,24 +77,15 @@ function WeeklyBody({
       )}
       <CardShell title="Ações por página">
         {weekly.groups.length ? (
-          <div className="flex flex-col gap-5">
-            {weekly.groups.map((group) => (
-              <section key={group.url ?? "new"} className="flex flex-col gap-2">
-                <h2 className="break-all text-sm font-medium">
-                  {group.url ? (
-                    <SafeExternalLink
-                      url={group.url}
-                      label={group.url}
-                      className="text-primary hover:underline"
-                    />
-                  ) : (
-                    "Sem página própria (criar conteúdo)"
-                  )}
-                </h2>
-                <ActionsTable projectId={projectId} actions={group.actions} />
-              </section>
-            ))}
-          </div>
+          <ActionsTable
+            projectId={projectId}
+            actions={weekly.groups.flatMap((group) =>
+              group.actions.map((action) => ({
+                ...action,
+                pageUrl: group.url,
+              })),
+            )}
+          />
         ) : (
           <p className="py-6 text-center text-sm text-muted-foreground">
             Nenhum termo nas posições 11–20 nem lacuna de citação com os dados
@@ -139,75 +124,140 @@ function WeeklyBody({
   );
 }
 
+type ActionRow = Top10Action & { pageUrl: string | null };
+
+const NEW_PAGE_LABEL = "Sem página própria (criar conteúdo)";
+const kindLabel = (action: Top10Action) =>
+  action.kind === "reach_top10"
+    ? "Levar ao Top 10"
+    : "Conquistar citação em IA";
+
 function ActionsTable({
   projectId,
   actions,
 }: {
   projectId: string;
-  actions: Top10Action[];
+  actions: ActionRow[];
 }) {
+  const columns: ColumnDef<ActionRow>[] = [
+    {
+      id: "page",
+      header: "Página",
+      accessorFn: (action) => action.pageUrl ?? NEW_PAGE_LABEL,
+      meta: {
+        cellClassName: "max-w-56 break-all text-xs",
+        filter: { kind: "text" },
+      },
+      cell: ({ row }) =>
+        row.original.pageUrl ? (
+          <SafeExternalLink
+            url={row.original.pageUrl}
+            label={row.original.pageUrl}
+            className="text-primary hover:underline"
+          />
+        ) : (
+          NEW_PAGE_LABEL
+        ),
+    },
+    {
+      accessorKey: "priority",
+      header: "Prioridade",
+      meta: { cellClassName: "tabular-nums", filter: { kind: "number" } },
+    },
+    {
+      id: "kind",
+      header: "Ação",
+      accessorFn: kindLabel,
+      meta: {
+        cellClassName: "whitespace-nowrap text-xs",
+        filter: { kind: "select" },
+      },
+      cell: ({ row }) => (
+        <>
+          {kindLabel(row.original)}
+          <div className="mt-1 flex flex-wrap gap-1">
+            {row.original.sources.map((source) => (
+              <Badge key={source} variant="secondary" size="sm">
+                {SOURCE_LABELS[source]}
+              </Badge>
+            ))}
+            {row.original.commercial && (
+              <Badge variant="info" size="sm">
+                Comercial
+              </Badge>
+            )}
+          </div>
+        </>
+      ),
+    },
+    {
+      id: "term",
+      header: "Consulta ou prompt",
+      accessorFn: (action) => action.prompt?.text ?? action.query,
+      meta: {
+        cellClassName: "max-w-xs whitespace-normal text-sm",
+        filter: { kind: "text" },
+      },
+      cell: ({ row }) => {
+        const action = row.original;
+        return action.prompt ? (
+          <Link
+            to="/p/$projectId/ai-visibility/prompts/$promptId"
+            params={{ projectId, promptId: action.prompt.id }}
+            className="hover:underline"
+            data-ph-mask
+          >
+            {action.prompt.text}
+          </Link>
+        ) : (
+          action.query
+        );
+      },
+    },
+    {
+      id: "evidence",
+      header: "Evidência",
+      accessorFn: (action) => action.evidence.join(" "),
+      meta: {
+        cellClassName:
+          "max-w-sm whitespace-normal text-xs text-muted-foreground",
+        filter: { kind: "text" },
+      },
+      cell: ({ row }) =>
+        row.original.evidence.map((line) => <p key={line}>{line}</p>),
+    },
+    {
+      id: "measure",
+      header: "Medição",
+      accessorFn: (action) => action.measure.metric,
+      meta: {
+        cellClassName: "whitespace-nowrap text-xs",
+        filter: { kind: "text" },
+      },
+      cell: ({ row }) => (
+        <>
+          {row.original.measure.metric}
+          <p className="text-muted-foreground">
+            em {fmtDate(row.original.measure.at28)} e{" "}
+            {fmtDate(row.original.measure.at56)}
+          </p>
+        </>
+      ),
+    },
+  ];
+  const table = useDataTable({
+    data: actions,
+    columns,
+    getRowId: (action) => `${action.pageUrl ?? ""}:${action.key}`,
+    withSorting: true,
+    withFilters: true,
+  });
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Prioridade</TableHead>
-          <TableHead>Ação</TableHead>
-          <TableHead>Consulta ou prompt</TableHead>
-          <TableHead>Evidência</TableHead>
-          <TableHead>Medição</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {actions.map((action) => (
-          <TableRow key={action.key} className="align-top">
-            <TableCell className="tabular-nums">{action.priority}</TableCell>
-            <TableCell className="whitespace-nowrap text-xs">
-              {action.kind === "reach_top10"
-                ? "Levar ao Top 10"
-                : "Conquistar citação em IA"}
-              <div className="mt-1 flex flex-wrap gap-1">
-                {action.sources.map((source) => (
-                  <Badge key={source} variant="secondary" size="sm">
-                    {SOURCE_LABELS[source]}
-                  </Badge>
-                ))}
-                {action.commercial && (
-                  <Badge variant="info" size="sm">
-                    Comercial
-                  </Badge>
-                )}
-              </div>
-            </TableCell>
-            <TableCell className="max-w-xs whitespace-normal text-sm">
-              {action.prompt ? (
-                <Link
-                  to="/p/$projectId/ai-visibility/prompts/$promptId"
-                  params={{ projectId, promptId: action.prompt.id }}
-                  className="hover:underline"
-                  data-ph-mask
-                >
-                  {action.prompt.text}
-                </Link>
-              ) : (
-                action.query
-              )}
-            </TableCell>
-            <TableCell className="max-w-sm whitespace-normal text-xs text-muted-foreground">
-              {action.evidence.map((line) => (
-                <p key={line}>{line}</p>
-              ))}
-            </TableCell>
-            <TableCell className="whitespace-nowrap text-xs">
-              {action.measure.metric}
-              <p className="text-muted-foreground">
-                em {fmtDate(action.measure.at28)} e{" "}
-                {fmtDate(action.measure.at56)}
-              </p>
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar ações"
+      empty={{ title: "Nenhuma ação" }}
+    />
   );
 }
 

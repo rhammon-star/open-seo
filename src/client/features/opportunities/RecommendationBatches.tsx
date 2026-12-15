@@ -4,17 +4,11 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
+import type { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/client/components/ui/alert";
 import { Button } from "@/client/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import {
   getRecommendationBatch,
@@ -133,48 +127,11 @@ export function RecommendationBatches({
         </Alert>
       )}
       {items.length > 0 && (
-        <div className="max-h-96 overflow-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Ação</TableHead>
-                <TableHead>Termo e página</TableHead>
-                <TableHead>Evidência</TableHead>
-                <TableHead>Situação</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((item) => (
-                <TableRow key={item.key}>
-                  <TableCell className="whitespace-nowrap text-xs">
-                    {KIND_LABELS[item.kind]}
-                  </TableCell>
-                  <TableCell className="max-w-xs whitespace-normal text-xs">
-                    {item.term}
-                    {item.url && (
-                      <span className="block break-all font-mono text-muted-foreground">
-                        {item.url}
-                      </span>
-                    )}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs tabular-nums">
-                    {item.evidence.clicks ?? "—"} cliques · posição{" "}
-                    {item.evidence.position ?? "—"} ·{" "}
-                    {item.evidence.aiCitations}/{item.evidence.aiAnswers}{" "}
-                    citações em IA
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs">
-                    <StatusControl
-                      projectId={projectId}
-                      item={item}
-                      onChanged={refresh}
-                    />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        <RecommendationsTable
+          projectId={projectId}
+          items={items}
+          onChanged={refresh}
+        />
       )}
       {query.hasNextPage && (
         <Button
@@ -189,6 +146,109 @@ export function RecommendationBatches({
         </Button>
       )}
     </section>
+  );
+}
+
+function RecommendationsTable({
+  projectId,
+  items,
+  onChanged,
+}: {
+  projectId: string;
+  items: Recommendation[];
+  onChanged: () => void;
+}) {
+  const columns: ColumnDef<Recommendation>[] = [
+    {
+      id: "kind",
+      header: "Ação",
+      accessorFn: (item) => KIND_LABELS[item.kind],
+      meta: {
+        cellClassName: "whitespace-nowrap text-xs",
+        filter: { kind: "select" },
+      },
+    },
+    {
+      id: "term",
+      header: "Termo e página",
+      accessorFn: (item) => `${item.term} ${item.url ?? ""}`.trim(),
+      meta: {
+        cellClassName: "max-w-xs whitespace-normal text-xs",
+        filter: { kind: "text" },
+      },
+      cell: ({ row }) => (
+        <>
+          {row.original.term}
+          {row.original.url && (
+            <span className="block break-all font-mono text-muted-foreground">
+              {row.original.url}
+            </span>
+          )}
+        </>
+      ),
+    },
+    {
+      id: "clicks",
+      header: "Cliques",
+      accessorFn: (item) => item.evidence.clicks,
+      meta: {
+        cellClassName: "text-xs tabular-nums",
+        filter: { kind: "number" },
+      },
+      cell: ({ row }) => row.original.evidence.clicks ?? "—",
+    },
+    {
+      id: "position",
+      header: "Posição",
+      accessorFn: (item) => item.evidence.position,
+      meta: {
+        cellClassName: "text-xs tabular-nums",
+        filter: { kind: "number" },
+      },
+      cell: ({ row }) => row.original.evidence.position ?? "—",
+    },
+    {
+      id: "aiCitations",
+      header: "Citações em IA",
+      accessorFn: (item) => item.evidence.aiCitations,
+      meta: {
+        cellClassName: "whitespace-nowrap text-xs tabular-nums",
+        filter: { kind: "number" },
+      },
+      cell: ({ row }) =>
+        `${row.original.evidence.aiCitations}/${row.original.evidence.aiAnswers}`,
+    },
+    {
+      id: "status",
+      header: "Situação",
+      accessorFn: (item) => STATUS_LABELS[item.status],
+      meta: {
+        cellClassName: "whitespace-nowrap text-xs",
+        filter: { kind: "select" },
+      },
+      cell: ({ row }) => (
+        <StatusControl
+          projectId={projectId}
+          item={row.original}
+          onChanged={onChanged}
+        />
+      ),
+    },
+  ];
+  const table = useDataTable({
+    data: items,
+    columns,
+    getRowId: (item) => item.key,
+    withSorting: true,
+    withFilters: true,
+  });
+  return (
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar recomendações"
+      scrollClassName="max-h-96"
+      empty={{ title: "Nenhuma recomendação" }}
+    />
   );
 }
 

@@ -19,21 +19,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/client/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import { ActionPlanTable } from "@/client/features/actionPlan/ActionPlanTable";
 import { ActionPlanItemDialog } from "@/client/features/actionPlan/ActionPlanItemDialog";
 import {
   ACTION_KIND_LABELS,
   ACTION_STATUS_LABELS,
-  ActionKindBadge,
-  ActionNumber,
-  ActionTargetLink,
 } from "@/client/features/actionPlan/actionPlanShared";
 import {
   listActionPlan,
@@ -43,7 +33,6 @@ import {
 import {
   ACTION_PLAN_KINDS,
   ACTION_PLAN_STATUSES,
-  type ActionPlanItem,
   type ActionPlanKind,
   type ActionPlanStatus,
 } from "@/types/schemas/actionPlan";
@@ -185,7 +174,7 @@ export function ActionPlanPage({ projectId }: { projectId: string }) {
                 />
               </div>
               {plan.items.length ? (
-                <ItemsTable
+                <ActionPlanTable
                   items={plan.items}
                   onOpen={setSelectedId}
                   onStatus={(itemId, status) =>
@@ -297,96 +286,5 @@ function FilterSelect<T extends string>({
         </SelectContent>
       </Select>
     </div>
-  );
-}
-
-const STATUS_ITEMS = ACTION_PLAN_STATUSES.map((s) => ({
-  value: s,
-  label: ACTION_STATUS_LABELS[s],
-}));
-
-function ItemsTable({
-  items,
-  onOpen,
-  onStatus,
-}: {
-  items: ActionPlanItem[];
-  onOpen: (id: string) => void;
-  onStatus: (id: string, status: ActionPlanStatus) => void;
-}) {
-  return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>#</TableHead>
-          <TableHead>Tipo</TableHead>
-          <TableHead>Página alvo</TableHead>
-          <TableHead>O que fazer</TableHead>
-          <TableHead>Evidência</TableHead>
-          <TableHead className="text-right">Prioridade</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>ID na fila</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {items.map((item) => (
-          <TableRow key={item.id}>
-            <TableCell className="tabular-nums">
-              <ActionNumber number={item.number} />
-            </TableCell>
-            <TableCell>
-              <ActionKindBadge kind={item.kind} />
-            </TableCell>
-            <TableCell className="max-w-56 break-all text-xs">
-              <ActionTargetLink url={item.targetUrl} />
-            </TableCell>
-            <TableCell className="max-w-72 whitespace-normal text-sm">
-              <button
-                type="button"
-                className="text-left hover:underline"
-                onClick={() => onOpen(item.id)}
-              >
-                {item.action}
-              </button>
-            </TableCell>
-            <TableCell className="max-w-64 whitespace-normal text-xs text-muted-foreground">
-              {item.evidence}
-            </TableCell>
-            <TableCell className="text-right tabular-nums">
-              {Math.round(item.score)}
-            </TableCell>
-            <TableCell>
-              <Select
-                items={STATUS_ITEMS}
-                value={item.status}
-                onValueChange={(next) => {
-                  if (next && next !== item.status) {
-                    onStatus(item.id, next);
-                  }
-                }}
-              >
-                <SelectTrigger
-                  size="sm"
-                  aria-label="Status do item"
-                  className="w-36"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {STATUS_ITEMS.map((s) => (
-                    <SelectItem key={s.value} value={s.value}>
-                      {s.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </TableCell>
-            <TableCell className="text-xs text-muted-foreground">
-              {item.queuedRef ?? "-"}
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
   );
 }

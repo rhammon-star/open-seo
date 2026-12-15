@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import type { ColumnDef } from "@tanstack/react-table";
 import { Link } from "@tanstack/react-router";
 import { Info, Scale } from "lucide-react";
 import { CardShell } from "@/client/components/CardShell";
@@ -8,14 +9,7 @@ import { SkeletonTableRows } from "@/client/components/SkeletonPresets";
 import { Alert, AlertDescription } from "@/client/components/ui/alert";
 import { Badge } from "@/client/components/ui/badge";
 import { Button } from "@/client/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import { getSeoGeoComparison } from "@/serverFunctions/opportunities";
 import { RecommendationBatches } from "./RecommendationBatches";
 import type {
@@ -135,29 +129,7 @@ export function SeoGeoPanel({ projectId }: { projectId: string }) {
                 </AlertDescription>
               </Alert>
               {rows.length ? (
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Termo e página</TableHead>
-                        <TableHead>Orgânico (Search Console)</TableHead>
-                        <TableHead>Respostas de IA</TableHead>
-                        <TableHead>Lacuna</TableHead>
-                        <TableHead>Evidências</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {rows.map((row) => (
-                        <SeoGeoTableRow
-                          key={row.key}
-                          projectId={projectId}
-                          row={row}
-                          days={days}
-                        />
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
+                <SeoGeoTable projectId={projectId} rows={rows} days={days} />
               ) : (
                 <p className="py-6 text-center text-sm text-muted-foreground">
                   {data.rows.length
@@ -176,54 +148,144 @@ export function SeoGeoPanel({ projectId }: { projectId: string }) {
   );
 }
 
-function SeoGeoTableRow({
+const NO_GSC = (
+  <span className="text-muted-foreground">Sem Search Console</span>
+);
+
+function SeoGeoTable({
   projectId,
-  row,
+  rows,
   days,
 }: {
   projectId: string;
-  row: SeoGeoRow;
+  rows: SeoGeoRow[];
   days: SeoGeoInput["days"];
 }) {
-  const { organic, ai } = row;
-  return (
-    <TableRow className="align-top">
-      <TableCell className="max-w-xs whitespace-normal">
-        <p className="text-sm font-medium">{row.keyword}</p>
-        {row.url && (
-          <p className="break-all font-mono text-xs text-muted-foreground">
-            {row.url}
-          </p>
+  const organicCell = (
+    row: SeoGeoRow,
+    term: number | undefined,
+    page: number | null | undefined,
+  ) =>
+    row.organic ? (
+      <>
+        <p>{term}</p>
+        {page !== null && page !== undefined && (
+          <p className="text-muted-foreground">Página: {page}</p>
         )}
-      </TableCell>
-      <TableCell className="whitespace-nowrap text-xs tabular-nums">
-        {organic ? (
-          <>
-            <p>
-              Termo: {organic.queryClicks} cliques · {organic.queryImpressions}{" "}
-              impressões · posição {fmtPosition(organic.queryPosition)}
+      </>
+    ) : (
+      NO_GSC
+    );
+  const columns: ColumnDef<SeoGeoRow>[] = [
+    {
+      id: "keyword",
+      header: "Termo e página",
+      accessorFn: (row) => `${row.keyword} ${row.url ?? ""}`.trim(),
+      meta: {
+        cellClassName: "max-w-xs whitespace-normal",
+        filter: { kind: "text" },
+      },
+      cell: ({ row }) => (
+        <>
+          <p className="text-sm font-medium">{row.original.keyword}</p>
+          {row.original.url && (
+            <p className="break-all font-mono text-xs text-muted-foreground">
+              {row.original.url}
             </p>
+          )}
+        </>
+      ),
+    },
+    {
+      id: "clicks",
+      header: "Cliques (Search Console)",
+      accessorFn: (row) => row.organic?.queryClicks ?? null,
+      meta: {
+        cellClassName: "whitespace-nowrap text-xs tabular-nums",
+        filter: { kind: "number" },
+      },
+      cell: ({ row }) =>
+        organicCell(
+          row.original,
+          row.original.organic?.queryClicks,
+          row.original.organic?.pageClicks,
+        ),
+    },
+    {
+      id: "impressions",
+      header: "Impressões",
+      accessorFn: (row) => row.organic?.queryImpressions ?? null,
+      meta: {
+        cellClassName: "whitespace-nowrap text-xs tabular-nums",
+        filter: { kind: "number" },
+      },
+      cell: ({ row }) =>
+        organicCell(
+          row.original,
+          row.original.organic?.queryImpressions,
+          row.original.organic?.pageImpressions,
+        ),
+    },
+    {
+      id: "position",
+      header: "Posição",
+      accessorFn: (row) => row.organic?.queryPosition ?? null,
+      meta: {
+        cellClassName: "whitespace-nowrap text-xs tabular-nums",
+        filter: { kind: "number" },
+      },
+      cell: ({ row }) => {
+        const organic = row.original.organic;
+        return organic ? (
+          <>
+            <p>{fmtPosition(organic.queryPosition)}</p>
             {organic.pageClicks !== null && (
               <p className="text-muted-foreground">
-                Página: {organic.pageClicks} cliques · {organic.pageImpressions}{" "}
-                impressões · posição {fmtPosition(organic.pagePosition)}
+                Página: {fmtPosition(organic.pagePosition)}
               </p>
             )}
           </>
         ) : (
-          <span className="text-muted-foreground">Sem Search Console</span>
-        )}
-      </TableCell>
-      <TableCell className="whitespace-nowrap text-xs tabular-nums">
-        {ai.answers ? (
+          NO_GSC
+        );
+      },
+    },
+    {
+      id: "mentions",
+      header: "Menções em IA",
+      accessorFn: (row) => (row.ai.answers ? row.ai.mentions : null),
+      meta: {
+        cellClassName: "whitespace-nowrap text-xs tabular-nums",
+        filter: { kind: "number" },
+      },
+      cell: ({ row }) =>
+        row.original.ai.answers ? (
+          <p>
+            {row.original.ai.mentions} de {row.original.ai.answers} respostas
+          </p>
+        ) : (
+          <span className="text-muted-foreground">Sem amostra</span>
+        ),
+    },
+    {
+      id: "citations",
+      header: "Citações em IA",
+      accessorFn: (row) => (row.ai.answers ? row.ai.citations : null),
+      meta: {
+        cellClassName: "whitespace-nowrap text-xs tabular-nums",
+        filter: { kind: "number" },
+      },
+      cell: ({ row }) => {
+        const { ai, url } = row.original;
+        if (!ai.answers) {
+          return <span className="text-muted-foreground">Sem amostra</span>;
+        }
+        return (
           <>
             <p>
-              Menções: {ai.mentions} de {ai.answers} respostas
+              {ai.citations} de {ai.answers} respostas
             </p>
-            <p>
-              Citações: {ai.citations} de {ai.answers} respostas
-            </p>
-            {row.url && (
+            {url && (
               <p className="text-muted-foreground">
                 Página citada em {ai.pageCitations}
               </p>
@@ -234,50 +296,85 @@ function SeoGeoTableRow({
               </p>
             )}
           </>
-        ) : (
-          <span className="text-muted-foreground">Sem amostra</span>
-        )}
-      </TableCell>
-      <TableCell className="max-w-56 whitespace-normal">
-        <Badge variant={GAP_VARIANT[row.gap]}>{GAP_LABELS[row.gap]}</Badge>
-        {row.sampleNotes.map((note) => (
-          <p key={note} className="mt-1 text-xs text-muted-foreground">
-            {note}
-          </p>
-        ))}
-      </TableCell>
-      <TableCell className="text-xs">
-        <ul className="space-y-1">
-          {organic && (
-            <li>
-              <Link
-                to="/p/$projectId/search-performance"
-                params={{ projectId }}
-                search={{
-                  tab: "queries",
-                  range: GSC_RANGE[days],
-                  queryText: row.keyword,
-                  queryMatch: "equals",
-                }}
-                className="text-primary hover:underline"
-              >
-                Consultas no Search Console
-              </Link>
-            </li>
-          )}
-          {ai.promptIds.map((promptId, index) => (
-            <li key={promptId}>
-              <Link
-                to="/p/$projectId/ai-visibility/prompts/$promptId"
-                params={{ projectId, promptId }}
-                className="text-primary hover:underline"
-              >
-                Prompt de IA {index + 1}
-              </Link>
-            </li>
+        );
+      },
+    },
+    {
+      id: "gap",
+      header: "Lacuna",
+      accessorFn: (row) => GAP_LABELS[row.gap],
+      meta: {
+        cellClassName: "max-w-56 whitespace-normal",
+        filter: { kind: "select" },
+      },
+      cell: ({ row }) => (
+        <>
+          <Badge variant={GAP_VARIANT[row.original.gap]}>
+            {GAP_LABELS[row.original.gap]}
+          </Badge>
+          {row.original.sampleNotes.map((note) => (
+            <p key={note} className="mt-1 text-xs text-muted-foreground">
+              {note}
+            </p>
           ))}
-        </ul>
-      </TableCell>
-    </TableRow>
+        </>
+      ),
+    },
+    {
+      id: "evidence",
+      header: "Evidências",
+      enableSorting: false,
+      enableColumnFilter: false,
+      meta: { cellClassName: "text-xs" },
+      cell: ({ row }) => {
+        const { organic, ai, keyword } = row.original;
+        return (
+          <ul className="space-y-1">
+            {organic && (
+              <li>
+                <Link
+                  to="/p/$projectId/search-performance"
+                  params={{ projectId }}
+                  search={{
+                    tab: "queries",
+                    range: GSC_RANGE[days],
+                    queryText: keyword,
+                    queryMatch: "equals",
+                  }}
+                  className="text-primary hover:underline"
+                >
+                  Consultas no Search Console
+                </Link>
+              </li>
+            )}
+            {ai.promptIds.map((promptId, index) => (
+              <li key={promptId}>
+                <Link
+                  to="/p/$projectId/ai-visibility/prompts/$promptId"
+                  params={{ projectId, promptId }}
+                  className="text-primary hover:underline"
+                >
+                  Prompt de IA {index + 1}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        );
+      },
+    },
+  ];
+  const table = useDataTable({
+    data: rows,
+    columns,
+    getRowId: (row) => row.key,
+    withSorting: true,
+    withFilters: true,
+  });
+  return (
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar termo ou página"
+      empty={{ title: "Nenhuma oportunidade" }}
+    />
   );
 }
