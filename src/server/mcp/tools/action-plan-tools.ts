@@ -53,7 +53,7 @@ const setStatusInputSchema = {
   ),
 } as const;
 
-const planPath = (projectId: string) => `/p/${projectId}`;
+const planPath = (projectId: string) => `/p/${projectId}/plano`;
 
 function formatItem(item: ActionPlanItem) {
   const ref = item.queuedRef ? ` ref:${item.queuedRef}` : "";
