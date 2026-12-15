@@ -11,7 +11,7 @@ import { projectIdSchema } from "@/server/mcp/schemas";
 import {
   ACTION_PLAN_KINDS,
   ACTION_PLAN_STATUSES,
-  actionPlanSetStatusInputSchema,
+  actionPlanSetStatusBaseSchema,
   type ActionPlanItem,
 } from "@/types/schemas/actionPlan";
 
@@ -44,11 +44,14 @@ const listInputSchema = {
 
 const setStatusInputSchema = {
   projectId: projectIdSchema,
-  itemIds: actionPlanSetStatusInputSchema.shape.itemIds.describe(
-    "Action plan item IDs from list_action_plan (1-50).",
+  itemIds: actionPlanSetStatusBaseSchema.shape.itemIds.describe(
+    "Action plan item IDs from list_action_plan (1-50). Pass itemIds, numbers or both.",
   ),
-  status: actionPlanSetStatusInputSchema.shape.status,
-  queuedRef: actionPlanSetStatusInputSchema.shape.queuedRef.describe(
+  numbers: actionPlanSetStatusBaseSchema.shape.numbers.describe(
+    "Item numbers (the #N shown in list_action_plan and the app), 1-50. Use when the user says 'put #12 in the queue'.",
+  ),
+  status: actionPlanSetStatusBaseSchema.shape.status,
+  queuedRef: actionPlanSetStatusBaseSchema.shape.queuedRef.describe(
     "Reference of the task created for these items (for example the task ID), when status is queued.",
   ),
 } as const;
@@ -57,7 +60,7 @@ const planPath = (projectId: string) => `/p/${projectId}/plano`;
 
 function formatItem(item: ActionPlanItem) {
   const ref = item.queuedRef ? ` ref:${item.queuedRef}` : "";
-  return `- ${item.id} [${item.kind}] ${item.status}${ref} score ${item.score}: ${item.title}${item.targetUrl ? ` (${item.targetUrl})` : ""}\n  Action: ${item.action}\n  Evidence: ${item.evidence}`;
+  return `- #${item.number} ${item.id} [${item.kind}] ${item.status}${ref} score ${item.score}: ${item.title}${item.targetUrl ? ` (${item.targetUrl})` : ""}\n  Action: ${item.action}\n  Evidence: ${item.evidence}`;
 }
 
 export const listActionPlanTool = {
@@ -65,7 +68,7 @@ export const listActionPlanTool = {
   config: {
     title: "List action plan",
     description:
-      "Lists the project's unified SEO and AI action plan: prioritized items from Search Console opportunities, AI citation gaps, cannibalization and technical audit issues, each with id, kind, targetUrl, action, evidence, score, status, queuedRef and resultDelta (before/after measurement for items done at least 14 days ago). This is the starting point for planning SEO and AI work: read it first, pick items with the user, then record them with set_action_plan_status. Pass refresh=true to recompute the plan first. Uses no credits.",
+      "Lists the project's unified SEO and AI action plan: prioritized items from Search Console opportunities, AI citation gaps, cannibalization and technical audit issues, each with number (the short #N the user can quote), id, kind, targetUrl, action, evidence, score, status, queuedRef and resultDelta (before/after measurement for items done at least 14 days ago). This is the starting point for planning SEO and AI work: read it first, pick items with the user, then record them with set_action_plan_status. Pass refresh=true to recompute the plan first. Uses no credits.",
     inputSchema: listInputSchema,
     outputSchema: z
       .object({
@@ -120,7 +123,7 @@ export const setActionPlanStatusTool = {
   config: {
     title: "Set action plan status",
     description:
-      "Changes the status of action plan items (todo, queued, in_progress, done, dismissed). Use queued with queuedRef set to the created task's ID after sending items to a task queue, and done once the work shipped. Item IDs come from list_action_plan. Uses no credits. Returns the updated items.",
+      "Changes the status of action plan items (todo, queued, in_progress, done, dismissed). Use queued with queuedRef set to the created task's ID after sending items to a task queue, and done once the work shipped. Identify items by itemIds or by numbers (#N) from list_action_plan. Uses no credits. Returns the updated items.",
     inputSchema: setStatusInputSchema,
     outputSchema: z
       .object({
@@ -141,15 +144,18 @@ export const setActionPlanStatusTool = {
       args: z.infer<z.ZodObject<typeof setStatusInputSchema>>,
       context,
     ) => {
+      if (!args.itemIds?.length && !args.numbers?.length)
+        throw new Error("Provide itemIds or numbers.");
       const result = await ActionPlanService.setActionPlanItemStatus({
         projectId: args.projectId,
         itemIds: args.itemIds,
+        numbers: args.numbers,
         status: args.status,
         queuedRef: args.queuedRef,
       });
       return mcpResponse({
         text: [
-          `Set ${result.updated} of ${args.itemIds.length} item(s) to ${args.status}.`,
+          `Set ${result.updated} of ${(args.itemIds?.length ?? 0) + (args.numbers?.length ?? 0)} item(s) to ${args.status}.`,
           ...result.items.map(formatItem),
         ].join("\n"),
         meta: buildProjectMeta(

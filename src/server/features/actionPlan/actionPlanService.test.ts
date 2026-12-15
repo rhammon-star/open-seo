@@ -79,6 +79,9 @@ const conflict = {
   ],
 };
 
+const numbers = (items: { number: number }[]) =>
+  items.map((i) => i.number).sort((a, b) => a - b);
+
 const list = (status?: ("todo" | "queued" | "done" | "dismissed")[]) =>
   ActionPlanService.listActionPlan({
     projectId: "project",
@@ -127,6 +130,37 @@ describe("ActionPlanService", () => {
     });
     // Key events without purchases become a technical item.
     expect(after.counts.byKind.technical).toBe(1);
+  });
+
+  it("numbers items per project, keeps numbers on refresh and sets status by number", async () => {
+    await ActionPlanService.refreshActionPlan(project);
+    const first = await list();
+    await ActionPlanService.refreshActionPlan(project);
+    const again = await list();
+    await ActionPlanService.refreshActionPlan({
+      ...project,
+      projectId: "other",
+    });
+
+    expect(numbers(first.items)).toEqual(first.items.map((_, i) => i + 1));
+    expect(again.items.map((i) => [i.id, i.number])).toEqual(
+      first.items.map((i) => [i.id, i.number]),
+    );
+    const otherPlan = await ActionPlanService.listActionPlan({
+      projectId: "other",
+      limit: 50,
+      cursor: 0,
+    });
+    expect(numbers(otherPlan.items)[0]).toBe(1);
+
+    const result = await ActionPlanService.setActionPlanItemStatus({
+      projectId: "project",
+      numbers: [1],
+      status: "done",
+    });
+    expect(result.updated).toBe(1);
+    expect(result.items[0]).toMatchObject({ number: 1, status: "done" });
+    expect((await list(["todo"])).totalCount).toBe(first.items.length - 1);
   });
 
   it("names the winning page and the competing pages of a cannibalization", async () => {

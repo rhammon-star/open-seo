@@ -29,6 +29,9 @@ export const actionPlanItems = sqliteTable(
       .references(() => projects.id, { onDelete: "cascade" }),
     // kind|normalized URL|normalized query or prompt, unique per project.
     key: text("key").notNull(),
+    // Short per-project sequence (#1, #2...), never reused or changed. The
+    // default only lets the migration add the column before its backfill.
+    number: integer("number").notNull().default(0),
     // One of ACTION_PLAN_KINDS (src/types/schemas/actionPlan.ts).
     kind: text("kind").$type<ActionPlanKind>().notNull(),
     title: text("title").notNull(),
@@ -62,6 +65,10 @@ export const actionPlanItems = sqliteTable(
     uniqueIndex("action_plan_items_project_key_idx").on(
       table.projectId,
       table.key,
+    ),
+    uniqueIndex("action_plan_items_project_number_idx").on(
+      table.projectId,
+      table.number,
     ),
     index("action_plan_items_project_status_idx").on(
       table.projectId,

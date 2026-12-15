@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or } from "drizzle-orm";
 import { chunk } from "remeda";
 import { db } from "@/db";
 import { DB_BATCH_SIZE, runBatch } from "@/db/runBatch";
@@ -19,6 +19,7 @@ async function listKeys(projectId: string) {
     .select({
       id: actionPlanItems.id,
       key: actionPlanItems.key,
+      number: actionPlanItems.number,
       status: actionPlanItems.status,
     })
     .from(actionPlanItems)
@@ -47,6 +48,8 @@ async function saveRefresh(input: {
       input.refreshedKinds.some((kind) => row.key.startsWith(`${kind}|`)),
   );
 
+  // New items continue the project's sequence; numbers are never reused.
+  let lastNumber = Math.max(0, ...[...existing.values()].map((r) => r.number));
   let added = 0;
   const ids = input.items.map((item) => {
     const id = existing.get(item.key)?.id;
@@ -82,6 +85,7 @@ async function saveRefresh(input: {
           : tx.insert(actionPlanItems).values({
               ...values,
               id,
+              number: ++lastNumber,
               projectId: input.projectId,
               key: item.key,
             }),
@@ -148,14 +152,22 @@ async function listUrls(itemIds: string[]) {
   return rows;
 }
 
-async function getItems(projectId: string, itemIds: string[]) {
+async function getItems(
+  projectId: string,
+  selector: { itemIds?: string[]; numbers?: number[] },
+) {
+  const ids = selector.itemIds ?? [];
+  const numbers = selector.numbers ?? [];
   return db
     .select()
     .from(actionPlanItems)
     .where(
       and(
         eq(actionPlanItems.projectId, projectId),
-        inArray(actionPlanItems.id, itemIds),
+        or(
+          ids.length ? inArray(actionPlanItems.id, ids) : undefined,
+          numbers.length ? inArray(actionPlanItems.number, numbers) : undefined,
+        ),
       ),
     );
 }

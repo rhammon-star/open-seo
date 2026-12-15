@@ -26,6 +26,7 @@ export const actionPlanItems = pgTable(
       .notNull()
       .references(() => projects.id, { onDelete: "cascade" }),
     key: text("key").notNull(),
+    number: integer("number").notNull().default(0),
     kind: text("kind").$type<ActionPlanKind>().notNull(),
     title: text("title").notNull(),
     action: text("action").notNull(),
@@ -51,6 +52,10 @@ export const actionPlanItems = pgTable(
     uniqueIndex("action_plan_items_project_key_idx").on(
       table.projectId,
       table.key,
+    ),
+    uniqueIndex("action_plan_items_project_number_idx").on(
+      table.projectId,
+      table.number,
     ),
     index("action_plan_items_project_status_idx").on(
       table.projectId,
