@@ -10,7 +10,6 @@ import {
 import { DataforseoChargedTaskError } from "@/server/lib/dataforseo/envelope";
 import { resolveLatestLlmModelName } from "@/server/lib/dataforseo/llm-models";
 import { AppError, asAppError } from "@/server/lib/errors";
-import type { ErrorCode } from "@/shared/error-codes";
 import { getIsoCountryCode } from "@/shared/keyword-locations";
 import {
   aiEngineUsesModelApi,
@@ -25,7 +24,10 @@ import {
 } from "../providers/dataforseoEvidence";
 import type { AiPostedHold } from "./aiVisibilityBilling";
 import { aiBrands } from "./aiVisibilityConfiguration";
-import { AI_ANSWER_FAILURES } from "./aiVisibilityErrors";
+import {
+  AI_ANSWER_FAILURES,
+  isSubrequestLimitError,
+} from "./aiVisibilityErrors";
 import { matchAiBrand } from "./aiVisibilityMatching";
 import { recordAiRunOutcome } from "./aiVisibilityRunOutcome";
 
@@ -73,6 +75,15 @@ const waitBeforeRetry = () =>
 
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * What a failed answer stores: our copy when the Worker ran out of
+ * subrequests, so the run says why instead of a bare internal error.
+ */
+function failureFor(cause: unknown): string {
+  if (isSubrequestLimitError(cause)) return AI_ANSWER_FAILURES.subrequestLimit;
+  return asAppError(cause)?.code ?? "INTERNAL_ERROR";
 }
 
 /**
@@ -154,7 +165,7 @@ export async function postAiBatch(
   let posted: PostedAiTrackingTask[] = [];
   let hold: AiPostedHold | null = null;
   // A rejected entry is logged where it is parsed.
-  let error: ErrorCode = "INTERNAL_ERROR";
+  let error = "INTERNAL_ERROR";
   try {
     const result = await createDataforseoClient(
       customer,
@@ -166,7 +177,7 @@ export async function postAiBatch(
     posted = result.tasks;
     if (result.hold) hold = { ...result.hold, tasks: posted };
   } catch (cause) {
-    error = asAppError(cause)?.code ?? "INTERNAL_ERROR";
+    error = failureFor(cause);
     console.warn(`[ai-visibility] ${runId} task_post failed:`, cause);
   }
   const postedByTag = new Map(posted.map((task) => [task.tag, task]));
@@ -305,8 +316,9 @@ export async function collectAiModelBatch(
             `[ai-visibility] ${runId} answer ${task.tag} failed:`,
             cause,
           );
-          const code = asAppError(cause)?.code ?? "INTERNAL_ERROR";
-          await repo.failPendingObservations(runId, code, [task.tag]);
+          await repo.failPendingObservations(runId, failureFor(cause), [
+            task.tag,
+          ]);
           return;
         }
       }
@@ -431,7 +443,10 @@ async function saveAiOutcome(
     console.warn(
       `[ai-visibility] ${runId} answer ${task.tag} failed: ${outcome.message}`,
     );
-    await repo.failPendingObservations(runId, outcome.code, [task.tag]);
+    const error = isSubrequestLimitError(outcome.message)
+      ? AI_ANSWER_FAILURES.subrequestLimit
+      : outcome.code;
+    await repo.failPendingObservations(runId, error, [task.tag]);
     return;
   }
   const answer = parseDataforseoAnswer(outcome.result, task.engine);

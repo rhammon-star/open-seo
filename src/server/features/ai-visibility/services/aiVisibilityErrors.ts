@@ -24,7 +24,18 @@ export const AI_ANSWER_FAILURES = {
   notStarted: "Collection could not start.",
   stoppedBeforeStart: "Collection stopped before it started.",
   stopped: "Collection stopped before it finished.",
+  subrequestLimit:
+    "This check reached the server's limit of outgoing requests before asking for this answer, so it was not requested and costs no credits. On a self-hosted Workers Free plan, upgrade to Workers Paid or track fewer prompts per check.",
 } as const;
+
+/**
+ * Cloudflare refused the call because the Workflow instance used up its
+ * subrequests (50 on Workers Free), so the request never left the Worker.
+ */
+export function isSubrequestLimitError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /too many subrequests/i.test(message);
+}
 
 const FAILURE_COPY = new Set<string>(Object.values(AI_ANSWER_FAILURES));
 
