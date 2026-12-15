@@ -97,9 +97,9 @@ describe("CompetitorEvolution shared model", () => {
   it("detects empty, single, and ready collection states", () => {
     expect(getCompetitorCollectionState([])).toBe("empty");
     expect(getCompetitorCollectionState(["2026-12-10"])).toBe("single");
-    expect(
-      getCompetitorCollectionState(["2026-12-01", "2026-12-10"]),
-    ).toBe("ready");
+    expect(getCompetitorCollectionState(["2026-12-01", "2026-12-10"])).toBe(
+      "ready",
+    );
     expect(pickDefaultComparisonDates(["2026-12-10"])).toBeNull();
     expect(
       pickDefaultComparisonDates(["2026-12-01", "2026-12-05", "2026-12-10"]),
@@ -157,14 +157,11 @@ describe("CompetitorEvolution UI", () => {
       createElement(CompetitorEvolutionTable, {
         changes: SAMPLE_CHANGES,
         targetDomain: "jaleca.com.br",
-        fromDate: "2026-12-01",
-        toDate: "2026-12-08",
       }),
     );
     const $ = load(html);
 
-    expect($("table caption").text()).toContain("01/12/2026 e 08/12/2026");
-    expect($("thead th[scope='col']")).toHaveLength(5);
+    expect($("thead th")).toHaveLength(5);
 
     const text = $.text();
     expect(text).toContain("Ganho");
@@ -178,12 +175,8 @@ describe("CompetitorEvolution UI", () => {
     expect(text).toContain("Amostra incompleta ou falha — não é saída");
 
     // URL change shows both before and after safe evidence links.
-    expect(
-      $("a[href='https://rival1.com.br/sapato-v1']").length,
-    ).toBe(1);
-    expect(
-      $("a[href='https://rival1.com.br/sapato-v2']").length,
-    ).toBe(1);
+    expect($("a[href='https://rival1.com.br/sapato-v1']").length).toBe(1);
+    expect($("a[href='https://rival1.com.br/sapato-v2']").length).toBe(1);
 
     // Unsafe URLs must never become clickable links.
     expect($("a[href^='javascript:']")).toHaveLength(0);

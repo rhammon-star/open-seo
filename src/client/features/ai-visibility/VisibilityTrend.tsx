@@ -5,19 +5,14 @@ import { cn } from "cn";
 import { SegmentedToggle } from "@/client/components/SegmentedToggle";
 import { Skeleton } from "@/client/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/client/components/ui/alert";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
-import type { AiTrend, AiTrendMetric } from "@/shared/ai-visibility";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
+import type { AiEngine, AiTrend, AiTrendMetric } from "@/shared/ai-visibility";
 import { EngineLabel } from "./EngineLabel";
 import { trendSeries, VisibilityTrendChart } from "./VisibilityTrendChart";
 import {
   AiQueryError,
+  aiEngineLabelPt,
   aiTrendQueryOptions,
   DEFAULT_AI_TREND_DAYS,
 } from "./shared";
@@ -147,55 +142,88 @@ function Change({ metric }: { metric: AiTrendMetric }) {
  * Rates under the chart in the shared table, as on the Competitors page: all
  * engines first, then one row per engine.
  */
+type SummaryRow = {
+  key: string;
+  name: string;
+  engine: AiEngine | null;
+  mentions: AiTrendMetric;
+  citations: AiTrendMetric;
+};
+
+function metricColumn(
+  key: "mentions" | "citations",
+  header: string,
+): ColumnDef<SummaryRow> {
+  return {
+    id: key,
+    header,
+    accessorFn: (row) => row[key].current,
+    meta: { filter: { kind: "number" } },
+    cell: ({ row: { original: row } }) => (
+      <span className="flex items-baseline gap-2 tabular-nums">
+        <span
+          className={cn(
+            row.key === "all" ? "text-lg font-semibold" : "font-medium",
+          )}
+        >
+          {rate(row[key].current)}
+        </span>
+        <Change metric={row[key]} />
+      </span>
+    ),
+  };
+}
+
+const summaryColumns: ColumnDef<SummaryRow>[] = [
+  {
+    accessorKey: "name",
+    header: "Mecanismo",
+    cell: ({ row: { original: row } }) =>
+      row.engine ? (
+        <EngineLabel engine={row.engine} />
+      ) : (
+        <span className="font-medium">{row.name}</span>
+      ),
+  },
+  metricColumn("mentions", "Menções à marca"),
+  metricColumn("citations", "Citações próprias"),
+];
+
+/**
+ * Rates under the chart in the shared table, as on the Competitors page: all
+ * engines first, then one row per engine.
+ */
 function TrendSummary({ trend }: { trend: AiTrend }) {
-  const rows = [
+  const rows: SummaryRow[] = [
     {
       key: "all",
-      label: <span className="font-medium">Todos os mecanismos</span>,
+      name: "Todos os mecanismos",
+      engine: null,
       mentions: trend.mentions,
       citations: trend.citations,
     },
     ...(trend.engines.length > 1
       ? trend.engines.map((row) => ({
           key: row.engine,
-          label: <EngineLabel engine={row.engine} />,
+          name: aiEngineLabelPt(row.engine),
+          engine: row.engine,
           mentions: row.mentions,
           citations: row.citations,
         }))
       : []),
   ];
+  const table = useDataTable({
+    data: rows,
+    columns: summaryColumns,
+    withSorting: true,
+    withFilters: true,
+    getRowId: (row) => row.key,
+  });
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead />
-          <TableHead>Menções à marca</TableHead>
-          <TableHead>Citações próprias</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((row) => (
-          <TableRow key={row.key}>
-            <TableCell>{row.label}</TableCell>
-            {[row.mentions, row.citations].map((metric, index) => (
-              <TableCell key={index}>
-                <span className="flex items-baseline gap-2 tabular-nums">
-                  <span
-                    className={cn(
-                      row.key === "all"
-                        ? "text-lg font-semibold"
-                        : "font-medium",
-                    )}
-                  >
-                    {rate(metric.current)}
-                  </span>
-                  <Change metric={metric} />
-                </span>
-              </TableCell>
-            ))}
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar mecanismo"
+      empty={{ title: "Sem dados" }}
+    />
   );
 }

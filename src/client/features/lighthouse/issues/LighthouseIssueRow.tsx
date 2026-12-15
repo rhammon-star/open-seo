@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ChevronRight, ExternalLink } from "lucide-react";
-import { TableCell, TableRow } from "@/client/components/ui/table";
+import type { ColumnDef } from "@tanstack/react-table";
 import { SeverityBadge } from "@/client/features/audit/shared";
 import type { LighthouseIssue } from "./types";
 import { categoryLabel } from "./utils";
@@ -11,94 +11,142 @@ const SEVERITY_LABEL: Record<LighthouseIssue["severity"], string> = {
   info: "Info",
 };
 
-export function LighthouseIssueRow({ issue }: { issue: LighthouseIssue }) {
-  const [open, setOpen] = useState(false);
-  const hasDetails = !!(issue.description || issue.items.length > 0);
+const SEVERITY_ORDER: LighthouseIssue["severity"][] = [
+  "critical",
+  "warning",
+  "info",
+];
 
+export const hasIssueDetails = (issue: LighthouseIssue) =>
+  !!(issue.description || issue.items.length > 0);
+
+export const lighthouseIssueColumns: ColumnDef<LighthouseIssue>[] = [
+  {
+    id: "expand",
+    enableSorting: false,
+    enableColumnFilter: false,
+    meta: { headerClassName: "w-8", cellClassName: "py-3" },
+    header: () => <span className="sr-only">Detalhes</span>,
+    cell: ({ row }) =>
+      hasIssueDetails(row.original) ? (
+        <ChevronRight
+          className={`size-3.5 text-muted-foreground transition-transform ${row.getIsExpanded() ? "rotate-90" : ""}`}
+        />
+      ) : null,
+  },
+  {
+    id: "severity",
+    header: "Severidade",
+    accessorFn: (issue) => SEVERITY_LABEL[issue.severity],
+    // Most severe first.
+    sortingFn: (a, b) =>
+      SEVERITY_ORDER.indexOf(a.original.severity) -
+      SEVERITY_ORDER.indexOf(b.original.severity),
+    meta: {
+      headerClassName: "w-24",
+      cellClassName: "py-3",
+      filter: { kind: "select" },
+    },
+    cell: ({ row: { original: issue } }) => (
+      <SeverityBadge severity={issue.severity}>
+        {SEVERITY_LABEL[issue.severity]}
+      </SeverityBadge>
+    ),
+  },
+  {
+    id: "title",
+    header: "Problema",
+    accessorFn: (issue) => issue.title,
+    meta: { cellClassName: "py-3" },
+    cell: ({ row: { original: issue } }) => (
+      <div>
+        <p className="font-medium text-sm leading-snug">{issue.title}</p>
+        {issue.displayValue ? (
+          <p className="text-xs text-muted-foreground mt-0.5">
+            {issue.displayValue}
+          </p>
+        ) : null}
+      </div>
+    ),
+  },
+  {
+    id: "category",
+    header: "Categoria",
+    accessorFn: (issue) => categoryLabel(issue.category),
+    meta: {
+      headerClassName: "hidden w-28 sm:table-cell",
+      cellClassName: "py-3 hidden sm:table-cell",
+      filter: { kind: "select" },
+    },
+    cell: ({ getValue }) => (
+      <span className="text-xs text-muted-foreground">
+        {getValue<string>()}
+      </span>
+    ),
+  },
+  {
+    id: "impact",
+    header: "Impacto",
+    // Time first, then size, as the cell shows them.
+    accessorFn: (issue) => issue.impactMs ?? issue.impactBytes ?? null,
+    meta: {
+      headerClassName: "hidden w-28 md:table-cell text-right",
+      cellClassName: "py-3 hidden md:table-cell text-right",
+      filter: { kind: "number" },
+    },
+    cell: ({ row: { original: issue } }) =>
+      issue.impactMs != null || issue.impactBytes != null ? (
+        <span className="text-xs tabular-nums text-muted-foreground">
+          {issue.impactMs ? formatMs(issue.impactMs) : null}
+          {issue.impactMs && issue.impactBytes ? " / " : null}
+          {issue.impactBytes ? formatBytes(issue.impactBytes) : null}
+        </span>
+      ) : null,
+  },
+  {
+    id: "score",
+    header: "Pontuação",
+    accessorFn: (issue) => issue.score,
+    meta: {
+      headerClassName: "w-14 text-right",
+      cellClassName: "py-3 text-right",
+      filter: { kind: "number" },
+    },
+    cell: ({ row: { original: issue } }) =>
+      issue.score != null ? (
+        <span className="text-xs tabular-nums text-muted-foreground">
+          {issue.score}
+        </span>
+      ) : null,
+  },
+];
+
+export function LighthouseIssueDetails({ issue }: { issue: LighthouseIssue }) {
   return (
-    <>
-      <TableRow
-        className={hasDetails ? "cursor-pointer" : undefined}
-        onClick={() => hasDetails && setOpen(!open)}
-      >
-        <TableCell className="py-3">
-          {hasDetails ? (
-            <ChevronRight
-              className={`size-3.5 text-muted-foreground transition-transform ${open ? "rotate-90" : ""}`}
-            />
-          ) : null}
-        </TableCell>
-        <TableCell className="py-3">
-          <SeverityBadge severity={issue.severity}>
-            {SEVERITY_LABEL[issue.severity]}
-          </SeverityBadge>
-        </TableCell>
-        <TableCell className="py-3">
-          <div>
-            <p className="font-medium text-sm leading-snug">{issue.title}</p>
-            {issue.displayValue ? (
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {issue.displayValue}
-              </p>
-            ) : null}
-          </div>
-        </TableCell>
-        <TableCell className="py-3 hidden sm:table-cell">
-          <span className="text-xs text-muted-foreground">
-            {categoryLabel(issue.category)}
-          </span>
-        </TableCell>
-        <TableCell className="py-3 hidden md:table-cell text-right">
-          {issue.impactMs != null || issue.impactBytes != null ? (
-            <span className="text-xs tabular-nums text-muted-foreground">
-              {issue.impactMs ? formatMs(issue.impactMs) : null}
-              {issue.impactMs && issue.impactBytes ? " / " : null}
-              {issue.impactBytes ? formatBytes(issue.impactBytes) : null}
-            </span>
-          ) : null}
-        </TableCell>
-        <TableCell className="py-3 text-right">
-          {issue.score != null ? (
-            <span className="text-xs tabular-nums text-muted-foreground">
-              {issue.score}
-            </span>
-          ) : null}
-        </TableCell>
-      </TableRow>
-      {open ? (
-        <TableRow className="hover:bg-transparent">
-          <TableCell
-            colSpan={6}
-            className="pb-4 pt-2 pl-10 pr-4 sm:pl-[8.5rem]"
-          >
-            <div className="space-y-3">
-              {issue.description ? (
-                <div className="text-sm text-muted-foreground leading-relaxed">
-                  {renderInlineMarkdown(issue.description)}
-                </div>
-              ) : null}
-              {issue.items.length > 0 ? (
-                <details className="text-sm">
-                  <summary className="cursor-pointer font-medium text-muted-foreground text-xs">
-                    Itens afetados ({issue.items.length})
-                  </summary>
-                  <div className="mt-2 space-y-1.5">
-                    {issue.items.map((item, itemIndex) => (
-                      <pre
-                        key={`${issue.auditKey}-${itemIndex}`}
-                        className="bg-muted p-2 rounded overflow-x-auto text-xs leading-relaxed"
-                      >
-                        {item}
-                      </pre>
-                    ))}
-                  </div>
-                </details>
-              ) : null}
-            </div>
-          </TableCell>
-        </TableRow>
+    <div className="space-y-3 pb-2 pl-6 sm:pl-[7rem]">
+      {issue.description ? (
+        <div className="text-sm text-muted-foreground leading-relaxed">
+          {renderInlineMarkdown(issue.description)}
+        </div>
       ) : null}
-    </>
+      {issue.items.length > 0 ? (
+        <details className="text-sm">
+          <summary className="cursor-pointer font-medium text-muted-foreground text-xs">
+            Itens afetados ({issue.items.length})
+          </summary>
+          <div className="mt-2 space-y-1.5">
+            {issue.items.map((item, itemIndex) => (
+              <pre
+                key={`${issue.auditKey}-${itemIndex}`}
+                className="bg-muted p-2 rounded overflow-x-auto text-xs leading-relaxed"
+              >
+                {item}
+              </pre>
+            ))}
+          </div>
+        </details>
+      ) : null}
+    </div>
   );
 }
 

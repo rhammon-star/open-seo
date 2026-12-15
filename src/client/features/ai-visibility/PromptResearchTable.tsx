@@ -24,6 +24,7 @@ const isDerivedOrigin = (origin: AiResearchedPrompt["origin"]) =>
 const promptColumns: ColumnDef<AiResearchedPrompt>[] = [
   {
     id: "prompt",
+    accessorFn: (prompt) => prompt.text,
     header: "Prompt",
     cell: ({ row: { original: prompt } }) => (
       <>
@@ -54,8 +55,9 @@ const promptColumns: ColumnDef<AiResearchedPrompt>[] = [
   },
   {
     id: "sources",
+    accessorFn: (prompt) => prompt.sources.length,
     header: "Fontes",
-    meta: { headerClassName: "w-40" },
+    meta: { headerClassName: "w-40", filter: { kind: "number" } },
     cell: ({ row: { original: prompt } }) => (
       <>
         <span className="text-sm">
@@ -75,6 +77,8 @@ const promptColumns: ColumnDef<AiResearchedPrompt>[] = [
   },
   {
     id: "expand",
+    enableSorting: false,
+    enableColumnFilter: false,
     header: () => <span className="sr-only">Detalhes</span>,
     meta: { headerClassName: "w-10" },
     cell: ({ row }) => (
@@ -118,6 +122,8 @@ export function PromptResearchTable({
   const table = useDataTable({
     data: prompts,
     columns,
+    withSorting: true,
+    withFilters: true,
     state: { rowSelection },
     onRowSelectionChange,
     getRowId: (prompt) => prompt.text,
@@ -128,6 +134,7 @@ export function PromptResearchTable({
       {...frame}
       table={table}
       empty={empty}
+      searchPlaceholder="Buscar prompt"
       renderExpandedRow={(row) => <PromptSources prompt={row.original} />}
     />
   );

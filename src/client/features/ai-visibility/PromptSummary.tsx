@@ -2,20 +2,57 @@ import { useState } from "react";
 import { sort } from "remeda";
 import { Badge } from "@/client/components/ui/badge";
 import { Button } from "@/client/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import type { AiBrandSummary } from "@/shared/ai-visibility";
 import { DomainFavicon } from "./DomainFavicon";
 import { aiRate } from "./shared";
 
 // Your brand plus the top three competitors.
 const VISIBLE_BRANDS = 4;
+
+function rateColumn(
+  key: "mentions" | "citations",
+  header: string,
+): ColumnDef<AiBrandSummary> {
+  return {
+    id: key,
+    header,
+    accessorFn: (brand) =>
+      brand.answers > 0 ? (brand[key] / brand.answers) * 100 : null,
+    meta: { cellClassName: "tabular-nums", filter: { kind: "number" } },
+    cell: ({ row: { original: brand } }) => (
+      <span title={`${brand[key]} de ${brand.answers} respostas`}>
+        {aiRate(brand[key], brand.answers)}
+        {brand.answers > 0 && (
+          <p className="text-xs text-muted-foreground">
+            {brand[key]} de {brand.answers}
+          </p>
+        )}
+      </span>
+    ),
+  };
+}
+
+const columns: ColumnDef<AiBrandSummary>[] = [
+  {
+    accessorKey: "name",
+    header: "Marca",
+    cell: ({ row: { original: brand } }) => (
+      <span className="flex items-center gap-2">
+        <DomainFavicon domain={brand.domain} />
+        {brand.name}
+        {brand.own && (
+          <Badge variant="secondary" size="sm">
+            Você
+          </Badge>
+        )}
+      </span>
+    ),
+  },
+  rateColumn("mentions", "Mencionada"),
+  rateColumn("citations", "Citada"),
+];
 
 export function PromptSummary({ summaries }: { summaries: AiBrandSummary[] }) {
   const [expanded, setExpanded] = useState(false);
@@ -29,67 +66,23 @@ export function PromptSummary({ summaries }: { summaries: AiBrandSummary[] }) {
   );
   const visible = expanded ? ranked : ranked.slice(0, VISIBLE_BRANDS);
   const hiddenCount = ranked.length - visible.length;
+  const table = useDataTable({
+    data: visible,
+    columns,
+    withSorting: true,
+    withFilters: true,
+    getRowId: (brand) => brand.domain,
+  });
   return (
     <div className="overflow-hidden rounded-lg border bg-card border-border">
       <h2 className="border-b px-4 py-2 text-sm font-medium border-border">
         Comparação de marcas
       </h2>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Marca</TableHead>
-            <TableHead>Mencionada</TableHead>
-            <TableHead>Citada</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {visible.map((brand) => (
-            <TableRow key={brand.domain}>
-              <TableCell>
-                <span className="flex items-center gap-2">
-                  <DomainFavicon domain={brand.domain} />
-                  {brand.name}
-                  {brand.own && (
-                    <Badge variant="secondary" size="sm">
-                      Você
-                    </Badge>
-                  )}
-                </span>
-              </TableCell>
-              <TableCell
-                className="tabular-nums"
-                title={`${brand.mentions} de ${brand.answers} respostas`}
-              >
-                {aiRate(brand.mentions, brand.answers)}
-                {brand.answers > 0 && (
-                  <p className="text-xs text-muted-foreground">
-                    {brand.mentions} de {brand.answers}
-                  </p>
-                )}
-              </TableCell>
-              <TableCell
-                className="tabular-nums"
-                title={`${brand.citations} de ${brand.answers} respostas`}
-              >
-                {aiRate(brand.citations, brand.answers)}
-                {brand.answers > 0 && (
-                  <p className="text-xs text-muted-foreground">
-                    {brand.citations} de {brand.answers}
-                  </p>
-                )}
-              </TableCell>
-            </TableRow>
-          ))}
-          {!summaries.length && (
-            <TableRow>
-              <TableCell colSpan={3} className="py-4 text-muted-foreground">
-                Nenhuma evidência de marca está disponível para este período
-                ainda.
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
+      <DataTable
+        table={table}
+        searchPlaceholder="Buscar marca"
+        empty={{ title: "Sem evidência de marca" }}
+      />
       {hiddenCount > 0 && (
         <div className="border-t px-4 py-2 border-border">
           <Button

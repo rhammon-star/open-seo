@@ -4,15 +4,8 @@ import { sort } from "remeda";
 import type { RankPositionMatrixCell } from "@/serverFunctions/rank-tracking";
 import { EmptyState } from "@/client/components/EmptyState";
 import { Button } from "@/client/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCard,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable, useDataTable } from "@/client/components/table/DataTable";
 import {
   Tooltip,
   TooltipContent,
@@ -35,6 +28,60 @@ export function RankTrackingHistoryMatrix({
   onClearFilters: () => void;
 }) {
   const { runs, cellByKeyword } = useMemo(() => buildMatrix(cells), [cells]);
+  const columns = useMemo<ColumnDef<MatrixKeyword>[]>(
+    () => [
+      {
+        id: "keyword",
+        accessorKey: "keyword",
+        header: "Palavra-chave",
+        // Unconstrained keyword column absorbs the slack when only a few
+        // check columns exist, so sparse history doesn't stretch oddly.
+        meta: {
+          headerClassName: "sticky left-0 z-10 w-full bg-card",
+          cellClassName:
+            "sticky left-0 z-10 bg-card font-medium whitespace-nowrap",
+        },
+      },
+      ...runs.map((r, i): ColumnDef<MatrixKeyword> => {
+        const cellOf = (kw: MatrixKeyword, runId: string) =>
+          cellByKeyword.get(kw.trackingKeywordId)?.get(runId);
+        return {
+          id: r.runId,
+          header: formatDate(r.checkedAt),
+          // A keyword that wasn't checked has no position to sort or filter by.
+          accessorFn: (kw) => cellOf(kw, r.runId)?.position ?? null,
+          meta: {
+            headerClassName: "w-24 text-right",
+            cellClassName: "text-right",
+            filter: { kind: "number" },
+          },
+          cell: ({ row }) => {
+            // No cell at all means the keyword wasn't tracked yet.
+            const cell = cellOf(row.original, r.runId);
+            if (cell?.checked === false) return <NotCheckedCell />;
+            const previous =
+              i > 0
+                ? (cellOf(row.original, runs[i - 1].runId)?.position ?? null)
+                : undefined;
+            return (
+              <MatrixCell
+                position={cell?.position ?? null}
+                previous={previous}
+              />
+            );
+          },
+        };
+      }),
+    ],
+    [runs, cellByKeyword],
+  );
+  const table = useDataTable({
+    data: keywords,
+    columns,
+    withSorting: true,
+    withFilters: true,
+    getRowId: (kw) => kw.trackingKeywordId,
+  });
 
   // The History view is only offered once the matrix has loaded at least two
   // runs, so only filters can leave this empty.
@@ -54,57 +101,15 @@ export function RankTrackingHistoryMatrix({
   }
 
   return (
-    <TableCard>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            {/* Unconstrained keyword column absorbs the slack when only a few
-                check columns exist, so sparse history doesn't stretch oddly. */}
-            <TableHead className="sticky left-0 z-10 w-full bg-card">
-              Palavra-chave
-            </TableHead>
-            {runs.map((r) => (
-              <TableHead key={r.runId} className="w-24 text-right">
-                {formatDate(r.checkedAt)}
-              </TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {keywords.map((kw) => {
-            const byRun = cellByKeyword.get(kw.trackingKeywordId);
-            return (
-              <TableRow key={kw.trackingKeywordId}>
-                <TableCell className="sticky left-0 z-10 bg-card font-medium whitespace-nowrap">
-                  {kw.keyword}
-                </TableCell>
-                {runs.map((r, i) => {
-                  // No cell at all means the keyword wasn't tracked yet.
-                  const cell = byRun?.get(r.runId);
-                  const notChecked = cell?.checked === false;
-                  const position = cell?.position ?? null;
-                  const previous =
-                    i > 0
-                      ? (byRun?.get(runs[i - 1].runId)?.position ?? null)
-                      : undefined;
-                  return (
-                    <TableCell key={r.runId} className="text-right">
-                      {notChecked ? (
-                        <NotCheckedCell />
-                      ) : (
-                        <MatrixCell position={position} previous={previous} />
-                      )}
-                    </TableCell>
-                  );
-                })}
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
-    </TableCard>
+    <DataTable
+      table={table}
+      searchPlaceholder="Buscar palavra-chave"
+      empty={{ title: "Sem palavras-chave" }}
+    />
   );
 }
+
+type MatrixKeyword = { trackingKeywordId: string; keyword: string };
 
 function NotCheckedCell() {
   return (

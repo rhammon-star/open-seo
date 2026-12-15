@@ -45,6 +45,7 @@ const baseColumns: ColumnDef<SuggestedKeyword>[] = [
   {
     id: "keyword",
     accessorKey: "keyword",
+    meta: { label: "Palavra-chave" },
     header: ({ column }) => (
       <SortableHeader
         column={column}
@@ -61,6 +62,7 @@ const baseColumns: ColumnDef<SuggestedKeyword>[] = [
   {
     id: "position",
     accessorKey: "position",
+    meta: { label: "Posição", filter: { kind: "number" } },
     header: ({ column }) => (
       <SortableHeader
         column={column}
@@ -86,6 +88,7 @@ const baseColumns: ColumnDef<SuggestedKeyword>[] = [
   {
     id: "searchVolume",
     accessorKey: "searchVolume",
+    meta: { label: "Volume", filter: { kind: "number" } },
     header: ({ column }) => (
       <SortableHeader
         column={column}
@@ -111,6 +114,7 @@ const baseColumns: ColumnDef<SuggestedKeyword>[] = [
   {
     id: "traffic",
     accessorKey: "traffic",
+    meta: { label: "Tráfego", filter: { kind: "number" } },
     header: ({ column }) => (
       <SortableHeader
         column={column}
@@ -209,6 +213,7 @@ export function KeywordSuggestionStep({
     onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,
     withSorting: true,
+    withFilters: true,
     enableRowSelection: true,
   });
 
@@ -307,6 +312,7 @@ export function KeywordSuggestionStep({
 
       <DataTable
         table={table}
+        searchPlaceholder="Buscar palavra-chave"
         empty={{ title: "Nenhuma palavra-chave" }}
         scrollClassName="max-h-[400px]"
         onRowClick={(row, event) => {
