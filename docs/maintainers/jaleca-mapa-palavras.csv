@@ -1,0 +1,720 @@
+palavra,volume,kd,posicao,faixa,pagina_atual,pagina_alvo,situacao
+jalecos,60500,2,5,4-10,/cidade/jaleco-fortaleza,/jaleco,outra página ranqueia
+scrubs,60500,0,17,11-20,/scrub-medico,/scrub-medico,página certa
+scrub,60500,0,7,4-10,/uniforme/sao-paulo,/uniforme/sao-paulo,página certa
+scrubs femininos,40500,0,,,,/scrub-feminino,sem posição
+jaleco feminino,40500,1,11,11-20,/categoria/jalecos-femininos,/categoria/jalecos-femininos,página certa
+scrub feminino,40500,0,5,4-10,/uniforme/sao-paulo,/scrub-feminino,outra página ranqueia
+jalecos femininos,40500,1,,,,/categoria/jalecos-femininos,sem posição
+pijama cirurgico,14800,0,13,11-20,/pijama-cirurgico-feminino,/pijama-cirurgico-feminino,página certa
+jaleco masculino,12100,0,,,,/jaleco-masculino,sem posição
+scrub masculino,9900,0,2,top 3,/scrub-masculino-azul,/scrub-masculino,outra página ranqueia
+pijama cirurgico feminino,8100,0,13,11-20,/blog/pijama-cirurgico-feminino-guia,/pijama-cirurgico-feminino,canibalização: página não comercial
+jaleco branco,5400,0,,,,/jaleco-branco,sem posição
+dolma chef,3600,0,,,,/categoria/dolmas,sem posição
+jaleco infantil,2900,0,,,,/jaleco-infantil,sem posição
+jaleco personalizado,2900,0,,,,/jaleco-personalizado,sem posição
+jaleco enfermeira,2900,0,7,4-10,/blog/jaleco-para-enfermeira-regras-cofen,/jaleco-enfermeira,canibalização: página não comercial
+jalecos personalizados,2900,0,,,,/jaleco,falta página dedicada
+pijama cirurgico masculino,2900,0,,,,/pijama-cirurgico-masculino,sem posição
+jaleco bordado,2400,0,,,,/jaleco,sem posição
+jaleco feminino personalizado,1900,0,,,,/jaleco-personalizado,sem posição
+bordar jaleco,1900,0,5,4-10,/blog/qual-lado-bordar-jaleco,/jaleco,canibalização: página não comercial
+jaleco fisioterapia,1900,0,4,4-10,/blog/jaleco-para-fisioterapeuta-guia,/jaleco-fisioterapia,canibalização: página não comercial
+jaleco preto,1900,0,10,4-10,/jaleco-preto-masculino,/jaleco-preto,outra página ranqueia
+loja de jaleco,1900,4,3,top 3,/cidade/jaleco-campo-grande,/jaleco,outra página ranqueia
+jaleco odontologia,1600,0,,,,/jaleco-odontologia,sem posição
+dolma feminino,1600,0,,,,/categoria/dolmas-femininas,sem posição
+jaleco odonto,1600,0,,,,/jaleco-odontologia,sem posição
+jaleco odontológico,1600,0,,,,/jaleco-odontologia,sem posição
+jaleco tecnico enfermagem,1300,0,14,11-20,/jaleco-para-enfermagem,/jaleco-tecnico-enfermagem,outra página ranqueia
+jaleco feminino manga curta,1300,0,,,,/jaleco-feminino-manga-curta,sem posição
+scrub enfermagem,1300,0,9,4-10,/scrub-hospitalar,/scrub-enfermagem,outra página ranqueia
+jaleco manga curta feminino,1300,0,,,,/jaleco-feminino-manga-curta,sem posição
+jaleco farmacia,1300,0,,,,/jaleco-farmacia,sem posição
+jaleco nutrição,1300,0,,,,/jaleco,sem posição
+jaleco enfermagem feminino,1300,0,13,11-20,/categoria/jalecos-femininos,/jaleco-enfermagem-feminino,outra página ranqueia
+jaleco azul marinho,1000,0,,,,/jaleco-azul-marinho,sem posição
+jaleco preto feminino,1000,0,8,4-10,/jaleco-preto-feminino,/jaleco-preto-feminino,página certa
+jaleco infantil branco,1000,0,,,,/jaleco-infantil-branco,sem posição
+modelo de jaleco feminino,1000,0,4,4-10,/categoria/jalecos-femininos,/categoria/jalecos-femininos,página certa
+jaleco branco masculino,1000,0,,,,/jaleco-branco,sem posição
+jaleco de algodão,1000,0,,,,/jaleco,sem posição
+jaleco veterinaria,880,0,7,4-10,/blog/jaleco-para-veterinaria-guia,/jaleco-veterinaria,canibalização: página não comercial
+jaleco com zíper,880,0,15,11-20,/jaleco-com-ziper,/jaleco-com-ziper,página certa
+jaleco gabardine feminino,880,0,,,,/jaleco-em-gabardine,sem posição
+jaleco de medico,880,0,,,,/jaleco-medico,sem posição
+jaleco fonoaudiologia,880,0,,,,/jaleco-fonoaudiologia,sem posição
+jaleco estetica,880,0,9,4-10,/blog/jaleco-para-esteticista-guia,/jaleco,canibalização: página não comercial
+jaleco nutricionista,880,0,5,4-10,/jaleco-nutricionista,/jaleco-nutricionista,página certa
+jaleco sem manga feminino,880,0,,,,/categoria/jalecos-femininos,sem posição
+jaleco esteticista,880,0,6,4-10,/blog/jaleco-para-esteticista-guia,/jaleco-esteticista,canibalização: página não comercial
+jaleco feminino fisioterapeuta,720,0,,,,/jaleco-fisioterapeuta,sem posição
+jaleco 100 algodão,720,0,,,,/jaleco,falta página dedicada
+pijama cirurgico veterinario,720,0,,,,/pijama-cirurgico,sem posição
+tecido jaleco,720,0,10,4-10,/glossario-tecidos,/glossario-tecidos,página certa
+pijama cirurgico veterinaria,720,0,,,,/pijama-cirurgico,sem posição
+scrub branco feminino,720,0,,,,/scrub-feminino-branco,sem posição
+scrub medico,720,0,,,,/scrub-medico,sem posição
+jaleco masculino preto,720,0,4,4-10,/produto/conjunto-scrub-masculino-jaleca-preto,/jaleco-preto-masculino,outra página ranqueia
+dolma confeitaria,720,0,,,,/categoria/dolmas,sem posição
+uniforme secretaria,720,0,2,top 3,/uniforme-recepcionista,(criar),ranqueia sem página dedicada
+jaleco verde,720,0,,,,/jaleco-verde,sem posição
+scrub feminino acinturado,720,0,,,,/scrub-feminino,sem posição
+dolma confeiteiro,720,0,,,,/categoria/dolmas,sem posição
+jaleco feminino gola padre,720,0,,,,/jaleco-gola-padre,sem posição
+modelos de scrub feminino,590,0,13,11-20,/blog/uniforme-scrub-feminino,/scrub-feminino,canibalização: página não comercial
+jaleco bordado enfermagem,590,0,7,4-10,/blog/jaleco-com-nome-bordado,/jaleco-para-enfermagem,canibalização: página não comercial
+scrub feminino azul marinho,590,0,,,,/scrub-feminino-azul-marinho,sem posição
+conjunto scrub feminino,590,0,,,,/conjunto-scrub,sem posição
+jaleco bordado com nome,590,0,11,11-20,/blog/jaleco-com-nome-bordado,/jaleco,canibalização: página não comercial
+jaleco dentista,590,0,,,,/jaleco,sem posição
+jaleco radiologia,590,0,5,4-10,/jaleco-tecnico-radiologia,/jaleco-tecnico-radiologia,página certa
+jaleco infantil menina,590,0,,,,/jaleco-infantil,sem posição
+jaleco feminino azul marinho,590,0,,,,/jaleco-azul-marinho,sem posição
+jaleco belem,480,0,4,4-10,/cidade/jaleco-belem,/cidade/jaleco-belem,página certa
+jaleco fisioterapia masculino,480,0,,,,/jaleco-masculino,sem posição
+jaleco fisioterapeuta masculino,480,,,,,/jaleco-masculino,sem posição
+blusa scrub feminino,480,0,8,4-10,/produto/conjunto-scrub-feminino-estampado-jaleca,/scrub-feminino,outra página ranqueia
+scrub masculino azul marinho,480,0,,,,/scrub-masculino-azul,sem posição
+uniforme recepcionista clinica,480,0,1,top 3,/uniforme-recepcionista,/uniforme-clinica,outra página ranqueia
+jalecos elegantes,480,0,5,4-10,/blog/o-jaleco-moderno-e-elegante-construindo-uma-imagem-profissional-de-destaque-na-saude,/jaleco,canibalização: página não comercial
+jaleco cinza,480,0,,,,/jaleco-cinza,sem posição
+jaleco de nutricao,480,0,4,4-10,/jaleco-nutricionista,/jaleco-nutricionista,página certa
+jaleco gola padre masculino,480,0,,,,/jaleco-gola-padre,sem posição
+scrub feminino plus size,480,0,,,,/scrub-feminino-plus-size,sem posição
+quanto custa um jaleco,390,0,5,4-10,/blog/quanto-custa-jaleco,/jaleco,canibalização: página não comercial
+comprar jaleco,390,0,5,4-10,/cidade/jaleco-sao-paulo,/jaleco,outra página ranqueia
+scrub feminino moderno,390,0,17,11-20,/blog/scrubs-femininos-tendencias,/scrub-feminino-moderno,canibalização: página não comercial
+bordar jaleco perto de mim,390,0,,,,/jaleco,falta página dedicada
+jaleco feminino medicina,390,0,,,,/categoria/jalecos-femininos,sem posição
+pijama cirurgico verde,390,0,,,,/pijama-cirurgico-verde,sem posição
+modelo de jaleco masculino,390,0,,,,/jaleco-masculino,sem posição
+pijama cirurgico branco,390,0,,,,/pijama-cirurgico,sem posição
+scrubs personalizados,390,0,15,11-20,/categoria/conjuntos,/categoria/conjuntos,página certa
+jaleco enfermagem masculino,390,0,,,,/jaleco-masculino,sem posição
+uniforme clinica,390,0,,,,/uniforme-clinica,sem posição
+scrub pijama cirurgico,320,0,,,,/pijama-cirurgico,sem posição
+scrubs pijama cirurgico,320,0,17,11-20,/pijama-cirurgico-feminino,/pijama-cirurgico-feminino,página certa
+scrub feminino alfaiataria,320,0,,,,/scrub-feminino,sem posição
+jaleco azul marinho masculino,320,0,,,,/jaleco-azul-marinho,sem posição
+jaleco gabardine masculino,320,0,,,,/jaleco-masculino,sem posição
+pijama cirurgico azul marinho,320,0,3,top 3,/scrub-feminino-azul-marinho,/pijama-cirurgico-azul,outra página ranqueia
+dolma masculina,320,0,,,,/categoria/dolmas-masculinas,sem posição
+dolma de chef de cozinha,320,0,,,,/categoria/dolmas,sem posição
+dolma chef feminina,320,0,,,,/dolma-chef-feminina,sem posição
+jaleco médico masculino,320,0,,,,/jaleco-medico,sem posição
+jaleco feminino professora,320,0,,,,/categoria/jalecos-femininos,sem posição
+jaleco plus size feminino,320,0,,,,/jaleco-plus-size,sem posição
+dolma marinha,320,0,,,,/categoria/dolmas,sem posição
+onde vende jaleco perto de mim,320,0,14,11-20,/cidade/jaleco-macapa,/jaleco,outra página ranqueia
+jaleco oxfordine feminino,320,0,,,,/jaleco-em-oxford,sem posição
+jaleco masculino luxo,320,0,,,,/jaleco-masculino,sem posição
+jaleco oxford feminino,320,0,,,,/jaleco-em-oxford,sem posição
+onde bordar jaleco perto de mim,320,0,,,,/jaleco,falta página dedicada
+jaleco manga curta masculino,320,0,7,4-10,/blog/jaleco-manga-curta-quando-usar-quem-pode-saude,/jaleco-manga-curta,canibalização: página não comercial
+scrub feminino malha tecnológica,320,0,,,,/scrub-feminino,sem posição
+pijama cirurgico feminino veterinaria,260,0,,,,/pijama-cirurgico-feminino,sem posição
+scrub preto feminino,260,0,,,,/scrub-feminino-preto,sem posição
+onde bordar jaleco,260,0,,,,/jaleco,falta página dedicada
+jaleco masculino medicina,260,0,,,,/jaleco-masculino,sem posição
+jaleco colete feminino,260,0,,,,/categoria/jalecos-femininos,sem posição
+dolma feminina manga curta,260,0,,,,/categoria/dolmas-femininas,sem posição
+dolma personalizada,260,0,,,,/categoria/dolmas,sem posição
+jaleco colete,260,0,,,,/jaleco,sem posição
+loja de jaleco em curitiba,260,0,,,,/cidade/jaleco-curitiba,sem posição
+jaleco infantil personalizado,260,0,14,11-20,/jaleco-infantil-personalizado,/jaleco-infantil-personalizado,página certa
+scrub feminino verde,260,0,,,,/scrub-feminino-verde,sem posição
+jaleco branco feminino manga longa acinturado,260,0,,,,/jaleco-manga-longa,sem posição
+jaleco manga longa branco,260,0,,,,/jaleco-manga-longa,sem posição
+scrub masculino branco,260,0,8,4-10,/produto/jaleco-slim-recortes-masculino-jaleca-branco,/scrub-masculino-branco,outra página ranqueia
+jaleco 100 algodão feminino,260,0,,,,/categoria/jalecos-femininos,sem posição
+pijama cirurgico gabardine,260,0,,,,/pijama-cirurgico,sem posição
+jaleco fisioterapia bordado,260,0,,,,/jaleco-fisioterapia,sem posição
+jaleco personalizado masculino,260,0,6,4-10,/produto/jaleco-slim-recortes-masculino-estampado-jaleca,/jaleco-masculino,outra página ranqueia
+jaleco acinturado,260,0,,,,/jaleco,sem posição
+scrub veterinária,260,0,,,,/scrub-veterinaria,sem posição
+luxo jaleco feminino acinturado,260,0,,,,/jaleco-feminino-luxo,sem posição
+jaleco feminino alfaiataria,260,0,,,,/categoria/jalecos-femininos,sem posição
+pijama cirurgico plus size,260,0,14,11-20,/pijama-hospitalar-plus-size,/pijama-hospitalar-plus-size,página certa
+scrub feminino estampado,260,0,,,,/scrub-feminino-estampado,sem posição
+loja que vende jaleco perto de mim,260,0,11,11-20,/cidade/jaleco-sao-luis,/jaleco,outra página ranqueia
+pijama scrub feminino,260,0,11,11-20,/pijama-cirurgico-feminino,/scrub-feminino,outra página ranqueia
+jaleco feminino farmácia,260,0,7,4-10,/blog/jaleco-farmaceutico,/jaleco-farmacia,canibalização: página não comercial
+tecido gabardine jaleco,260,0,,,,/jaleco-em-gabardine,sem posição
+scrub feminino gabardine,260,0,,,,/scrub-feminino,sem posição
+jaleco algodão feminino,260,0,,,,/categoria/jalecos-femininos,sem posição
+pijama cirurgico feminino branco,210,0,,,,/pijama-cirurgico-feminino,sem posição
+jaleco azul claro,210,0,,,,/jaleco-azul-claro,sem posição
+pijama cirurgico bordado,210,0,,,,/pijama-cirurgico,sem posição
+modelo de scrub masculino,210,0,,,,/scrub-masculino,sem posição
+jaleco feminino estética,210,0,,,,/categoria/jalecos-femininos,sem posição
+jaleco feminino esteticista,210,0,6,4-10,/blog/jaleco-para-esteticista-guia,/jaleco-esteticista,canibalização: página não comercial
+dolma preta,210,0,,,,/categoria/dolmas,sem posição
+jaleco infantil feminino,210,0,,,,/jaleco-infantil,sem posição
+jaleco bordado personalizado,210,0,13,11-20,/blog/jaleco-com-nome-bordado,/jaleco-personalizado,canibalização: página não comercial
+uniforme clinica de estetica,210,0,,,,/uniforme-clinica,sem posição
+scrub masculino preto,210,0,,,,/scrub-masculino-preto,sem posição
+jaleco dentista feminino,210,0,3,top 3,/jaleco-odontologia,/jaleco-dentista-feminino,outra página ranqueia
+jaleco professor personalizado,210,0,,,,/jaleco-professor,sem posição
+modelo de pijama cirurgico,210,0,,,,/pijama-cirurgico,sem posição
+jaleco de botao,210,0,,,,/jaleco-com-botoes,sem posição
+pijama cirurgico preto,210,0,,,,/pijama-cirurgico-preto,sem posição
+jaleco feminino por perto,210,,3,top 3,/cidade/jaleco-ponta-grossa,/categoria/jalecos-femininos,outra página ranqueia
+jaleco masculino manga longa,210,0,,,,/jaleco-manga-longa,sem posição
+jaleco medicina bordado,210,0,,,,/jaleco,falta página dedicada
+jaleco feminino zíper,210,0,6,4-10,/jaleco-com-ziper,/jaleco-com-ziper,página certa
+jaleco bordado odontologia,170,0,8,4-10,/jaleco-odontologia,/jaleco-odontologia,página certa
+scrub feminino rosa,170,0,,,,/scrub-feminino-rosa,sem posição
+scrub feminino azul,170,0,,,,/scrub-feminino,sem posição
+jaleco oxfordine masculino,170,0,,,,/jaleco-em-oxford,sem posição
+jaleco feminino comprar,170,0,8,4-10,/categoria/jalecos-femininos,/categoria/jalecos-femininos,página certa
+jaleco que não amassa,170,0,12,11-20,/glossario-tecidos,/glossario-tecidos,página certa
+dolma infantil,170,0,,,,/categoria/dolmas,sem posição
+jaleco oxford masculino,170,0,,,,/jaleco-em-oxford,sem posição
+jaleco odontologia feminino,170,0,4,4-10,/jaleco-odontologia,/jaleco-odontologia,página certa
+jalecos bordados masculino,170,0,,,,/jaleco-masculino,sem posição
+pijama cirurgico verde agua,170,0,,,,/pijama-cirurgico-verde,sem posição
+jaleco feminino moderno,170,1,2,top 3,/categoria/jalecos-femininos,/categoria/jalecos-femininos,página certa
+uniforme scrub feminino,170,0,6,4-10,/blog/uniforme-scrub-feminino,/scrub-feminino,canibalização: página não comercial
+jaleco blazer feminino,170,0,,,,/jaleco-blazer,sem posição
+jaleco enfermagem feminino personalizado,170,0,,,,/jaleco-enfermagem-feminino,sem posição
+dolma manga curta,170,0,,,,/categoria/dolmas,sem posição
+jaleco feminino rose,170,0,,,,/categoria/jalecos-femininos,sem posição
+pijama cirurgico algodao,170,0,,,,/pijama-cirurgico,sem posição
+pijama cirurgico azul,170,0,,,,/pijama-cirurgico-azul,sem posição
+jaleco feminino diferente,170,0,5,4-10,/categoria/jalecos-femininos,/categoria/jalecos-femininos,página certa
+jaleco feminino odonto,170,0,,,,/jaleco-odontologia,sem posição
+scrub feminino com elastano,170,0,,,,/scrub-feminino,sem posição
+pijama cirurgico azul claro,170,0,,,,/pijama-cirurgico-azul,sem posição
+jaleco marrom feminino,170,0,12,11-20,/categoria/jalecos-femininos,/categoria/jalecos-femininos,página certa
+jaleco odonto masculino,170,0,,,,/jaleco-masculino,sem posição
+jaleco masculino cinza,170,0,,,,/jaleco-cinza,sem posição
+tecido para pijama cirurgico,140,0,,,,/pijama-cirurgico,sem posição
+scrub feminino personalizado,140,0,,,,/scrub-feminino,sem posição
+scrub masculino slim,140,0,,,,/scrub-masculino,sem posição
+jaleco veterinaria feminino,140,0,,,,/jaleco-veterinaria,sem posição
+jaleco fisioterapia feminino bordado,140,0,,,,/jaleco-fisioterapia,sem posição
+scrub feminino manga longa,140,0,12,11-20,/produto/conjunto-scrub-feminino-estampado-jaleca,/scrub-feminino,outra página ranqueia
+jaleco veterinário feminino,140,0,14,11-20,/uniforme-veterinario,/jaleco-veterinario,outra página ranqueia
+jaleco biomedicina feminino bordado,140,0,,,,/categoria/jalecos-femininos,sem posição
+jaleco branco manga curta,140,0,,,,/jaleco-manga-curta,sem posição
+pijama cirurgico rosa,140,0,3,top 3,/produto/conjunto-scrub-feminino-jaleca-pink,/pijama-cirurgico-rosa,outra página ranqueia
+pijama cirurgico amarelo,140,,,,,/pijama-cirurgico,sem posição
+scrub masculino gola padre,140,0,,,,/scrub-masculino,sem posição
+dolma preta masculina,140,0,,,,/categoria/dolmas-masculinas,sem posição
+pijama cirurgico feminino por perto,140,0,10,4-10,/pijama-cirurgico-feminino,/pijama-cirurgico-feminino,página certa
+jaleco feminino curto,140,0,,,,/jaleco-curto,sem posição
+jaleco dentista masculino,140,0,9,4-10,/jaleco-odontologia,/jaleco-masculino,outra página ranqueia
+calça pijama cirurgico,140,0,,,,/pijama-cirurgico,sem posição
+pijama cirurgico poliamida,140,,,,,/pijama-cirurgico,sem posição
+jaleco médico feminino,140,0,,,,/jaleco-medico,sem posição
+jaleco podologia,140,0,2,top 3,/blog/jaleco-podologa-atendimento-sentado,/jaleco,canibalização: página não comercial
+pijama cirurgico feminino gabardine,140,0,,,,/pijama-cirurgico-feminino,sem posição
+pijama cirurgico feminino azul marinho,140,0,,,,/pijama-cirurgico-azul,sem posição
+pijama cirurgico feminino plus size,140,0,7,4-10,/pijama-hospitalar-plus-size,/pijama-cirurgico-feminino,outra página ranqueia
+jaleco farmacêutico feminino,110,0,5,4-10,/blog/jaleco-farmaceutico,/categoria/jalecos-femininos,canibalização: página não comercial
+scrub feminino 100 algodão,110,0,14,11-20,/categoria/conjuntos,/scrub-feminino,outra página ranqueia
+jaleco biomedicina masculino,110,0,,,,/jaleco-masculino,sem posição
+preço do jaleco branco,110,0,,,,/jaleco-branco,sem posição
+quanto custa um jaleco branco,110,0,,,,/jaleco-branco,sem posição
+scrub masculino verde,110,0,,,,/scrub-masculino-verde,sem posição
+scrub masculino moderno,110,0,,,,/scrub-masculino,sem posição
+scrub masculino luxo,110,,,,,/scrub-masculino,sem posição
+jaleco bege feminino,110,0,,,,/jaleco-bege,sem posição
+jaleco transpassado feminino,110,0,,,,/categoria/jalecos-femininos,sem posição
+scrub marrom feminino,110,,,,,/scrub-feminino,sem posição
+scrub feminino azul claro,110,,,,,/scrub-feminino,sem posição
+jaleco massoterapia feminino,110,0,5,4-10,/jaleco-massoterapia,/jaleco-massoterapia,página certa
+camisa scrub feminino,110,0,,,,/scrub-feminino,sem posição
+jaleco farmácia masculino,110,0,,,,/jaleco-farmacia,sem posição
+jaleco regata feminino,110,0,,,,/categoria/jalecos-femininos,sem posição
+onde comprar jaleco branco,110,0,,,,/jaleco-branco,sem posição
+jaleco gabardine feminino acinturado,110,0,,,,/jaleco-feminino-acinturado,sem posição
+jaleco 100 algodão masculino,110,0,,,,/jaleco-masculino,sem posição
+pijama cirurgico feminino verde,110,0,,,,/pijama-cirurgico-verde,sem posição
+pijama cirurgico scrub feminino,110,0,,,,/pijama-cirurgico-feminino,sem posição
+scrub feminino poliamida e elastano,110,,,,,/scrub-feminino,sem posição
+preço jaleco branco,110,0,,,,/jaleco-branco,sem posição
+pijama cirurgico cinza,110,0,,,,/pijama-cirurgico,sem posição
+jaleco masculino com zíper,110,0,8,4-10,/jaleco-com-ziper,/jaleco-com-ziper,página certa
+pijama cirurgico malha tecnologica,110,,,,,/pijama-cirurgico,falta página dedicada
+scrub feminino malha fria,110,,,,,/scrub-feminino,sem posição
+pijama cirurgico personalizado,110,0,,,,/pijama-cirurgico,sem posição
+scrub cirurgico feminino,110,0,14,11-20,/pijama-cirurgico-feminino,/scrub-feminino,outra página ranqueia
+jaleco de manga comprida,110,0,,,,/jaleco,falta página dedicada
+pijama cirurgico azul royal,110,0,,,,/pijama-cirurgico-azul,sem posição
+jalecos niteroi,110,0,1,top 3,/cidade/jaleco-niteroi,/cidade/jaleco-niteroi,página certa
+pijama cirurgico vinho,110,0,,,,/pijama-cirurgico,sem posição
+jaleco psicologia feminino personalizado,110,0,,,,/jaleco-personalizado,sem posição
+pijama cirurgico pink,90,,,,,/pijama-cirurgico,sem posição
+pijama cirurgico veterinário feminino,90,0,,,,/pijama-cirurgico-feminino,sem posição
+scrub enfermagem masculino,90,0,,,,/scrub-masculino,sem posição
+jaleco farmacêutico masculino,90,0,5,4-10,/blog/jaleco-farmaceutico,/jaleco-masculino,canibalização: página não comercial
+calça pijama cirurgico feminino,90,14,16,11-20,/pijama-cirurgico-feminino,/pijama-cirurgico-feminino,página certa
+scrub masculino gabardine,90,0,,,,/scrub-masculino,sem posição
+pijama cirurgico verde bandeira,90,0,,,,/pijama-cirurgico-verde,sem posição
+dolma masculina personalizada,90,0,,,,/categoria/dolmas-masculinas,sem posição
+jaleco slim feminino,90,17,,,,/categoria/jalecos-femininos,sem posição
+pijama cirurgico fisioterapia,90,0,16,11-20,/scrub-fisioterapia,/scrub-fisioterapia,página certa
+jaleco poliéster,90,0,,,,/jaleco,sem posição
+jaleco medicina veterinaria feminino,90,0,,,,/jaleco-veterinaria,sem posição
+pijama cirurgico roxo,90,0,,,,/pijama-cirurgico,sem posição
+jaleco de botão feminino,90,,,,,/jaleco-com-botoes,sem posição
+pijama cirurgico verde militar,90,0,,,,/pijama-cirurgico-verde,sem posição
+scrub medico masculino,90,0,,,,/scrub-medico,sem posição
+modelo de pijama cirurgico feminino,90,0,,,,/pijama-cirurgico-feminino,sem posição
+pijama cirurgico curitiba,90,0,8,4-10,/cidade/jaleco-curitiba,/cidade/jaleco-curitiba,página certa
+scrub poliamida feminino,90,,,,,/scrub-feminino,sem posição
+macacão scrub feminino,90,,,,,/scrub-feminino,sem posição
+dolma jeans,90,0,,,,/categoria/dolmas,sem posição
+pijama cirurgico verde claro,90,0,,,,/pijama-cirurgico-verde,sem posição
+dolma preta feminina,90,0,,,,/categoria/dolmas-femininas,sem posição
+scrub elegante feminino,90,,8,4-10,/blog/uniforme-scrub-feminino,/scrub-feminino-elegante,canibalização: página não comercial
+scrub hospitalar feminino,90,4,15,11-20,/produto/conjunto-scrub-luxo-feminino-jaleca,/scrub-feminino,outra página ranqueia
+jaleco veterinário masculino,90,5,,,,/jaleco-masculino,sem posição
+scrub feminino verde escuro,90,,2,top 3,/produto/conjunto-scrub-feminino-jaleca-verde-bb,/scrub-feminino-verde,outra página ranqueia
+pijama cirurgico manga longa,90,0,,,,/pijama-cirurgico,falta página dedicada
+scrub algodão feminino,90,4,,,,/scrub-feminino,sem posição
+pijama cirurgico estampado,90,0,,,,/pijama-cirurgico,sem posição
+pijama cirurgico verde escuro,90,0,,,,/pijama-cirurgico-verde,sem posição
+dolma branca feminina,90,0,,,,/categoria/dolmas-femininas,sem posição
+dolma chef personalizada,90,17,,,,/categoria/dolmas,sem posição
+dolma confeitaria feminina,90,0,,,,/categoria/dolmas-femininas,sem posição
+scrub vinho feminino,90,,,,,/scrub-feminino,sem posição
+pijama cirurgico infantil,90,0,,,,/pijama-cirurgico,sem posição
+jaleco verde claro,90,0,2,top 3,/produto/conjunto-scrub-feminino-jaleca-verde-bb,/jaleco-verde,outra página ranqueia
+pijama cirurgico marrom,90,,,,,/pijama-cirurgico,sem posição
+jaleco off white feminino,90,,,,,/categoria/jalecos-femininos,sem posição
+avental jaleco feminino,90,0,,,,/categoria/jalecos-femininos,sem posição
+jaleco medicina veterinaria masculino,90,16,,,,/jaleco-masculino,sem posição
+pijama cirurgico medicina veterinária,90,0,,,,/pijama-cirurgico,falta página dedicada
+scrub malha tecnológica feminino,90,,,,,/scrub-feminino,sem posição
+jaleco pediatria masculino,90,0,,,,/jaleco-masculino,sem posição
+scrub feminino veterinária,90,14,,,,/scrub-feminino,sem posição
+pijama cirurgico perto de mim,70,,5,4-10,/cidade/jaleco-fortaleza,/pijama-cirurgico,outra página ranqueia
+onde comprar jaleco branco perto de mim,70,,5,4-10,/cidade/jaleco-sao-paulo,/jaleco-branco,outra página ranqueia
+scrub feminino com ziper,70,,,,,/scrub-feminino,sem posição
+scrub masculino poliamida,70,,,,,/scrub-masculino,sem posição
+jaleco sem manga masculino,70,,,,,/jaleco-masculino,sem posição
+pijama cirurgico hospitalar,70,,,,,/pijama-cirurgico,sem posição
+jaleco tradicional feminino,70,0,,,,/categoria/jalecos-femininos,sem posição
+scrub marsala feminino,70,,,,,/scrub-feminino,sem posição
+modelo de jaleco de enfermagem,70,0,8,4-10,/jaleco-para-enfermagem,/jaleco-para-enfermagem,página certa
+jaleco branco masculino manga longa,70,0,,,,/jaleco-manga-longa,sem posição
+jaleco radiologia bordado feminino,70,0,,,,/categoria/jalecos-femininos,sem posição
+comprar jaleco masculino,70,16,,,,/jaleco-masculino,sem posição
+scrub feminino gabardine com elastano,70,,,,,/scrub-feminino,sem posição
+pijama cirurgico feminino personalizado,70,0,,,,/pijama-cirurgico-feminino,sem posição
+pijama cirurgico malha,70,,,,,/pijama-cirurgico,sem posição
+jaleco farmaceutico feminino bordado,70,0,,,,/categoria/jalecos-femininos,sem posição
+jaleco feminino perto de mim,70,,15,11-20,/cidade/jaleco-campina-grande,/categoria/jalecos-femininos,outra página ranqueia
+scrub cirurgico masculino,70,0,,,,/scrub-masculino,sem posição
+jaleco bordado tecnico de enfermagem,70,0,,,,/jaleco-tecnico-enfermagem,sem posição
+jaleco personalizado curitiba,70,5,,,,/cidade/jaleco-curitiba,sem posição
+scrub fisioterapia feminino,70,,,,,/scrub-feminino,sem posição
+jaleco veterinária personalizado,70,0,,,,/jaleco-veterinaria,sem posição
+pijama cirurgico feminino acinturado,70,0,,,,/pijama-cirurgico-feminino,sem posição
+pijama cirurgico azul bic,70,,,,,/pijama-cirurgico-azul,sem posição
+pijama cirurgico bege,70,,,,,/pijama-cirurgico,sem posição
+scrub dry fit feminino,70,0,,,,/scrub-feminino,sem posição
+jaleco alfaiataria masculino,70,,,,,/jaleco-masculino,sem posição
+dolma azul marinho,70,,,,,/categoria/dolmas,sem posição
+jaleco masculino algodão,70,16,,,,/jaleco-masculino,sem posição
+pijama cirurgico brim,70,0,,,,/pijama-cirurgico,sem posição
+jaleco microfibra feminino,70,0,,,,/categoria/jalecos-femininos,sem posição
+bata scrub feminino,70,0,,,,/scrub-feminino,sem posição
+pijama cirurgico malha fria,70,,,,,/pijama-cirurgico,falta página dedicada
+pijama cirurgico tecido tecnologico,70,,,,,/pijama-cirurgico,falta página dedicada
+scrub pediatria feminino,70,,,,,/scrub-feminino,sem posição
+bordado jaleco medicina veterinária,70,,,,,/jaleco-veterinaria,sem posição
+jaleco premium feminino,70,,11,11-20,/jaleco-premium,/jaleco-premium,página certa
+pijama cirurgico fortaleza,70,0,5,4-10,/cidade/jaleco-fortaleza,/cidade/jaleco-fortaleza,página certa
+pijama cirurgico odonto,70,0,,,,/pijama-cirurgico,sem posição
+pijama cirurgico oxford,70,0,,,,/pijama-cirurgico,sem posição
+scrub masculino gola redonda,70,,,,,/scrub-masculino,sem posição
+jaleco feminino gabardine premium,70,,,,,/jaleco-premium,sem posição
+jaleco nutricionista feminino,70,0,4,4-10,/jaleco-nutricionista,/jaleco-nutricionista,página certa
+jaleco branco feminino manga curta,70,0,,,,/jaleco-feminino-manga-curta,sem posição
+scrub odontologia feminino,70,,13,11-20,/scrub-odontologia,/scrub-feminino,outra página ranqueia
+jaleco feminino manga bufante,70,0,,,,/categoria/jalecos-femininos,sem posição
+pijama cirurgico masculino preto,70,0,,,,/pijama-cirurgico-preto,sem posição
+jaleco feminino botao,70,,,,,/jaleco-com-botoes,sem posição
+jaleco bordado medicina veterinaria,70,0,,,,/jaleco-veterinaria,sem posição
+scrub masculino algodao,70,,,,,/scrub-masculino,sem posição
+conjunto scrub masculino,70,,,,,/conjunto-scrub,sem posição
+scrub veterinário feminino,70,,5,4-10,/scrub-veterinaria,/scrub-feminino,outra página ranqueia
+jaleco infantil masculino,70,0,,,,/jaleco-infantil,sem posição
+pijama cirurgico jogger,70,17,,,,/pijama-cirurgico,sem posição
+pijama cirurgico masculino personalizado,70,0,,,,/pijama-cirurgico-masculino,sem posição
+scrub masculino personalizado,70,53,,,,/scrub-masculino,sem posição
+jaleco biomedicina personalizado,70,47,,,,/jaleco-personalizado,sem posição
+pijama cirurgico masculino verde,70,0,,,,/pijama-cirurgico-verde,sem posição
+pijama cirurgico azul celeste,70,,,,,/pijama-cirurgico-azul,sem posição
+scrub cinza feminino,70,,,,,/scrub-feminino,sem posição
+dolma bordado,70,,,,,/categoria/dolmas,sem posição
+pijama cirurgico laranja,70,14,,,,/pijama-cirurgico,sem posição
+dolma confeitaria rosa,70,,,,,/categoria/dolmas,sem posição
+pijama cirurgico masculino veterinária,70,14,,,,/pijama-cirurgico-masculino,sem posição
+jaleco masculino azul,70,0,,,,/jaleco-masculino,sem posição
+jaleco professora educação infantil personalizado,70,0,,,,/jaleco-infantil-personalizado,sem posição
+camisa scrub masculino,70,,,,,/scrub-masculino,sem posição
+pijama cirurgico two way,70,,,,,/pijama-cirurgico,falta página dedicada
+jaleco nutrição masculino,70,0,,,,/jaleco-masculino,sem posição
+jaleco branco enfermagem,70,0,,,,/jaleco-branco-enfermagem,sem posição
+jaleco bordado com nome enfermagem,70,0,7,4-10,/blog/jaleco-com-nome-bordado,/jaleco-para-enfermagem,canibalização: página não comercial
+pijama cirurgico feminino rosa,70,16,,,,/pijama-cirurgico-rosa,sem posição
+jaleco cavado feminino,70,0,,,,/categoria/jalecos-femininos,sem posição
+jaleco feminino simples,50,0,,,,/categoria/jalecos-femininos,sem posição
+jaleco masculino tecnico de enfermagem,50,13,,,,/jaleco-tecnico-enfermagem,sem posição
+jaleco feminino laboratório,50,14,3,top 3,/jaleco-para-laboratorio,/jaleco-laboratorio,outra página ranqueia
+uniforme dolma,50,47,,,,/categoria/dolmas,sem posição
+scrub feminino de malha,50,,,,,/scrub-feminino,sem posição
+jaleco de algodão para laboratório feminino,50,0,11,11-20,/jaleco-biomedica,/jaleco-laboratorio,outra página ranqueia
+onde comprar pijama cirurgico,50,53,,,,/pijama-cirurgico,falta página dedicada
+pijama cirurgico pediatria,50,0,16,11-20,/scrub-pediatria,/scrub-pediatria,página certa
+jaleco marsala feminino,50,10,,,,/categoria/jalecos-femininos,sem posição
+pijama cirurgico feminino estampado,50,0,,,,/pijama-cirurgico-feminino,sem posição
+pijama scrub masculino,50,,,,,/scrub-masculino,sem posição
+jaleco bordado masculino,50,0,,,,/jaleco-masculino,sem posição
+jaleco fonoaudiologia personalizado,50,,,,,/jaleco-personalizado,sem posição
+scrub fisioterapia masculino,50,,,,,/scrub-masculino,sem posição
+scrub feminino infantil,50,,15,11-20,/scrub-pediatria,/scrub-feminino,outra página ranqueia
+jaleco nutricionista masculino,50,0,,,,/jaleco-masculino,sem posição
+pijama cirurgico med vet,50,,,,,/pijama-cirurgico,falta página dedicada
+jaleco nutrição feminino bordado,50,,7,4-10,/jaleco-nutricionista,/categoria/jalecos-femininos,outra página ranqueia
+dolma plus size,50,10,,,,/categoria/dolmas,sem posição
+kit dolma chef feminina,50,,,,,/dolma-chef-feminina,sem posição
+pijama cirurgico 100 algodao,50,0,,,,/pijama-cirurgico,falta página dedicada
+scrub feminino azul royal,50,,,,,/scrub-feminino,sem posição
+jaleco branco gabardine,50,47,,,,/jaleco-branco,sem posição
+jaleco branco gola padre,50,14,,,,/jaleco-gola-padre,sem posição
+conjunto pijama cirurgico feminino,50,0,,,,/pijama-cirurgico-feminino,sem posição
+scrub social feminino,50,,,,,/scrub-feminino,sem posição
+scrub masculino azul claro,50,,15,11-20,/scrub-masculino-azul,/scrub-masculino-azul,página certa
+scrub masculino fisioterapia,50,,,,,/scrub-masculino,sem posição
+uniforme pijama cirurgico,50,,,,,/pijama-cirurgico,sem posição
+jaleco feminino cinza,50,0,,,,/jaleco-cinza,sem posição
+jaleco bege masculino,50,51,,,,/jaleco-bege,sem posição
+jaleco branco algodão,50,,,,,/jaleco-branco,sem posição
+jaleco jaqueta,50,,,,,/jaleco,sem posição
+jaleco feminino curitiba,50,0,,,,/cidade/jaleco-curitiba,sem posição
+pijama cirurgico masculino branco,50,0,,,,/pijama-cirurgico-masculino,sem posição
+jaleco scrub feminino,50,,6,4-10,/categoria/conjuntos,/scrub-feminino,outra página ranqueia
+jaleco feminino acinturado plus size,50,0,,,,/jaleco-plus-size,sem posição
+jaleco feminino nail designer,50,0,12,11-20,/jaleco-manicure,/jaleco-nail-designer,outra página ranqueia
+jaleco branco com ziper,50,,,,,/jaleco-branco,sem posição
+dolma marrom,50,,,,,/categoria/dolmas,sem posição
+jaleco fisioterapia personalizado,50,0,8,4-10,/jaleco-fisioterapeuta,/jaleco-fisioterapia,outra página ranqueia
+modelos de jaleco feminino enfermagem,50,0,11,11-20,/jaleco-para-enfermagem,/jaleco-enfermagem-feminino,outra página ranqueia
+jaleco feminino personalizado biomedicina,50,,,,,/jaleco-personalizado,sem posição
+jaleco estetica bordado,50,0,,,,/jaleco,falta página dedicada
+roupa scrub feminino,50,,,,,/scrub-feminino,sem posição
+jaleco hospitalar feminino,50,13,5,4-10,/categoria/jalecos-femininos,/categoria/jalecos-femininos,página certa
+blusa scrub feminino estampado,50,,,,,/scrub-feminino-estampado,sem posição
+jaleco profissional feminino,50,54,,,,/categoria/jalecos-femininos,sem posição
+dolma branca masculina,50,50,,,,/categoria/dolmas-masculinas,sem posição
+scrub feminino roxo,50,,,,,/scrub-feminino,sem posição
+pijama cirurgico feminino verde bandeira,50,,,,,/pijama-cirurgico-verde,sem posição
+jaleco branco oxford,50,53,,,,/jaleco-branco,sem posição
+jaleco preto e branco,50,,7,4-10,/blog/cores-jaleco-significado,/jaleco-preto,canibalização: página não comercial
+scrub masculino plus size,50,,,,,/scrub-masculino,sem posição
+jaleco masculino laboratório,50,2,,,,/jaleco-masculino,sem posição
+jaleco roxo feminino,50,16,,,,/categoria/jalecos-femininos,sem posição
+pijama cirurgico masculino azul marinho,50,14,,,,/pijama-cirurgico-azul,sem posição
+jaleco verde masculino,50,0,,,,/jaleco-verde,sem posição
+jaleco fisioterapia masculino bordado,50,50,,,,/jaleco-masculino,sem posição
+jaleco bordô feminino,50,8,,,,/jaleco-bordo,sem posição
+scrub masculino azul,50,,,,,/scrub-masculino-azul,sem posição
+jaleco manicure personalizado,50,0,,,,/jaleco-manicure,sem posição
+jaleco masculino plus size,50,,,,,/jaleco-plus-size,sem posição
+pijama cirurgico enfermagem,50,0,17,11-20,/blog/pijama-cirurgico-feminino-guia,/pijama-cirurgico,canibalização: página não comercial
+pijama cirurgico feminino algodao,50,0,,,,/pijama-cirurgico-feminino,sem posição
+jaleco feminino barato,50,0,,,,/categoria/jalecos-femininos,sem posição
+pijama cirurgico preto feminino,50,5,,,,/pijama-cirurgico-preto,sem posição
+jaleco gabardine personalizado,50,,,,,/jaleco-em-gabardine,sem posição
+scrub feminino estampado infantil,50,,11,11-20,/scrub-pediatria,/scrub-feminino-estampado,outra página ranqueia
+dolma de algodão,50,,,,,/categoria/dolmas,sem posição
+jaleco branco simples,50,16,,,,/jaleco-branco,sem posição
+pijama cirurgico por perto,50,,13,11-20,/uniforme/salvador,/uniforme/salvador,página certa
+jaleco feminino manicure,50,0,,,,/jaleco-manicure,sem posição
+pijama cirurgico goiania,50,0,,,,/cidade/jaleco-goiania,sem posição
+scrub feminino bordo,50,2,,,,/scrub-feminino,sem posição
+jaleco tipo blazer,50,,,,,/jaleco-blazer,sem posição
+pijama cirurgico cor marsala,50,,,,,/pijama-cirurgico,falta página dedicada
+pijama cirurgico feminino azul claro,50,5,,,,/pijama-cirurgico-azul,sem posição
+dolma verde,50,53,15,11-20,/produto/conjunto-dolma-cozinheiro-feminino-jaleca-verde-militar,/categoria/dolmas,outra página ranqueia
+modelo de scrub feminino elegante,50,,,,,/scrub-feminino-elegante,sem posição
+conjunto pijama cirurgico,50,51,11,11-20,/scrub-medico,/scrub-medico,página certa
+jaleco branco personalizado,50,17,,,,/jaleco-branco,sem posição
+jaleco branco com ziper dourado,50,,,,,/jaleco-branco,sem posição
+jaleco masculino com nome bordado,50,,,,,/jaleco-masculino,sem posição
+jaleco premium masculino,50,,,,,/jaleco-premium,sem posição
+dolma chef masculino,50,11,,,,/categoria/dolmas-masculinas,sem posição
+jaleco odontopediatria masculino,50,,,,,/jaleco-masculino,sem posição
+jaleco branco plus size,50,7,,,,/jaleco-plus-size,sem posição
+conjunto jaleco e calça feminino,50,0,10,4-10,/conjunto-para-clinica,/categoria/jalecos-femininos,outra página ranqueia
+dolma rosa,50,4,,,,/categoria/dolmas,sem posição
+dolma garçom,50,,,,,/categoria/dolmas,sem posição
+dolma feminina de algodão,50,,,,,/categoria/dolmas-femininas,sem posição
+scrub vinho masculino,50,,,,,/scrub-masculino,sem posição
+scrub masculino bordado,50,,13,11-20,/produto/conjunto-scrub-masculino-jaleca,/scrub-masculino,outra página ranqueia
+pijama cirurgico marsala,50,0,,,,/pijama-cirurgico,sem posição
+quanto custa um jaleco de enfermagem,50,0,,,,/jaleco-para-enfermagem,sem posição
+jaleco branco sem manga,50,0,,,,/jaleco-branco,sem posição
+scrub masculino tecido tecnologico,50,,,,,/scrub-masculino,sem posição
+jaleco masculino curto,50,53,4,4-10,/produto/jaleco-slim-moratty-masculino-jaleca,/jaleco-curto,outra página ranqueia
+jaleco manga 3 4 feminino,50,0,,,,/categoria/jalecos-femininos,sem posição
+pijama cirurgico gola padre,50,14,,,,/pijama-cirurgico,falta página dedicada
+jaleco feminino manga curta personalizado,50,0,12,11-20,/produto/jaleco-slim-tradicional-manga-curta-feminino-jaleca,/jaleco-feminino-manga-curta,outra página ranqueia
+pijama cirurgico microfibra,50,45,,,,/pijama-cirurgico,sem posição
+jaleco vinho feminino,50,10,12,11-20,/produto/conjunto-scrub-feminino-jaleca-vinho,/jaleco-vinho,outra página ranqueia
+jaleco slim masculino,50,0,,,,/jaleco-masculino,sem posição
+jaleco limpeza feminino,50,,,,,/categoria/jalecos-femininos,sem posição
+pijama cirurgico dry fit,40,14,,,,/pijama-cirurgico,falta página dedicada
+jaleco branco laboratorio,40,,2,top 3,/jaleco-para-laboratorio,/jaleco-branco,outra página ranqueia
+jaleco dentista feminino personalizado,40,0,6,4-10,/jaleco-odontologia,/jaleco-dentista-feminino,outra página ranqueia
+pijama cirurgico masculino gabardine,40,,,,,/pijama-cirurgico-masculino,sem posição
+scrub feminino fortaleza,40,,,,,/cidade/jaleco-fortaleza,sem posição
+jaleco branco masculino manga curta,40,51,,,,/jaleco-manga-curta,sem posição
+modelo de jaleco feminino manga curta,40,0,,,,/jaleco-feminino-manga-curta,sem posição
+jaleco azul claro masculino,40,51,,,,/jaleco-azul-claro,sem posição
+jaleco ponto branco,40,,,,,/jaleco-branco,sem posição
+jaleco branco manga comprida,40,,,,,/jaleco-branco,sem posição
+pijama cirurgico feminino azul,40,10,,,,/pijama-cirurgico-azul,sem posição
+scrub masculino gola polo,40,,,,,/scrub-masculino,sem posição
+scrub feminino goiânia,40,,2,top 3,/uniforme/goiania,/cidade/jaleco-goiania,outra página ranqueia
+preço de jaleco branco feminino,40,13,,,,/jaleco-feminino-branco,sem posição
+cores de jaleco feminino,40,53,3,top 3,/blog/cores-jaleco-significado,/categoria/jalecos-femininos,canibalização: página não comercial
+scrub feminino gola padre,40,,,,,/scrub-feminino,sem posição
+bordado de enfermagem no jaleco,40,,,,,/jaleco-para-enfermagem,sem posição
+scrub feminino estética,40,0,5,4-10,/categoria/conjuntos,/scrub-estetica,outra página ranqueia
+scrub masculino cinza,40,,,,,/scrub-masculino,sem posição
+pijama cirurgico grafite,40,,,,,/pijama-cirurgico,sem posição
+jaleco masculino branco laboratório,40,,12,11-20,/jaleco-para-laboratorio,/jaleco-branco,outra página ranqueia
+jaleco médico personalizado,40,54,18,11-20,/jaleco-personalizado,/jaleco-medico,outra página ranqueia
+pijama cirurgico azul bebe,40,,,,,/pijama-cirurgico-azul,sem posição
+jaleco de cozinheiro feminino,40,17,,,,/categoria/jalecos-femininos,sem posição
+uniforme clinica veterinaria,40,47,,,,/uniforme-clinica,sem posição
+jaleco feminino odontopediatria,40,47,,,,/categoria/jalecos-femininos,sem posição
+jaleco masculino gola padre com zíper,40,0,,,,/jaleco-gola-padre,sem posição
+scrub masculino dry fit,40,0,,,,/scrub-masculino,sem posição
+jaleco laboratorio feminino,40,14,,,,/jaleco-laboratorio,sem posição
+pijama cirurgico feminino malha fria,40,,,,,/pijama-cirurgico-feminino,sem posição
+pijama cirurgico feminino verde escuro,40,,,,,/pijama-cirurgico-verde,sem posição
+dolma manga longa,40,,,,,/categoria/dolmas,sem posição
+jaleco gola blazer feminino,40,47,,,,/jaleco-blazer,sem posição
+scrub feminino lilas,40,,,,,/scrub-feminino,sem posição
+pijama cirurgico manaus,40,48,5,4-10,/cidade/jaleco-manaus,/cidade/jaleco-manaus,página certa
+scrub feminino calca flare,40,,,,,/scrub-feminino,sem posição
+jaleco preto feminino manga curta,40,0,,,,/jaleco-feminino-manga-curta,sem posição
+scrub algodão masculino,40,,,,,/scrub-masculino,sem posição
+jaleco masculino gabardine premium,40,,,,,/jaleco-premium,sem posição
+pijama cirurgico vermelho,40,7,,,,/pijama-cirurgico,sem posição
+jaleco manga comprida feminino,40,,,,,/categoria/jalecos-femininos,sem posição
+scrub masculino estampado,40,,,,,/scrub-masculino,sem posição
+jaleco azul claro feminino,40,48,,,,/jaleco-azul-claro,sem posição
+jaleco microfibra masculino,40,,,,,/jaleco-masculino,sem posição
+jaleco gabardine com elastano feminino,40,10,,,,/jaleco-com-elastano,sem posição
+jaleco feminino pp,40,45,7,4-10,/categoria/jalecos-femininos,/categoria/jalecos-femininos,página certa
+jaleco gabardine feminino bordado,40,53,,,,/jaleco-em-gabardine,sem posição
+scrub marrom masculino,40,,,,,/scrub-masculino,sem posição
+uniforme jaleco feminino,40,,5,4-10,/categoria/jalecos-femininos,/categoria/jalecos-femininos,página certa
+jaleco de lese feminino,40,0,1,top 3,/produto/jaleco-ja-laise-feminino-jaleca,/categoria/jalecos-femininos,outra página ranqueia
+pijama cirurgico azul escuro,40,14,,,,/pijama-cirurgico-azul,sem posição
+dolma feminina estampada,40,51,,,,/categoria/dolmas-femininas,sem posição
+jaleco de algodão para laboratório masculino,40,0,,,,/jaleco-masculino,sem posição
+jaleco feminino personalizado infantil,40,,,,,/jaleco-infantil-personalizado,sem posição
+jaleco cozinha feminino,40,53,9,4-10,/produto/jaleco-ja-laise-feminino-jaleca,/categoria/jalecos-femininos,outra página ranqueia
+jaleco social feminino,40,51,,,,/categoria/jalecos-femininos,sem posição
+jaleco bordado estetica e cosmetica,40,,7,4-10,/blog/jaleco-para-esteticista-guia,/jaleco,canibalização: página não comercial
+scrub bege feminino,40,,,,,/scrub-feminino,sem posição
+scrub feminino psicologia,40,,3,top 3,/scrub-psicologia,/scrub-feminino,outra página ranqueia
+jaleco feminino goiania,40,5,2,top 3,/cidade/jaleco-goiania,/cidade/jaleco-goiania,página certa
+jaleco de educação física feminino,40,,,,,/categoria/jalecos-femininos,sem posição
+pijama cirurgico fortaleza centro,40,,4,4-10,/cidade/jaleco-fortaleza,/cidade/jaleco-fortaleza,página certa
+jaleco sem manga personalizado,40,,,,,/jaleco-personalizado,sem posição
+scrub masculino elastano,40,,12,11-20,/produto/conjunto-scrub-masculino-jaleca,/scrub-masculino,outra página ranqueia
+pijama cirurgico rosa bebe,40,51,,,,/pijama-cirurgico-rosa,sem posição
+jaleco regata feminino acinturado,40,0,,,,/jaleco-feminino-acinturado,sem posição
+pijama cirurgico feminino verde agua,40,14,4,4-10,/produto/conjunto-scrub-feminino-jaleca-verde-musgo,/pijama-cirurgico-verde,outra página ranqueia
+jaleco feminino chique e elegante,40,,,,,/jaleco-elegante,sem posição
+dolma vermelha,40,,,,,/categoria/dolmas,sem posição
+pijama cirurgico feminino bordado,40,17,15,11-20,/produto/conjunto-scrub-luxo-feminino-jaleca,/pijama-cirurgico-feminino,outra página ranqueia
+jaleco fonoaudiologia masculino,40,,7,4-10,/jaleco-fonoaudiologia,/jaleco-masculino,outra página ranqueia
+jaleco medicina personalizado,40,,,,,/jaleco-personalizado,sem posição
+pijama cirurgico lilas,40,0,,,,/pijama-cirurgico,sem posição
+jaleco tradicional masculino,40,,,,,/jaleco-masculino,sem posição
+jaleco feminino manga princesa,40,0,,,,/categoria/jalecos-femininos,sem posição
+pijama cirurgico cavalo,40,,,,,/pijama-cirurgico,sem posição
+dolma de confeiteiro feminino,40,14,,,,/categoria/dolmas-femininas,sem posição
+scrub masculino malha tecnologica,40,,,,,/scrub-masculino,sem posição
+blusa pijama cirurgico feminino,40,,10,4-10,/pijama-cirurgico-feminino,/pijama-cirurgico-feminino,página certa
+dolma manga curta masculina,40,53,,,,/categoria/dolmas-masculinas,sem posição
+scrub feminino manaus,40,,,,,/cidade/jaleco-manaus,sem posição
+jaleco masculino moderno,40,50,12,11-20,/produto/jaleco-slim-recortes-masculino-jaleca-preto,/jaleco-masculino,outra página ranqueia
+blusa scrub masculino,40,,,,,/scrub-masculino,sem posição
+jaleco jeans feminino,40,17,18,11-20,/categoria/jalecos-femininos,/categoria/jalecos-femininos,página certa
+loja que vende pijama cirurgico,40,,,,,/pijama-cirurgico,falta página dedicada
+pijama cirurgico elastano,40,,,,,/pijama-cirurgico,sem posição
+jaleco branco feminino personalizado,40,0,,,,/jaleco-feminino-branco,sem posição
+jaleco branco masculino personalizado,40,,,,,/jaleco-branco,sem posição
+dolma chef preta,30,14,,,,/categoria/dolmas,sem posição
+pijama cirurgico masculino azul,30,1,,,,/pijama-cirurgico-azul,sem posição
+pijama cirurgico salvador,30,51,5,4-10,/cidade/jaleco-lauro-de-freitas,/cidade/jaleco-salvador,outra página ranqueia
+scrub feminino promoção,30,,,,,/scrub-feminino,sem posição
+uniforme dolma marinha,30,,,,,/categoria/dolmas,sem posição
+pijama cirurgico feminino elastano,30,,,,,/pijama-cirurgico-feminino,sem posição
+camisa pijama cirurgico,30,,,,,/pijama-cirurgico,sem posição
+dolma preta manga curta,30,,,,,/categoria/dolmas,sem posição
+dolma cinza,30,,,,,/categoria/dolmas,sem posição
+scrub feminino azul marinho gabardine,30,,,,,/scrub-feminino-azul-marinho,sem posição
+scrub feminino vermelho,30,,,,,/scrub-feminino,sem posição
+jaleco longo masculino,30,,,,,/jaleco-longo,sem posição
+pijama cirurgico feminino azul royal,30,0,,,,/pijama-cirurgico-azul,sem posição
+jaleco feminino verde claro,30,,12,11-20,/produto/conjunto-scrub-feminino-jaleca-verde-bb,/jaleco-verde,outra página ranqueia
+scrub feminino manga princesa,30,,,,,/scrub-feminino,sem posição
+jaleco psicologia personalizado,30,45,,,,/jaleco-personalizado,sem posição
+jaleco branco com dourado,30,53,,,,/jaleco-branco,sem posição
+conjunto scrub feminino plus size,30,,,,,/scrub-feminino-plus-size,sem posição
+scrub hospitalar masculino,30,,,,,/scrub-masculino,sem posição
+dolma confeitaria masculino,30,42,,,,/categoria/dolmas-masculinas,sem posição
+jaleco branco feminino simples,30,,,,,/jaleco-feminino-branco,sem posição
+pijama cirurgico brim leve,30,,,,,/pijama-cirurgico,falta página dedicada
+dolma algodao,30,,,,,/categoria/dolmas,sem posição
+kit scrub feminino,30,,,,,/scrub-feminino,sem posição
+melhor tecido para jaleco branco,30,,16,11-20,/glossario-tecidos,/jaleco-branco,outra página ranqueia
+scrub feminino barato,30,0,3,top 3,/blog/onde-comprar-scrub-feminino,/scrub-feminino,canibalização: página não comercial
+pijama cirurgico verde tiffany,30,,,,,/pijama-cirurgico-verde,sem posição
+pijama cirurgico feminino elegante,30,,,,,/pijama-cirurgico-feminino,sem posição
+pijama cirurgico cinza chumbo,30,45,,,,/pijama-cirurgico,falta página dedicada
+jaleco profissional masculino,30,,14,11-20,/jaleco-masculino,/jaleco-masculino,página certa
+scrub feminino biomedicina,30,,,,,/scrub-feminino,sem posição
+scrub feminino rosa bebe,30,,,,,/scrub-feminino-rosa,sem posição
+dolma laranja,30,,,,,/categoria/dolmas,sem posição
+jaleco com pulso masculino,30,,,,,/jaleco-masculino,sem posição
+pijama cirurgico feminino enfermagem,30,0,16,11-20,/blog/pijama-cirurgico-feminino-guia,/pijama-cirurgico-feminino,canibalização: página não comercial
+jaleco hospitalar masculino,30,,,,,/jaleco-masculino,sem posição
+dolma curitiba,30,45,,,,/cidade/jaleco-curitiba,sem posição
+loja que vende jaleco branco,30,,,,,/jaleco-branco,sem posição
+scrub feminino branco gabardine,30,,,,,/scrub-feminino-branco,sem posição
+jaleco branco biomedicina,30,,,,,/jaleco-branco,sem posição
+scrub masculino com ziper,30,,,,,/scrub-masculino,sem posição
+jaleco feminino lilas,30,0,,,,/jaleco-lilas,sem posição
+scrub polo masculino,30,,,,,/scrub-masculino,sem posição
+jaleco feminino escolar,30,,,,,/jaleco-escolar,sem posição
+cores de jaleco masculino,30,48,3,top 3,/blog/cores-jaleco-significado,/jaleco-masculino,canibalização: página não comercial
+jaleco feminino preto com ziper,30,,5,4-10,/jaleco-com-ziper,/jaleco-preto-feminino,outra página ranqueia
+jaleco terapia ocupacional masculino,30,,8,4-10,/jaleco-terapia-ocupacional,/jaleco-terapia-ocupacional,página certa
+pijama cirurgico uberlandia,30,,,,,/cidade/jaleco-uberlandia,sem posição
+scrub veterinária masculino,30,,,,,/scrub-masculino,sem posição
+onde vende pijama cirurgico perto de mim,30,,4,4-10,/cidade/jaleco-fortaleza,/pijama-cirurgico,outra página ranqueia
+jaleco massoterapia masculino,30,,4,4-10,/jaleco-massoterapia,/jaleco-masculino,outra página ranqueia
+jaleco feminino acinturado personalizado,30,0,,,,/jaleco-feminino-acinturado,sem posição
+jaleco feminino personalizado fisioterapia,30,51,13,11-20,/jaleco-personalizado,/jaleco-fisioterapia,outra página ranqueia
+jaleco feminino estampa infantil,30,,,,,/jaleco-infantil,sem posição
+jaleco branco manga longa 100 algodão,30,,,,,/jaleco-manga-longa,sem posição
+melhor tecido para scrub feminino,30,,,,,/scrub-feminino,sem posição
+jaleco enfermagem feminino acinturado,30,,,,,/jaleco-enfermagem-feminino,sem posição
+jaleco branco 100 algodão,30,,,,,/jaleco-branco,sem posição
+scrub feminino polo,30,,15,11-20,/produto/conjunto-scrub-feminino-estampado-jaleca,/scrub-feminino,outra página ranqueia
+scrub masculino odontologia,30,,,,,/scrub-masculino,sem posição
+scrub feminino tecido fresco,30,,3,top 3,/blog/uniforme-scrub-feminino,/scrub-feminino,canibalização: página não comercial
+pijama cirurgico masculino cinza,30,,,,,/pijama-cirurgico-masculino,sem posição
+jaleco feminino podologia,30,14,11,11-20,/blog/jaleco-podologa-atendimento-sentado,/categoria/jalecos-femininos,canibalização: página não comercial
+jaleco enfermagem masculino personalizado,30,0,16,11-20,/jaleco-personalizado,/jaleco-masculino,outra página ranqueia
+scrub manga longa masculino,30,,,,,/scrub-masculino,sem posição
+scrub malha tecnológica masculino,30,,,,,/scrub-masculino,sem posição
+jaleco branco acinturado,30,51,,,,/jaleco-branco,sem posição
+jaleco feminino que nao amassa,30,,,,,/categoria/jalecos-femininos,sem posição
+jaleco bordado com nome técnico de enfermagem,30,,,,,/jaleco-tecnico-enfermagem,sem posição
+jaleco feminino para salão de beleza,30,0,,,,/categoria/jalecos-femininos,sem posição
+jaleco branco comprar,30,53,14,11-20,/jaleco-branco,/jaleco-branco,página certa
+pijama cirurgico masculino por perto,30,,,,,/pijama-cirurgico-masculino,sem posição
+scrub feminino pp,30,,6,4-10,/scrub-feminino,/scrub-feminino,página certa
+scrub bordo masculino,30,,,,,/scrub-masculino,sem posição
+scrub feminino medicina,30,,,,,/scrub-feminino,sem posição
+jaleco nutricionista personalizado,30,,,,,/jaleco-nutricionista,sem posição
+onde vende pijama cirurgico,30,,,,,/pijama-cirurgico,falta página dedicada
+jaleco amarelo feminino,30,,6,4-10,/scrub-feminino-moderno,/jaleco-amarelo,outra página ranqueia
+jaleco feminino gola padre acinturado,30,0,,,,/jaleco-gola-padre,sem posição
+dolma chef infantil,30,53,,,,/categoria/dolmas,sem posição
+jaleco branco elegante,30,,,,,/jaleco-branco,sem posição
+pijama cirurgico maringa,30,,,,,/cidade/jaleco-maringa,sem posição
+scrub feminino acinturado branco,30,,,,,/scrub-feminino-branco,sem posição
+jaleco jaqueta masculino,30,,,,,/jaleco-masculino,sem posição
+pijama cirurgico elegante,30,,,,,/pijama-cirurgico,sem posição
+pijama cirurgico feminino medicina veterinaria,30,,16,11-20,/scrub-veterinaria,/pijama-cirurgico-feminino,outra página ranqueia
+dolma infantil menino,30,,,,,/categoria/dolmas,sem posição
+jaleco masculino blazer,30,,,,,/jaleco-blazer,sem posição
+jaleco preto feminino personalizado,30,,,,,/jaleco-preto-feminino,sem posição
+pijama cirurgico vet,30,,,,,/pijama-cirurgico,sem posição
+scrub feminino verde oliva,30,,,,,/scrub-feminino-verde,sem posição
+dolma com ziper,30,,,,,/categoria/dolmas,sem posição
+jaleco de linho feminino,30,,,,,/categoria/jalecos-femininos,sem posição
+pijama cirurgico unissex,30,48,,,,/pijama-cirurgico,sem posição
+pijama cirurgico masculino plus size,30,,,,,/pijama-cirurgico-masculino,sem posição
+jaleco cabeleireiro personalizado,30,0,,,,/jaleco-cabeleireiro,sem posição
+jaleco branco com bordado dourado,30,,,,,/jaleco-branco,sem posição
+dolma verde oliva,30,,,,,/categoria/dolmas,sem posição
+jaleco medicina feminino personalizado,30,,,,,/jaleco-personalizado,sem posição
+jaleco cirurgico masculino,30,,,,,/jaleco-masculino,sem posição
+jaleco feminino manga longa gabardine,30,53,,,,/jaleco-manga-longa,sem posição
+scrub verde agua feminino,30,,,,,/scrub-feminino-verde,sem posição
+jaleco masculino marrom,30,,,,,/jaleco-masculino,sem posição
+jaleco vermelho feminino,30,8,,,,/categoria/jalecos-femininos,sem posição
+scrub two way feminino,30,,,,,/scrub-feminino,sem posição
+dolma estampada,30,51,,,,/categoria/dolmas,sem posição
+jaleco feminino tecido gabardine,30,51,,,,/jaleco-em-gabardine,sem posição
+jaleco asb feminino,30,,11,11-20,/categoria/jalecos-femininos,/categoria/jalecos-femininos,página certa
+dolma jeans masculina,30,5,,,,/categoria/dolmas-masculinas,sem posição
+scrub feminino plus size com elastano,30,,,,,/scrub-feminino-plus-size,sem posição
+pijama cirurgico de bichinho,30,53,,,,/pijama-cirurgico,sem posição
+scrub marsala masculino,30,,,,,/scrub-masculino,sem posição
+roupa scrub masculino,30,,,,,/scrub-masculino,sem posição
+jaleco longo feminino,30,51,,,,/jaleco-longo,sem posição
+jaleco estampado masculino,30,,,,,/jaleco-estampado,sem posição
+pijama cirurgico gabardine com elastano,30,,,,,/pijama-cirurgico,falta página dedicada
+scrub feminino luxo,30,,9,4-10,/uniforme/sao-paulo,/scrub-feminino,outra página ranqueia
+jaleco feminino manga curta bordado,30,0,9,4-10,/produto/jaleco-slim-tradicional-manga-curta-feminino-jaleca,/jaleco-feminino-manga-curta,outra página ranqueia
+pijama cirurgico feminino marsala,30,,,,,/pijama-cirurgico-feminino,sem posição
+dolma branca garçom,30,,,,,/categoria/dolmas,sem posição
+jaleco professor masculino manga curta,30,,3,top 3,/jalecos-para-professores,/jaleco-manga-curta,outra página ranqueia
+jaleco feminino ziper dourado,30,,,,,/jaleco-com-ziper,sem posição
+dolma azul,30,,,,,/categoria/dolmas,sem posição
+pijama cirurgico azul turquesa,30,,,,,/pijama-cirurgico-azul,sem posição
+pijama cirurgico feminino cinza,30,,,,,/pijama-cirurgico-feminino,sem posição
+jaleco feminino cuidador de idosos,30,17,,,,/categoria/jalecos-femininos,sem posição
+jaleco feminino estiloso,30,,7,4-10,/categoria/jalecos-femininos,/jaleco-estiloso,outra página ranqueia
+tecidos para dolma,30,,11,11-20,/blog/como-escolher-a-dolma-certa-para-personal-chef-e-alta-gastronomia,/categoria/dolmas,canibalização: página não comercial
+onde encontrar jaleco branco,30,,,,,/jaleco-branco,sem posição
+dolma 100 algodão,30,,,,,/categoria/dolmas,sem posição
+onde vende jaleco branco,30,0,,,,/jaleco-branco,sem posição
+dolma confeitaria personalizada,30,0,,,,/categoria/dolmas,sem posição
+jaleco guarda pó masculino,30,,,,,/jaleco-masculino,sem posição
+jaleco branco para laboratório,30,,,,,/jaleco-branco,sem posição
+jaleco laranja feminino,30,45,,,,/categoria/jalecos-femininos,sem posição
+scrub masculino pediatria,30,,,,,/scrub-masculino,sem posição
+dolma chef jeans,30,45,,,,/categoria/dolmas,sem posição
+jaleco de chef de cozinha feminino,30,17,,,,/categoria/jalecos-femininos,sem posição
+pijama cirurgico masculino vinho,30,,,,,/pijama-cirurgico-masculino,sem posição
+jaleco masculino branco medicina,30,,,,,/jaleco-branco,sem posição
+scrub plus size masculino,30,,,,,/scrub-masculino,sem posição
+melhor tecido para jaleco feminino,30,,1,top 3,/blog/qual-o-melhor-tecido-para-jaleco,/categoria/jalecos-femininos,canibalização: página não comercial
+dolma infantil feminina,30,,,,,/categoria/dolmas-femininas,sem posição
+scrub feminino azul bebe,30,,,,,/scrub-feminino,sem posição
+jaleco branco bordado feminino,30,,,,,/jaleco-feminino-branco,sem posição
+jaleco feminino costas,30,51,11,11-20,/blog/jaleco-podologa-atendimento-sentado,/categoria/jalecos-femininos,canibalização: página não comercial
+jaleco masculino costas,30,51,,,,/jaleco-masculino,sem posição
+jaleco manga curta personalizado,30,0,,,,/jaleco-manga-curta,sem posição
+jaleco feminino gola smoking,30,,,,,/categoria/jalecos-femininos,sem posição
+jaleco feminino bordado tecnico de enfermagem,30,0,,,,/jaleco-tecnico-enfermagem,sem posição
+scrub verde musgo feminino,30,,14,11-20,/produto/conjunto-scrub-feminino-jaleca-verde-musgo,/scrub-feminino-verde,outra página ranqueia
+pijama cirurgico canelado,30,,,,,/pijama-cirurgico,sem posição
+pijama cirurgico calca flare,30,,,,,/pijama-cirurgico,falta página dedicada
+scrub veterinário masculino,30,,3,top 3,/scrub-veterinaria,/scrub-masculino,outra página ranqueia
+jaleco feminino acinturado sem manga,30,,,,,/jaleco-feminino-acinturado,sem posição
+modelo de dolma feminina,30,,6,4-10,/blog/dolma-feminina-elevando-o-estilo-e-a-performance-na-cozinha-profissional,/categoria/dolmas-femininas,canibalização: página não comercial
+scrub masculino premium,30,,,,,/scrub-masculino,sem posição
+pijama cirurgico com ziper,30,,,,,/pijama-cirurgico,sem posição
+jaleco feminino fortaleza,30,,,,,/cidade/jaleco-fortaleza,sem posição
