@@ -51,6 +51,7 @@ import { Route as AppPProjectIdIndexRouteImport } from './routes/_app/p/$project
 import { Route as AppPProjectIdAiVisibilityRouteImport } from './routes/_app/p/$projectId/ai-visibility'
 import { Route as AppPProjectIdBacklinksRouteImport } from './routes/_app/p/$projectId/backlinks'
 import { Route as AppPProjectIdBrandLookupRouteImport } from './routes/_app/p/$projectId/brand-lookup'
+import { Route as AppPProjectIdConteudoEmQuedaRouteImport } from './routes/_app/p/$projectId/conteudo-em-queda'
 import { Route as AppPProjectIdContextRouteImport } from './routes/_app/p/$projectId/context'
 import { Route as AppPProjectIdCurvaCtrRouteImport } from './routes/_app/p/$projectId/curva-ctr'
 import { Route as AppPProjectIdDomainRouteImport } from './routes/_app/p/$projectId/domain'
@@ -298,6 +299,12 @@ const AppPProjectIdBrandLookupRoute =
     path: '/brand-lookup',
     getParentRoute: () => AppPProjectIdRouteRoute,
   } as any)
+const AppPProjectIdConteudoEmQuedaRoute =
+  AppPProjectIdConteudoEmQuedaRouteImport.update({
+    id: '/conteudo-em-queda',
+    path: '/conteudo-em-queda',
+    getParentRoute: () => AppPProjectIdRouteRoute,
+  } as any)
 const AppPProjectIdContextRoute = AppPProjectIdContextRouteImport.update({
   id: '/context',
   path: '/context',
@@ -521,6 +528,7 @@ export interface FileRoutesByFullPath {
   '/p/$projectId/ai-visibility': typeof AppPProjectIdAiVisibilityRouteWithChildren
   '/p/$projectId/backlinks': typeof AppPProjectIdBacklinksRoute
   '/p/$projectId/brand-lookup': typeof AppPProjectIdBrandLookupRoute
+  '/p/$projectId/conteudo-em-queda': typeof AppPProjectIdConteudoEmQuedaRoute
   '/p/$projectId/context': typeof AppPProjectIdContextRoute
   '/p/$projectId/curva-ctr': typeof AppPProjectIdCurvaCtrRoute
   '/p/$projectId/domain': typeof AppPProjectIdDomainRoute
@@ -592,6 +600,7 @@ export interface FileRoutesByTo {
   '/s/$token': typeof STokenIndexRoute
   '/p/$projectId/backlinks': typeof AppPProjectIdBacklinksRoute
   '/p/$projectId/brand-lookup': typeof AppPProjectIdBrandLookupRoute
+  '/p/$projectId/conteudo-em-queda': typeof AppPProjectIdConteudoEmQuedaRoute
   '/p/$projectId/context': typeof AppPProjectIdContextRoute
   '/p/$projectId/curva-ctr': typeof AppPProjectIdCurvaCtrRoute
   '/p/$projectId/domain': typeof AppPProjectIdDomainRoute
@@ -667,6 +676,7 @@ export interface FileRoutesById {
   '/_app/p/$projectId/ai-visibility': typeof AppPProjectIdAiVisibilityRouteWithChildren
   '/_app/p/$projectId/backlinks': typeof AppPProjectIdBacklinksRoute
   '/_app/p/$projectId/brand-lookup': typeof AppPProjectIdBrandLookupRoute
+  '/_app/p/$projectId/conteudo-em-queda': typeof AppPProjectIdConteudoEmQuedaRoute
   '/_app/p/$projectId/context': typeof AppPProjectIdContextRoute
   '/_app/p/$projectId/curva-ctr': typeof AppPProjectIdCurvaCtrRoute
   '/_app/p/$projectId/domain': typeof AppPProjectIdDomainRoute
@@ -743,6 +753,7 @@ export interface FileRouteTypes {
     | '/p/$projectId/ai-visibility'
     | '/p/$projectId/backlinks'
     | '/p/$projectId/brand-lookup'
+    | '/p/$projectId/conteudo-em-queda'
     | '/p/$projectId/context'
     | '/p/$projectId/curva-ctr'
     | '/p/$projectId/domain'
@@ -814,6 +825,7 @@ export interface FileRouteTypes {
     | '/s/$token'
     | '/p/$projectId/backlinks'
     | '/p/$projectId/brand-lookup'
+    | '/p/$projectId/conteudo-em-queda'
     | '/p/$projectId/context'
     | '/p/$projectId/curva-ctr'
     | '/p/$projectId/domain'
@@ -888,6 +900,7 @@ export interface FileRouteTypes {
     | '/_app/p/$projectId/ai-visibility'
     | '/_app/p/$projectId/backlinks'
     | '/_app/p/$projectId/brand-lookup'
+    | '/_app/p/$projectId/conteudo-em-queda'
     | '/_app/p/$projectId/context'
     | '/_app/p/$projectId/curva-ctr'
     | '/_app/p/$projectId/domain'
@@ -1247,6 +1260,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPProjectIdBrandLookupRouteImport
       parentRoute: typeof AppPProjectIdRouteRoute
     }
+    '/_app/p/$projectId/conteudo-em-queda': {
+      id: '/_app/p/$projectId/conteudo-em-queda'
+      path: '/conteudo-em-queda'
+      fullPath: '/p/$projectId/conteudo-em-queda'
+      preLoaderRoute: typeof AppPProjectIdConteudoEmQuedaRouteImport
+      parentRoute: typeof AppPProjectIdRouteRoute
+    }
     '/_app/p/$projectId/context': {
       id: '/_app/p/$projectId/context'
       path: '/context'
@@ -1569,6 +1589,7 @@ interface AppPProjectIdRouteRouteChildren {
   AppPProjectIdAiVisibilityRoute: typeof AppPProjectIdAiVisibilityRouteWithChildren
   AppPProjectIdBacklinksRoute: typeof AppPProjectIdBacklinksRoute
   AppPProjectIdBrandLookupRoute: typeof AppPProjectIdBrandLookupRoute
+  AppPProjectIdConteudoEmQuedaRoute: typeof AppPProjectIdConteudoEmQuedaRoute
   AppPProjectIdContextRoute: typeof AppPProjectIdContextRoute
   AppPProjectIdCurvaCtrRoute: typeof AppPProjectIdCurvaCtrRoute
   AppPProjectIdDomainRoute: typeof AppPProjectIdDomainRoute
@@ -1595,6 +1616,7 @@ const AppPProjectIdRouteRouteChildren: AppPProjectIdRouteRouteChildren = {
   AppPProjectIdAiVisibilityRoute: AppPProjectIdAiVisibilityRouteWithChildren,
   AppPProjectIdBacklinksRoute: AppPProjectIdBacklinksRoute,
   AppPProjectIdBrandLookupRoute: AppPProjectIdBrandLookupRoute,
+  AppPProjectIdConteudoEmQuedaRoute: AppPProjectIdConteudoEmQuedaRoute,
   AppPProjectIdContextRoute: AppPProjectIdContextRoute,
   AppPProjectIdCurvaCtrRoute: AppPProjectIdCurvaCtrRoute,
   AppPProjectIdDomainRoute: AppPProjectIdDomainRoute,
