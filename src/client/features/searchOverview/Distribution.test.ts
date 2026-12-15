@@ -122,7 +122,7 @@ describe("DistributionCitedSources", () => {
 
     const $ = load(html);
     expect(html).toContain("42 URLs distintas");
-    expect($("tbody tr").eq(0).attr("aria-selected")).toBe("true");
-    expect($("tbody tr").eq(1).attr("aria-selected")).toBe("false");
+    expect($("tbody tr").eq(0).attr("data-state")).toBe("selected");
+    expect($("tbody tr").eq(1).attr("data-state")).toBeUndefined();
   });
 });
