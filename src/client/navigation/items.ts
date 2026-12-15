@@ -71,6 +71,11 @@ const projectNavItems = [
     icon: TrendingDown,
   },
   {
+    to: "/p/$projectId/trafego-ia" as const,
+    label: "Tráfego de IA",
+    icon: Bot,
+  },
+  {
     to: "/p/$projectId/search-performance" as const,
     label: "Insights do GSC",
     icon: GoogleGlyphMuted,
