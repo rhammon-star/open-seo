@@ -2,6 +2,7 @@ import {
   flexRender,
   getCoreRowModel,
   getExpandedRowModel,
+  getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
@@ -33,6 +34,19 @@ import {
   TableRow,
 } from "@/client/components/ui/table";
 import {
+  columnFilterFn,
+  globalTextFilterFn,
+  type ColumnFilterSpec,
+} from "./columnFilters";
+import {
+  clearFilters,
+  columnLabel,
+  DataTableFilters,
+  hasActiveFilters,
+} from "./DataTableFilters";
+import { autoNullsLast } from "./nullSafeSort";
+import { SortableHeader } from "./SortableHeader";
+import {
   applyShiftRangeSelection,
   type SelectionAnchor,
 } from "./tableSelection";
@@ -40,6 +54,10 @@ import {
 type AppColumnMeta<TData> = {
   headerClassName?: string;
   cellClassName?: string | ((row: Row<TData>) => string | undefined);
+  /** The column's name in the filter panel, when its header isn't a string. */
+  label?: string;
+  /** How the filter panel filters this column; inferred from its values when unset. */
+  filter?: ColumnFilterSpec;
 };
 
 declare module "@tanstack/react-table" {
@@ -55,15 +73,36 @@ type UseDataTableOptions<TData> = Omit<
   withSorting?: boolean;
   withExpanded?: boolean;
   withPagination?: boolean;
+  /**
+   * Client-side filters: `DataTable` then shows the general search, the
+   * "Filtros" panel built from the columns and the "N de M linhas" count.
+   */
+  withFilters?: boolean;
 };
 
 export function useDataTable<TData>(options: UseDataTableOptions<TData>) {
-  const { withSorting, withExpanded, withPagination, ...tableOptions } =
-    options;
+  const {
+    withSorting,
+    withExpanded,
+    withPagination,
+    withFilters,
+    ...tableOptions
+  } = options;
   return useReactTable({
     ...tableOptions,
+    defaultColumn: {
+      ...(withSorting ? { sortingFn: autoNullsLast } : {}),
+      ...(withFilters ? { filterFn: columnFilterFn<TData> } : {}),
+      ...tableOptions.defaultColumn,
+    },
     getCoreRowModel: getCoreRowModel(),
     ...(withSorting ? { getSortedRowModel: getSortedRowModel() } : {}),
+    ...(withFilters
+      ? {
+          getFilteredRowModel: getFilteredRowModel(),
+          globalFilterFn: globalTextFilterFn<TData>,
+        }
+      : {}),
     ...(withExpanded ? { getExpandedRowModel: getExpandedRowModel() } : {}),
     ...(withPagination
       ? { getPaginationRowModel: getPaginationRowModel() }
@@ -182,8 +221,11 @@ export function DataTable<TData>({
   activeRowId,
   scrollClassName,
   renderExpandedRow,
+  searchPlaceholder,
 }: DataTableFrameProps & {
   table: TanStackTable<TData>;
+  /** With `withFilters`, shows a general search with this placeholder. */
+  searchPlaceholder?: string;
   /** Shown when there are no rows and no filters. */
   empty: Pick<
     ComponentProps<typeof EmptyState>,
@@ -203,9 +245,20 @@ export function DataTable<TData>({
 }) {
   const columns = table.getVisibleLeafColumns();
   const rows = table.getRowModel().rows;
+  // `useDataTable({ withFilters: true })` is the only source of this filter.
+  const withFilters = table.options.globalFilterFn === globalTextFilterFn;
+  const filtered = isFiltered || (withFilters && hasActiveFilters(table));
+  const clear =
+    onClearFilters ?? (withFilters ? () => clearFilters(table) : undefined);
+  // String headers of client-sorted tables become sort buttons.
+  const clientSorted =
+    Boolean(table.options.getSortedRowModel) && !table.options.manualSorting;
 
   return (
     <TableCard>
+      {withFilters ? (
+        <DataTableFilters table={table} searchPlaceholder={searchPlaceholder} />
+      ) : null}
       {toolbar}
       {error ? <div className="p-4">{error}</div> : null}
       {error && !isLoading && rows.length === 0 ? null : (
@@ -225,12 +278,19 @@ export function DataTable<TData>({
                     key={header.id}
                     className={header.column.columnDef.meta?.headerClassName}
                   >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
+                    {header.isPlaceholder ? null : clientSorted &&
+                      typeof header.column.columnDef.header === "string" &&
+                      header.column.getCanSort() ? (
+                      <SortableHeader
+                        column={header.column}
+                        label={columnLabel(header.column)}
+                      />
+                    ) : (
+                      flexRender(
+                        header.column.columnDef.header,
+                        header.getContext(),
+                      )
+                    )}
                   </TableHead>
                 ))}
               </TableRow>
@@ -256,19 +316,15 @@ export function DataTable<TData>({
             ) : rows.length === 0 ? (
               <TableRow className="hover:bg-transparent">
                 <TableCell colSpan={columns.length}>
-                  {isFiltered ? (
+                  {filtered ? (
                     <EmptyState
                       kind="filtered"
                       variant="plain"
                       title="Nenhuma linha corresponde a estes filtros"
                       description="Altere ou limpe os filtros para ver mais linhas."
                       action={
-                        onClearFilters ? (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={onClearFilters}
-                          >
+                        clear ? (
+                          <Button variant="outline" size="sm" onClick={clear}>
                             Limpar filtros
                           </Button>
                         ) : undefined

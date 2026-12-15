@@ -1,4 +1,5 @@
 import type { Row } from "@tanstack/react-table";
+import { cellText } from "./columnFilters";
 
 /**
  * Null/undefined-aware sorting functions that keep blank rows at the bottom
@@ -44,7 +45,7 @@ function compareStringNullsLast(
 ): number {
   if (!a && !b) return 0;
   if (!a || !b) return blankLast(!a, descending);
-  return a.localeCompare(b);
+  return a.localeCompare(b, "pt-BR");
 }
 
 export function numericNullsLast<TData>(
@@ -69,4 +70,26 @@ export function stringNullsLast<TData>(
     rowB.getValue<string | null | undefined>(columnId),
     isDescending(rowA, columnId),
   );
+}
+
+/**
+ * The default sort of a `DataTable` column: numbers as numbers, everything
+ * else as pt-BR text, blanks last either way.
+ */
+export function autoNullsLast<TData>(
+  rowA: Row<TData>,
+  rowB: Row<TData>,
+  columnId: string,
+): number {
+  const a = rowA.getValue<unknown>(columnId);
+  const b = rowB.getValue<unknown>(columnId);
+  const descending = isDescending(rowA, columnId);
+  if (typeof a === "number" || typeof b === "number") {
+    return compareNumericNullsLast(
+      typeof a === "number" ? a : null,
+      typeof b === "number" ? b : null,
+      descending,
+    );
+  }
+  return compareStringNullsLast(cellText(a), cellText(b), descending);
 }
