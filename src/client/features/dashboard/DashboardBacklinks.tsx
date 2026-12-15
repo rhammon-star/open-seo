@@ -96,7 +96,6 @@ function DashboardBacklinkTable({
           label={row.original.domainFrom}
         />
       ),
-      filterFn: "includesString",
     },
     {
       accessorKey: "anchor",
@@ -109,26 +108,32 @@ function DashboardBacklinkTable({
           {row.original.anchor || "—"}
         </span>
       ),
-      filterFn: "includesString",
     },
     {
       accessorKey: "urlTo",
       header: "Página de destino",
       cell: ({ row }) => <ExternalPage url={row.original.urlTo} />,
-      filterFn: "includesString",
     },
     {
       id: "follow",
       accessorFn: (row) => (row.isDofollow ? "Follow" : "Nofollow"),
       header: "Tipo de link",
-      filterFn: "equalsString",
+      meta: {
+        filter: {
+          kind: "select",
+          options: [
+            { value: "Follow", label: "Follow" },
+            { value: "Nofollow", label: "Nofollow" },
+          ],
+        },
+      },
     },
     {
       accessorKey: "domainFromRank",
       header: ({ column }) => (
         <SortableHeader column={column} label="Domain Rank" />
       ),
-      filterFn: "inNumberRange",
+      meta: { filter: { kind: "number" } },
       cell: ({ getValue }) => getValue() ?? "—",
     },
     {
@@ -136,7 +141,7 @@ function DashboardBacklinkTable({
       header: ({ column }) => (
         <SortableHeader column={column} label="Pontuação de spam" />
       ),
-      filterFn: "inNumberRange",
+      meta: { filter: { kind: "number" } },
       cell: ({ getValue }) => getValue() ?? "—",
     },
     {
@@ -165,14 +170,7 @@ function DashboardBacklinkTable({
               : "Nenhum backlink ativo encontrado ainda",
       }}
       columns={columns}
-      filters={[
-        { id: "urlFrom", label: "Página de referência", kind: "text" },
-        { id: "anchor", label: "Texto âncora", kind: "text" },
-        { id: "urlTo", label: "Página de destino", kind: "text" },
-        { id: "follow", label: "Tipo de link", kind: "follow" },
-        { id: "domainFromRank", label: "Domain Rank", kind: "number" },
-        { id: "spamScore", label: "Pontuação de spam", kind: "number" },
-      ]}
+      searchPlaceholder="Buscar backlink"
     />
   );
 }

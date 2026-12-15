@@ -69,7 +69,11 @@ export function LocalKeywordsTable({
             className={RANK_TRACKING_HEADER_CLASS}
           />
         ),
-      meta: { headerClassName: "w-1/3 min-w-48", cellClassName: "font-medium" },
+      meta: {
+        label: "Palavra-chave",
+        headerClassName: "w-1/3 min-w-48",
+        cellClassName: "font-medium",
+      },
       cell: ({ row }) => (
         <button
           type="button"
@@ -149,7 +153,7 @@ export function LocalKeywordsTable({
           />
         ),
         cell: ({ row }) => row.original.latest?.summary?.averageRank ?? "—",
-        meta: { cellClassName: "font-mono text-xs" },
+        meta: { label: "Posição média", cellClassName: "font-mono text-xs" },
         sortUndefined: "last",
       },
       {
@@ -166,7 +170,10 @@ export function LocalKeywordsTable({
           row.original.latest?.summary?.top3Percent == null
             ? "—"
             : `${row.original.latest.summary.top3Percent}%`,
-        meta: { cellClassName: "font-mono text-xs" },
+        meta: {
+          label: "Cobertura no Top 3",
+          cellClassName: "font-mono text-xs",
+        },
         sortUndefined: "last",
       },
       {
@@ -183,7 +190,10 @@ export function LocalKeywordsTable({
           row.original.latest?.summary
             ? `${row.original.latest.summary.found}/${row.original.latest.summary.completed}`
             : "—",
-        meta: { cellClassName: "font-mono text-xs" },
+        meta: {
+          label: "Pontos encontrados",
+          cellClassName: "font-mono text-xs",
+        },
         sortUndefined: "last",
       },
       {
@@ -197,7 +207,10 @@ export function LocalKeywordsTable({
           />
         ),
         cell: ({ row }) => <LastChecked scan={row.original.latest} />,
-        meta: { cellClassName: "text-xs text-muted-foreground" },
+        meta: {
+          label: "Última verificação",
+          cellClassName: "text-xs text-muted-foreground",
+        },
         sortUndefined: "last",
       },
     ];
@@ -208,12 +221,14 @@ export function LocalKeywordsTable({
     state: { sorting: history ? NO_SORTING : sorting },
     onSortingChange: setSorting,
     withSorting: true,
+    withFilters: !history,
     enableSortingRemoval: false,
     getRowId: (row) => row.id,
   });
   return (
     <DataTable
       table={table}
+      searchPlaceholder="Buscar palavra-chave"
       activeRowId={selectedKeywordId}
       onRowClick={(row) => onSelect(row.id)}
       empty={{

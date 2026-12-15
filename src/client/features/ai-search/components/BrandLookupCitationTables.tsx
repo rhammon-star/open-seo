@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { createColumnHelper } from "@tanstack/react-table";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink, Sparkles } from "lucide-react";
@@ -28,13 +29,20 @@ type PlatformKey = TopPageRow["platform"];
 function HeaderWithHelp({
   label,
   helpText,
+  column,
 }: {
   label: string;
   helpText: string;
+  /** Makes the header a sort button; omit for columns without sorting. */
+  column?: ComponentProps<typeof SortableHeader>["column"];
 }) {
   return (
     <span className="tracking-wider uppercase">
-      <HelpLabel label={label} helpText={helpText} />
+      {column ? (
+        <SortableHeader column={column} label={label} helpText={helpText} />
+      ) : (
+        <HelpLabel label={label} helpText={helpText} />
+      )}
     </span>
   );
 }
@@ -188,13 +196,13 @@ export function buildTopPagesColumns({
     pagesHelper.accessor("url", {
       id: "url",
       meta: { cellClassName: TEXT_CELL },
-      header: () => (
+      header: ({ column }) => (
         <HeaderWithHelp
+          column={column}
           label="Fonte"
           helpText="Uma página citada como fonte nas respostas de IA em que a marca ou o domínio pesquisado aparece."
         />
       ),
-      enableSorting: false,
       cell: ({ row }) => (
         <PageUrlCell row={row.original} targetDomain={targetDomain} />
       ),
@@ -204,10 +212,13 @@ export function buildTopPagesColumns({
           pagesHelper.accessor("platform", {
             id: "platform",
             meta: { cellClassName: "whitespace-nowrap align-top" },
-            header: () => (
-              <HeaderWithHelp label="Plataforma" helpText={PLATFORM_HELP} />
+            header: ({ column }) => (
+              <HeaderWithHelp
+                column={column}
+                label="Plataforma"
+                helpText={PLATFORM_HELP}
+              />
             ),
-            enableSorting: false,
             cell: ({ getValue }) => <PlatformCell platform={getValue()} />,
           }),
         ]
@@ -262,13 +273,13 @@ export function buildTopQueriesColumns({
     queriesHelper.accessor("question", {
       id: "question",
       meta: { cellClassName: TEXT_CELL },
-      header: () => (
+      header: ({ column }) => (
         <HeaderWithHelp
+          column={column}
           label="Consulta"
           helpText="Um prompt de usuário da amostra cuja resposta de IA citou a marca ou o domínio pesquisado no texto ou nas fontes. O prompt em si pode não mencionar a marca."
         />
       ),
-      enableSorting: false,
       cell: ({ row }) => (
         <>
           <p className="break-words font-medium">{row.original.question}</p>
@@ -285,10 +296,13 @@ export function buildTopQueriesColumns({
           queriesHelper.accessor("platform", {
             id: "platform",
             meta: { cellClassName: "whitespace-nowrap align-top" },
-            header: () => (
-              <HeaderWithHelp label="Plataforma" helpText={PLATFORM_HELP} />
+            header: ({ column }) => (
+              <HeaderWithHelp
+                column={column}
+                label="Plataforma"
+                helpText={PLATFORM_HELP}
+              />
             ),
-            enableSorting: false,
             cell: ({ getValue }) => <PlatformCell platform={getValue()} />,
           }),
         ]
