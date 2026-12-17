@@ -1,3 +1,4 @@
+import { matchesNonCommercialPath } from "@/shared/nonCommercialPaths";
 import { sort } from "remeda";
 import { AuditRepository } from "@/server/features/audit/repositories/AuditRepository";
 import { CannibalizationService } from "@/server/features/cannibalization/services/CannibalizationService";
@@ -235,7 +236,10 @@ export async function fromCannibalization(project: {
 }
 
 /** One item per critical or warning issue type of the latest site audit. */
-export async function fromAudit(projectId: string): Promise<SourceResult> {
+export async function fromAudit(
+  projectId: string,
+  prefixes: readonly string[],
+): Promise<SourceResult> {
   const kinds: ActionPlanKind[] = ["technical"];
   try {
     const audit = await AuditRepository.getLatestAuditForProject(projectId);
@@ -251,7 +255,11 @@ export async function fromAudit(projectId: string): Promise<SourceResult> {
     const issues = await AuditRepository.getIssuesForAudit(audit.id, {});
     const byType = new Map<string, typeof issues>();
     for (const issue of issues) {
-      if (issue.severity === "info") continue;
+      if (
+        issue.severity === "info" ||
+        (prefixes.length && matchesNonCommercialPath(issue.pageUrl, prefixes))
+      )
+        continue;
       byType.set(issue.issueType, [
         ...(byType.get(issue.issueType) ?? []),
         issue,

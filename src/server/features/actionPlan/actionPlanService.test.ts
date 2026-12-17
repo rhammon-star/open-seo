@@ -8,6 +8,7 @@ const { testDb, sources } = await vi.hoisted(async () => {
   return {
     testDb: await createAiVisibilityTestDb(),
     sources: {
+      paths: vi.fn(),
       weekly: vi.fn(),
       opportunities: vi.fn(),
       cannibalization: vi.fn(),
@@ -18,6 +19,12 @@ const { testDb, sources } = await vi.hoisted(async () => {
   };
 });
 vi.mock("cloudflare:workers", () => ({ env: { DATABASE_PROVIDER: "d1" } }));
+vi.mock(
+  "@/server/features/projects/repositories/ProjectNonCommercialPathRepository",
+  () => ({
+    ProjectNonCommercialPathRepository: { list: sources.paths },
+  }),
+);
 vi.mock("@/db", () => ({ db: testDb.db }));
 vi.mock("@/db/runBatch", () => ({
   runBatch: testDb.runBatch,
@@ -60,6 +67,9 @@ const ctrRow = {
   score: 84,
 };
 
+const urls = (...paths: string[]) =>
+  paths.map((path) => ({ url: "https://jaleca.com.br" + path }));
+
 const conflict = {
   query: "jaleco feminino",
   classification: "probable_conflict",
@@ -96,6 +106,8 @@ beforeEach(async () => {
     `INSERT INTO projects (id, organization_id, name, domain)
       VALUES ('other', 'organization', 'Other', 'other.com')`,
   );
+  sources.paths.mockResolvedValue([]);
+  sources.auditIssues.mockResolvedValue([]);
   sources.weekly.mockResolvedValue({ groups: [], notes: [] });
   sources.opportunities.mockResolvedValue({ rows: [ctrRow] });
   sources.cannibalization.mockResolvedValue({
@@ -107,6 +119,76 @@ beforeEach(async () => {
 });
 
 describe("ActionPlanService", () => {
+  it("filters direct opportunities and counts only commercial audit pages while keeping global GA4 alerts", async () => {
+    sources.paths.mockResolvedValue(["/cid/", "/cid-*/", "/blog/"]);
+    const city = "https://jaleca.com.br/cidade/jaleco-fortaleza";
+    const pages = [
+      "https://jaleca.com.br/cid-10/m76",
+      "https://jaleca.com.br/blog/guia",
+      city,
+    ];
+    sources.weekly.mockResolvedValue({
+      groups: [
+        {
+          actions: pages.map((url) => ({
+            query: url,
+            url,
+            priority: 80,
+            evidence: [],
+          })),
+        },
+      ],
+      notes: [],
+    });
+    sources.opportunities.mockResolvedValue({
+      rows: pages.map((page) => ({ ...ctrRow, page })),
+    });
+    sources.latestAudit.mockResolvedValue({ id: "audit" });
+    sources.auditIssues.mockResolvedValue([
+      ...pages.map((pageUrl) => ({
+        pageUrl,
+        issueType: "missing_title",
+        severity: "warning",
+      })),
+      { pageUrl: pages[0], issueType: "missing_h1", severity: "critical" },
+    ]);
+    await ActionPlanService.refreshActionPlan(project);
+    const { items } = await list();
+    for (const kind of ["search_top10", "search_ctr"]) {
+      expect(
+        items.filter((i) => i.kind === kind).map((i) => i.targetUrl),
+      ).toEqual([city]);
+    }
+    expect(items.filter((i) => i.kind === "technical")).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ targetUrl: null }),
+        expect.objectContaining({
+          targetUrl: city,
+          score: 48,
+          evidence: expect.stringContaining("1 página"),
+          urls: [expect.objectContaining({ url: city })],
+        }),
+      ]),
+    );
+    expect(items.filter((i) => i.kind === "technical")).toHaveLength(2);
+  });
+
+  it("keeps a commercial rival even when the blog wins and drops exclusively non-commercial conflicts", async () => {
+    sources.paths.mockResolvedValue(["/cid/", "/cid-*/", "/blog/"]);
+    sources.cannibalization.mockResolvedValue({
+      items: [
+        { ...conflict, urls: urls("/blog/guia", "/jaleco-enfermeira") },
+        { ...conflict, query: "cid", urls: urls("/cid-10/k05", "/cid-10/k06") },
+      ],
+      limitations: [],
+    });
+    await ActionPlanService.refreshActionPlan(project);
+    const { items } = await list();
+    expect(
+      items.filter((i) => i.kind === "cannibalization").map((i) => i.targetUrl),
+    ).toEqual(["https://jaleca.com.br/blog/guia"]);
+  });
+
   it("refreshing twice keeps one item per finding and preserves its status", async () => {
     await ActionPlanService.refreshActionPlan(project);
     const first = await list();
