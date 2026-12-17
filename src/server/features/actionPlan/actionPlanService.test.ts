@@ -1,3 +1,4 @@
+import type { InStatement } from "@libsql/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GscNotConnectedError } from "@/server/lib/gscErrors";
 import { ActionPlanService } from "./actionPlanService";
@@ -259,6 +260,52 @@ describe("ActionPlanService", () => {
         label: "4 cliques",
       },
     ]);
+  });
+
+  it("retires large groups within D1's 100-parameter limit and keeps tracked items", async () => {
+    sources.opportunities.mockResolvedValue({ rows: [] });
+    sources.cannibalization.mockResolvedValue({ items: [], limitations: [] });
+    const actions = Array.from({ length: 215 }, (_, i) => ({
+      query: "cid " + i,
+      url: "https://jaleca.com.br/cid-10/" + i,
+      priority: 80,
+      evidence: [],
+    }));
+    sources.weekly.mockResolvedValue({ groups: [{ actions }], notes: [] });
+    await ActionPlanService.refreshActionPlan(project);
+    await ActionPlanService.setActionPlanItemStatus({
+      projectId: project.projectId,
+      numbers: [1],
+      status: "done",
+    });
+    await ActionPlanService.setActionPlanItemStatus({
+      projectId: project.projectId,
+      numbers: [2],
+      status: "queued",
+      queuedRef: "103",
+    });
+
+    sources.paths.mockResolvedValue(["/cid-*/"]);
+    const execute = vi.spyOn(testDb.client, "execute");
+    try {
+      await ActionPlanService.refreshActionPlan(project);
+      const sizes = execute.mock.calls.flatMap(
+        ([stmt]: [InStatement, ...unknown[]]) =>
+          typeof stmt !== "string" && /^update /i.test(stmt.sql)
+            ? [Object.keys(stmt.args ?? {}).length]
+            : [],
+      );
+      expect(sizes.length).toBeGreaterThan(0);
+      expect(Math.max(...sizes)).toBeLessThanOrEqual(100);
+    } finally {
+      execute.mockRestore();
+    }
+    expect((await list()).counts.byStatus).toMatchObject({
+      dismissed: 213,
+      done: 1,
+      queued: 1,
+      todo: 0,
+    });
   });
 
   it("keeps using the other sources when one fails and does not retire its items", async () => {
