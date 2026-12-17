@@ -8,7 +8,7 @@ Atenção a duas armadilhas deste histórico: (1) vários commits foram revertid
 
 ## 17/12/2026 — Plano de Ação após filtro comercial
 
-Após o deploy e a atualização das cinco fontes, restaram 160 pendências das 373 anteriores (150 a fazer e 10 na fila). Os 86 itens concluídos e os 9 conflitos mistos com alvo no blog foram preservados. Saíram 190 recomendações de CID, 23 otimizações diretas de blog e mais quatro itens (#175, #225, #323 e #408). Entraram #471–474. Das 46 recomendações locais anteriores, 44 seguem abertas, inclusive Brasília e Ipatinga. Conferir Jundiaí e Belo Horizonte na validação.
+Após o deploy e a atualização das cinco fontes, restaram 160 pendências das 373 anteriores (150 a fazer e 10 na fila). Os 86 itens concluídos e os 9 conflitos mistos com alvo no blog foram preservados. Saíram 190 recomendações de CID, 23 otimizações diretas de blog e mais quatro itens (#175, #225, #323 e #408). Entraram #471–474. Das 46 recomendações locais anteriores, 44 seguem abertas, inclusive Brasília e Ipatinga. A [validação do filtro](jaleca-validacao-filtro-20261217.md) detalha as divergências. O resumo foi registrado no researchLog da Jaleca em 17/12/2026 e confirmado por nova leitura, sem duplicidade.
 
 ---
 
