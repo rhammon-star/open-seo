@@ -101,7 +101,8 @@ async function saveRefresh(input: {
     });
     for (const staleIds of chunk(
       stale.map((row) => row.id),
-      DB_BATCH_SIZE,
+      // The SET clause also binds status and statusChangedAt.
+      DB_BATCH_SIZE - 2,
     ))
       statements.push(
         tx
