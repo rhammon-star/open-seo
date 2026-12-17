@@ -72,7 +72,7 @@ if (managedAccess && !env.ACCESS_ALLOWED_EMAILS) {
 }
 
 // An explicit API token bypasses login profiles entirely.
-if (!process.env.CLOUDFLARE_API_TOKEN) {
+if (!process.env.CLOUDFLARE_API_TOKEN && !env.CLOUDFLARE_API_TOKEN) {
   const profileName = process.env.ALCHEMY_PROFILE || "default";
   let cloudflare;
   try {
@@ -107,3 +107,25 @@ if (!process.env.CLOUDFLARE_API_TOKEN) {
     );
   }
 }
+
+const monthlyBudget = Number(
+  process.env.DATAFORSEO_BUDGET_MONTHLY_USD ||
+    env.DATAFORSEO_BUDGET_MONTHLY_USD,
+);
+if (monthlyBudget > 15) {
+  console.log(
+    em(
+      "DataForSEO acima de US$ 15/mês. Revise o teto mensal para janeiro de 2027 conforme docs/maintainers/plano-seo-ia-jaleca.md.",
+    ),
+  );
+}
+
+const missing = [
+  "LOOPS_API_KEY",
+  "LOOPS_TRANSACTIONAL_RANKING_DIGEST_ID",
+].filter((key) => !(process.env[key] || env[key])?.trim());
+console.log(
+  missing.length
+    ? `Resumo de ranking por e-mail desativado. Configure ${missing.join(" e ")} conforme docs/maintainers/alertas-ranking-config.md.`
+    : "Resumo de ranking por e-mail configurado no Loops.",
+);
