@@ -1,3 +1,5 @@
+import { ProjectNonCommercialPathRepository } from "@/server/features/projects/repositories/ProjectNonCommercialPathRepository";
+import { matchesNonCommercialPath } from "@/shared/nonCommercialPaths";
 import { resolveDateRange } from "@/server/features/gsc/searchAnalytics";
 import { GscService } from "@/server/features/gsc/services/GscService";
 import { normalizeQueryText } from "@/shared/cannibalization";
@@ -53,16 +55,27 @@ async function refreshActionPlan(project: {
   languageCode: string;
 }): Promise<ActionPlanRefreshResult> {
   const now = new Date().toISOString();
+  const prefixes = await ProjectNonCommercialPathRepository.list(
+    project.projectId,
+  );
   const results = await Promise.all([
     fromWeeklyActions(project.projectId),
     fromSearchOpportunities(project.projectId),
     fromCannibalization(project),
-    fromAudit(project.projectId),
+    fromAudit(project.projectId, prefixes),
   ]);
 
   const items = new Map<string, ActionPlanCandidate & { key: string }>();
   for (const result of results)
     for (const item of result.items) {
+      if (
+        prefixes.length &&
+        item.kind !== "technical" &&
+        matchesNonCommercialPath(item.targetUrl, prefixes) &&
+        (item.kind !== "cannibalization" ||
+          item.urls.every(({ url }) => matchesNonCommercialPath(url, prefixes)))
+      )
+        continue;
       const key = keyOf(item);
       const existing = items.get(key);
       if (!existing || existing.score < item.score)
