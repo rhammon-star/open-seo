@@ -1,12 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeGa4Connection } from "@/server/features/ga4/services/ga4-test-fixtures";
-import type { Ga4RunReportRequest } from "@/server/lib/ga4Client";
+import type {
+  Ga4RunReportRequest,
+  Ga4RunReportResponse,
+} from "@/server/lib/ga4Client";
 import { Ga4ReportError } from "@/server/lib/ga4Errors";
 import { AiReferralsService } from "./AiReferralsService";
 
 const mocks = vi.hoisted(() => ({
   getByProjectId: vi.fn(),
-  runReport: vi.fn(),
+  runReport: vi.fn<(req: Ga4RunReportRequest) => Ga4RunReportResponse>(),
 }));
 
 vi.mock("@/server/features/ga4/repositories/Ga4ConnectionRepository", () => ({
@@ -89,6 +92,19 @@ describe("AiReferralsService", () => {
     });
 
     expect(result.health.alerts).toEqual([]);
+  });
+
+  it("orders the purchase report by its requested metric", async () => {
+    mockReports({ transactions: 12, purchaseEvents: 12 });
+
+    await AiReferralsService.getAiReferrals({ projectId: "project_1" });
+
+    const purchaseRequest = mocks.runReport.mock.calls
+      .map(([request]) => request)
+      .find((request) => request.metrics[0]?.name === "eventCount");
+    expect(purchaseRequest?.orderBys).toEqual([
+      { metric: { metricName: "eventCount" }, desc: true },
+    ]);
   });
 
   it("rejects a project without a GA4 connection", async () => {

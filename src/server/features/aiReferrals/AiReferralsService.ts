@@ -53,7 +53,9 @@ function request(
     dimensionFilter: opts.filter,
     offset: "0",
     limit: String(opts.limit ?? 1000),
-    orderBys: [{ metric: { metricName: "sessions" }, desc: true }],
+    orderBys: [
+      { metric: { metricName: opts.metrics?.[0] ?? "sessions" }, desc: true },
+    ],
     keepEmptyRows: false,
     returnPropertyQuota: true,
   };

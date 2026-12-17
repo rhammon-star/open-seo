@@ -75,3 +75,12 @@ Campanha de Shopping/PMax focada em jalecos femininos para garantir presença no
 - 30–60 dias: presença estável no bloco de produtos/Shopping e no top 10 orgânico.
 - 3–6 meses: top 3 em pelo menos um dispositivo, se as frentes 1 a 5 forem executadas.
 - Os marketplaces e o AI Overview continuarão acima de qualquer loja no desktop. "Top 3" deve ser medido pela posição orgânica.
+
+## Estado em 16/12/2026 (publicado em `origin/main` `e12645b1`)
+- **Frente 1 (Shopping e Merchant Center) — FEITA na Fase 1 + atributos:** paridade de preço por cor (filas 252 e 264, 0/163 divergências, incluindo Slim Lateral e Colete), `returnPolicyUri` corrigido, títulos `"Jaleco Feminino …"`, `google_product_category`, `product_type`, `mpn`, `shipping` nos regulares (fila 292), normalização de imagens sem miniatura (fila 262) e promoção de fotos com fundo claro (fila 293).
+  - *Ainda falta na Frente 1:* subir fotos de alta resolução no WP para Slim Tradicional Rosê (`461×727`) e Scrub Feminino Chumbo (`485×1080`); conferir queda de `price_updated`/`strikethrough_price_updated` no GMC após reprocessamento da `PRODUCTS SOURCE 1`; endurecer e decidir rollout do feed por tamanho (`fila/257` → `310`/`267`).
+- **Frente 2 (PDPs de jalecos femininos) — FEITA:** top 16 jalecos femininos com títulos/H1 específicos, ficha compacta SSR, JSON-LD `Product` e âncora `"jaleco feminino"` apontando para `/categoria/jalecos-femininos` (filas 253 e 294).
+- **Frente 3 (Avaliações de produto) — ADIADA pelo dono (código parcial já no ar):** a fila 254 já inverteu o e-mail pós-compra para pedir avaliação do produto antes do Google (cupom de agradecimento implementado mas desligado por padrão via env vars).
+- **Frente 4 (Categoria `/categoria/jalecos-femininos`) — FEITA:** tabela curta de 5 tecidos após a grade, title com `"a partir de R$220"`, cadeias `/categoria/jalecos-femininos/*` reduzidas a 1 salto 308 e links internos concentrados na categoria (filas 255 e 256).
+- **Frentes 5, 6 e 7 (Autoridade/backlinks, Marketplaces, Mídia paga) — EM ABERTO:** auditoria P-Max/margem entregue (fila 265); Etapa B1 da P-Max congelada até 04/01/2027 (fila 266); outreach/backlinks e lojas em marketplaces ainda não iniciados.
+- **Medição (OpenSEO):** rastreador `2e49405d` mantido **somente no celular** (semanal) por decisão de orçamento em 16/12/2026 — não criar rastreador desktop nem adicionar gasto na DataForSEO; usar o GSC (filtro de dispositivo) para acompanhar desktop sem custo.

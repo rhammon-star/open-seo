@@ -97,6 +97,160 @@ function roundComponent(value: number): number {
   return Math.round(value * 10_000) / 10_000;
 }
 
+type Ga4PageMetrics = NonNullable<Candidate["ga4"]>;
+
+function isMissingHost(host: string): boolean {
+  const trimmed = host.trim();
+  return !trimmed || trimmed === "(not set)";
+}
+
+function extractHost(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed || trimmed === "(not set)") return null;
+  if (trimmed.startsWith("sc-domain:")) {
+    const domain = trimmed.slice("sc-domain:".length).trim().toLowerCase();
+    return domain || null;
+  }
+  try {
+    const url = new URL(
+      trimmed.includes("://") ? trimmed : `https://${trimmed}`,
+    );
+    let host = url.hostname.toLowerCase();
+    const defaultPort =
+      (url.protocol === "http:" && url.port === "80") ||
+      (url.protocol === "https:" && url.port === "443");
+    if (url.port && !defaultPort) host += `:${url.port}`;
+    return host || null;
+  } catch {
+    return null;
+  }
+}
+
+function rowToGa4Metrics(
+  row: Record<string, string | number | null>,
+): Ga4PageMetrics {
+  return {
+    sessions: numberField(row, "sessions"),
+    activeUsers: numberField(row, "activeUsers"),
+    engagedSessions: numberField(row, "engagedSessions"),
+    engagementRate: numberField(row, "engagementRate"),
+    keyEvents: numberField(row, "keyEvents"),
+    sessionKeyEventRate: numberField(row, "sessionKeyEventRate"),
+    transactions: numberField(row, "transactions"),
+    purchaseRevenue:
+      typeof row.purchaseRevenue === "number" &&
+      Number.isFinite(row.purchaseRevenue)
+        ? row.purchaseRevenue
+        : null,
+  };
+}
+
+function sumRevenue(a: number | null, b: number | null): number | null {
+  if (a === null && b === null) return null;
+  return (a ?? 0) + (b ?? 0);
+}
+
+function aggregateGa4OpportunityPages(
+  rows: Array<Record<string, string | number | null>>,
+  siteUrl: string,
+): { ga4ByPage: Map<string, Ga4PageMetrics>; invalidGa4Rows: number } {
+  const ga4ByPage = new Map<string, Ga4PageMetrics>();
+  const realHosts = new Set<string>();
+  const missingHostRows: Array<Record<string, string | number | null>> = [];
+  let invalidGa4Rows = 0;
+
+  for (const row of rows) {
+    const host = typeof row.hostName === "string" ? row.hostName.trim() : "";
+    const landing =
+      typeof row.landingPage === "string" ? row.landingPage.trim() : "";
+    // GA4 reports a session with no landing page as "" or "(not set)". Joined
+    // to the hostname alone it would read as the homepage.
+    if (!landing.startsWith("/")) {
+      invalidGa4Rows += 1;
+      continue;
+    }
+    if (isMissingHost(host)) {
+      missingHostRows.push(row);
+      continue;
+    }
+    const normalizedHost = extractHost(host);
+    const key = normalizePageKey(`${host}${landing}`);
+    if (!normalizedHost || !key) {
+      invalidGa4Rows += 1;
+      continue;
+    }
+    realHosts.add(normalizedHost);
+    const incoming = rowToGa4Metrics(row);
+    const prev = ga4ByPage.get(key);
+    if (!prev) {
+      ga4ByPage.set(key, incoming);
+      continue;
+    }
+    const sessions = prev.sessions + incoming.sessions;
+    const engagedSessions = prev.engagedSessions + incoming.engagedSessions;
+    const keyEvents = prev.keyEvents + incoming.keyEvents;
+    ga4ByPage.set(key, {
+      sessions,
+      activeUsers: prev.activeUsers + incoming.activeUsers,
+      engagedSessions,
+      engagementRate: sessions > 0 ? engagedSessions / sessions : 0,
+      keyEvents,
+      sessionKeyEventRate:
+        sessions > 0
+          ? (prev.sessionKeyEventRate * prev.sessions +
+              incoming.sessionKeyEventRate * incoming.sessions) /
+            sessions
+          : 0,
+      transactions: prev.transactions + incoming.transactions,
+      purchaseRevenue: sumRevenue(
+        prev.purchaseRevenue,
+        incoming.purchaseRevenue,
+      ),
+    });
+  }
+
+  // Server-side Measurement Protocol events sent without page_location land in
+  // GA4 with hostName="(not set)" while preserving the session's landingPage.
+  // Attribute them only when the property maps unambiguously to a single host.
+  const fallbackHost =
+    realHosts.size === 1
+      ? ([...realHosts][0] ?? null)
+      : realHosts.size === 0
+        ? extractHost(siteUrl)
+        : null;
+
+  for (const row of missingHostRows) {
+    const landing =
+      typeof row.landingPage === "string" ? row.landingPage.trim() : "";
+    const key = fallbackHost
+      ? normalizePageKey(`${fallbackHost}${landing}`)
+      : null;
+    if (!key) {
+      invalidGa4Rows += 1;
+      continue;
+    }
+    const incoming = rowToGa4Metrics(row);
+    const prev = ga4ByPage.get(key);
+    if (!prev) {
+      ga4ByPage.set(key, incoming);
+      continue;
+    }
+    // Keep session counts and rates from the real-host row so server-side
+    // purchase events attached to the same session are not double-counted.
+    ga4ByPage.set(key, {
+      ...prev,
+      keyEvents: prev.keyEvents + incoming.keyEvents,
+      transactions: prev.transactions + incoming.transactions,
+      purchaseRevenue: sumRevenue(
+        prev.purchaseRevenue,
+        incoming.purchaseRevenue,
+      ),
+    });
+  }
+
+  return { ga4ByPage, invalidGa4Rows };
+}
+
 async function getOpportunities(
   input: SearchOpportunityInput,
   opts: { now?: Date } = {},
@@ -146,22 +300,10 @@ async function getOpportunities(
     channel: "organic_search",
   });
 
-  const ga4ByPage = new Map<string, Record<string, string | number | null>>();
-  let invalidGa4Rows = 0;
-  for (const row of ga4.rows) {
-    const host = typeof row.hostName === "string" ? row.hostName : "";
-    const landing = typeof row.landingPage === "string" ? row.landingPage : "";
-    // GA4 reports a session with no landing page as "" or "(not set)". Joined
-    // to the hostname alone it would read as the homepage.
-    const key = landing.startsWith("/")
-      ? normalizePageKey(`${host}${landing}`)
-      : null;
-    if (!key) {
-      invalidGa4Rows += 1;
-      continue;
-    }
-    ga4ByPage.set(key, row);
-  }
+  const { ga4ByPage, invalidGa4Rows } = aggregateGa4OpportunityPages(
+    ga4.rows,
+    gsc.siteUrl,
+  );
 
   const candidates: Candidate[] = gsc.rows
     .filter((row) => row.position >= 4 && row.position <= 20)
@@ -179,24 +321,7 @@ async function getOpportunities(
         ctr: row.ctr,
         position: row.position,
         joinStatus: analytics ? "joined" : "gsc_only",
-        ga4: analytics
-          ? {
-              sessions: numberField(analytics, "sessions"),
-              activeUsers: numberField(analytics, "activeUsers"),
-              engagedSessions: numberField(analytics, "engagedSessions"),
-              engagementRate: numberField(analytics, "engagementRate"),
-              keyEvents: numberField(analytics, "keyEvents"),
-              sessionKeyEventRate: numberField(
-                analytics,
-                "sessionKeyEventRate",
-              ),
-              transactions: numberField(analytics, "transactions"),
-              purchaseRevenue:
-                typeof analytics.purchaseRevenue === "number"
-                  ? analytics.purchaseRevenue
-                  : null,
-            }
-          : null,
+        ga4: analytics ?? null,
         score: null,
         scoreComponents: null,
       } satisfies Candidate;

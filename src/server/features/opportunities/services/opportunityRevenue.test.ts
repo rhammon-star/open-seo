@@ -156,6 +156,45 @@ describe("buildItemRevenue", () => {
     expect(revenue?.observed?.revenue).toBe(0);
     expect(revenue?.estimate).toBeNull();
   });
+
+  it("merges hostName (not set) Measurement Protocol transactions into the single canonical host without inflating sessions", () => {
+    const ga4ByUrl = aggregateGa4LandingPages([
+      {
+        hostName: "jaleca.com.br",
+        landingPage: "/produtos/jaleco-acinturado-1042",
+        sessions: 200,
+        transactions: 0,
+        purchaseRevenue: 0,
+      },
+      {
+        hostName: "(not set)",
+        landingPage: "/produtos/jaleco-acinturado-1042",
+        sessions: 4,
+        transactions: 4,
+        purchaseRevenue: 1000,
+      },
+    ]);
+
+    const revenue = buildItemRevenue({
+      item: makeItem(),
+      ga4ByUrl,
+      gscByUrl: new Map(),
+      currencyCode: "BRL",
+      periodStart: "2026-11-18",
+      periodEnd: "2026-12-15",
+      periodDays: 28,
+      hasLimitedData: false,
+    });
+
+    expect(revenue?.observed).toMatchObject({
+      sessions: 200,
+      transactions: 4,
+      revenue: 1000,
+      conversionRate: 0.02,
+      averageTicket: 250,
+    });
+    expect(revenue?.estimate).not.toBeNull();
+  });
 });
 
 describe("applySalesDeduplication", () => {

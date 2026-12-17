@@ -1,6 +1,6 @@
 # Histórico consolidado de SEO — jaleca.com.br
 
-Fonte: repositório `/Users/rhammon/SiteJaleca/jaleca-nextjs`, branch `origin/main` (último commit lido: `09c802f5`, 13/12/2026; primeiro commit do repositório: 20/03/2026). Base: 870 commits candidatos (`/tmp/seoq/site-seo-log.txt`), logs por arquivo (`git log origin/main -- <rota>`), `git show --stat` dos commits ambíguos, documentos em `docs/` e tarefas em `ESPECS/fila/integrado` (a pasta `feito` está vazia; `pendente` e `bloqueado` só têm tarefas de SMS, login, webhooks e WordPress, nenhuma de SEO).
+Fonte: repositório `/Users/rhammon/SiteJaleca/jaleca-nextjs`, branch `origin/main` (último commit lido: `e12645b1`, 16/12/2026; primeiro commit do repositório: 20/03/2026). Base anterior (até 13/12 `09c802f5`): 870 commits candidatos, logs por arquivo, `docs/` e `ESPECS/fila/integrado`. Atualização de 14–16/12 (`09c802f5..e12645b1`): filas 251–265, 268–275 e 292–309 integradas em produção e validadas ao vivo em `https://jaleca.com.br` em 16/12/2026.
 
 Convenção: `hash` = 8 primeiros caracteres do commit; datas no formato dd/mm/aaaa; `fila NNN` = tarefa da fila. Quando só li o assunto do commit (não o diff), a descrição se limita ao que o assunto diz. Páginas comerciais = home, `/categoria/*`, landings, `/produto/*`, `/cidade/*`, `/uniforme/*`. Não comerciais = `/cid*`, `/blog/*`.
 
@@ -61,11 +61,24 @@ Atenção a duas armadilhas deste histórico: (1) vários commits foram revertid
 - 16–19/11: recuperação de ranking R1–R5 (`aafad999`), `/scrub-masculino` (`f13ceba8`, ACT-06), `/jaleco` (`df192dfc`, ACT-05), jalecos-femininos texto Pangram/H1 curto (`b323ed8c`, #398), 6 LPs de scrub por profissão (`e896abd8`), `/jaleco-masculino` ACT-10 (`ed76738f`).
 - 27/11: **reversão editorial do #398** (`792d50bd`, `b5884cdf`). 30/11: reversão editorial de `/jaleco` (fila 019 `69235887`), linha de base GSC (`b66d8ed9`), reforço de `/jaleco` (`55e3303c`), remover `loading.tsx` de categoria/produtos/PDP (`eb38249d`).
 
-### 12/2026 (32 commits até 13/12) — indexação, redirects de cor, offerCount
+### 12/2026 (até 16/12 `e12645b1`) — indexação, paridade Shopping, consolidação P1–P4 e 10 páginas novas
 - 01/12: Outlet + SEO canibalização (`7c784912`), PDP sem 404 por slug terminado em cor (`b95c297e`, `9c6f627b`).
 - 04–09/12: `/jaleco-medico` com "jaleco médico" no title (`589ff8c5`, fila 075), `/jaleco-masculino` fila 094 (`34c2188c`), blog `/o-que-e-jaleco` (`cabf5e30`), BH/Curitiba (`efb65a05`), **`/melhor-jaleco-feminino` criada** (`0fc4f66e` … `3a44f055`), categoria feminina FAQ de preço e meta (`dc83e708`) + link ao guia (`5635dfa6`).
 - 10/12: análise de indexação (`docs/seo/gsc-indexacao-2026-12-10.md`), `/trocas-e-devolucoes` indexado e re-noindexado no mesmo dia (`10463fc7` → `e774cafe`), PDP não gera 404 por falha de KV (`8fcf0976`), 6 redirects de consolidação de posts (`adeaa879`), 4 redirects de slug com sufixo + noindex em `/blog/admin` (`b0cbd8e9`), sitemap-priority sem redirects (`176ce7de`).
 - 11/12: titles ≤70 (`2af683a6`, fila 213), cores sem 307 (`af0f2a99` Marinho, `46c350a5` Militar Giz), links para 41 LPs com 1 link (`470466e4`), offerCount nas LPs (`f798f2d2`, `0e486bee`), categoria vazia pós-deploy (`e3f17511`), 2 metas encurtadas ≤160 (`959f6f4b`), `.ics` do radar noindex (`9ffe57b6`). 13/12: chave IndexNow do OpenSEO (`09c802f5`).
+- 14–15/12 (Onda 1 — filas 251–265, 268–275):
+  - Cor esgotada abre PDP completa (`598299d5`, fila 251) e porteiro impede redirect cor→pai de esconder cor publicada + alerta diário (`87356514`, fila 275; Uva liberada em `23496bd4`, fila 274).
+  - Feed Shopping Fase 1 (`ddb4087a`, fila 252 + `d8a9e60b`, fila 264): paginação completa de variações (>100 no Slim Tradicional), `precoDaCorCentavos` unificado (feed/HTML/JSON-LD com 0/163 divergências, incluindo Colete e Slim Lateral), filtro `status === 'publish'`, `g:gender=male` (`1c5629a8`, fila 261), normalização de imagens originais sem miniatura (`0769d5db`, fila 262) e auditoria P-Max/margem somente leitura (fila 265).
+  - E-mail pós-compra invertido para pedir avaliação do produto antes do Google, com bloco de cupom desligado por padrão (`2cf6cc9b`, fila 254).
+  - Consolidação P1 inicial: `/jaleco` com vitrine completa, 669 palavras editoriais e redirect 308 `/categoria/jalecos` → `/jaleco` (`e19079a4`, fila 258 + 170 links genéricos em `a9ed3618`, fila 263); `/scrub-feminino` consolidada e `/categoria/scrubs-femininos` em `noindex, follow` + canonical (`5d639697`, fila 259); `/pijama-cirurgico` e `/pijama-cirurgico-feminino` com H1 exato, CTR e vitrine mobile (`df75ae26`, fila 260).
+  - Dólmãs: ajuste de aviso de preço e Complete o Look (`4800528e`, `18dbd162`, filas 271–272). CID-10: links internos nas 96 não indexadas e onda 8 (filas 268–270, `a1fcae48`).
+- 15–16/12 (Ondas A–D — filas 292–309, todas publicadas em `origin/main` `e12645b1`):
+  - Feed Shopping atributos completos (`b9342689`, fila 292) e auditoria/promoção de imagens com fundo claro (`0f62d02f`, fila 293): 167 itens com `google_product_category`, `product_type`, `mpn`, `shipping` nos itens regulares e 100% dos jalecos femininos iniciando por `"Jaleco Feminino "`.
+  - Jaleco feminino (`c663a685`/`b51d6733`/`9b5174a3`/`ffbccdc3`, filas 253, 255, 256 e 294): `<TabelaTecidosFeminino />` após a grade em `/categoria/jalecos-femininos`, title com `"a partir de R$220"`, cadeias `/categoria/jalecos-femininos/*` reduzidas a 1 salto 308, links internos concentrados na categoria e top 16 PDPs femininas com títulos específicos + ficha compacta + âncora `"jaleco feminino"`.
+  - P1 fechada: sinal nacional de `/cidade/*` e rodapé apontando para `/jaleco` preservando 100% da indexação local (`9986f615`, fila 295); `/scrub` consolidada como dona nacional de `scrub/scrubs` + `/uniforme/*` preservados (`31d2e07d`, fila 296); `/scrub-masculino` consolidada frente às 4 LPs de cor (`1db95f6f`, fila 297).
+  - P2 fechada (36 palavras comerciais presas no `/blog/`): CTA comercial no topo + `<BlogProductShowcase>` em todos os 19 posts afetados (4 estáticos na fila 298 `a17c2a79`, 6 estáticos na fila 299 `38c0a9ac`, 9 dinâmicos WP via `lib/blog-cta-comercial.ts` na fila 300 `61e1137a`) + reforço comercial nas LPs alvo (`4b3e1fe2`, fila 301).
+  - P3 fechada: `/jaleco-masculino` com vitrine filtrável e texto enxuto (`b9822eb4`/`d7c0fbb2`, fila 302); `/categoria/dolmas*` e LPs de gastronomia sem copy de saúde (`45da06b6`, fila 303); `/jaleco-branco`, `/jaleco-infantil` e `/jaleco-personalizado` (`05b03a6f`, fila 304); `/pijama-cirurgico-masculino` e `/jaleco-feminino-manga-curta` (`6cda0fa1`, fila 305 — `/jaleco-odontologia` e `/jalecos-para-dentistas` restauradas em `7a1d0447`/`78269d9f` por decisão do dono para preservar pos 5,8).
+  - P4 + plano de ação (10 páginas novas no `sitemap.xml`): `/jaleco-bordado` e `/jaleco-100-algodao` (`11e12067`, fila 306); `/pijama-cirurgico-veterinaria`, `/pijama-cirurgico-gabardine-com-elastano`, `/pijama-cirurgico-malha-tecnologica` e `/pijama-cirurgico-manga-longa` (`0c31060a`, fila 307); `/pijama-cirurgico-malha-fria`, `/pijama-cirurgico-dry-fit` e `/pijama-cirurgico-two-way` + integração nos hubs/mapa/sitemap (`332a2ce9`, fila 308); `/jaleco-azul` + ajustes de CTR/canibalização + PRD #392 GA4 (`21de4764`/`9d1534fb`, fila 309).
 
 ---
 
@@ -173,25 +186,29 @@ Cronologia de 7 meses, na ordem em que aconteceu:
 
 ## 4. Decisões e planos documentados: estado atual
 
-**Feitos e em produção**
+**Feitos e em produção (atualizado em 16/12/2026 — `origin/main` `e12645b1`)**
 - Pivô de URLs (PRD 04/2026), 164 páginas de cor, topical authority de profissões, expansão de 75 → 116+ cidades.
-- Recuperação de ranking R1–R5 (PRD 16/11, `aafad999`).
-- Reversões editoriais #427 (feminina) e fila 019 (`/jaleco`); PRD 09/12 PRs C, B e A (filas 141, 142 `d78566f9`/`35355c20`, 143, 144, 145 integradas).
-- Redirects aprovados em 10/12 (filas 173 e 179), cores 307 liberadas (215, 217), offerCount (220/221), links para 41 LPs (216).
+- Recuperação de ranking R1–R5 (PRD 16/11, `aafad999`); reversões editoriais #427 (feminina) e fila 019 (`/jaleco`); PRD 09/12 PRs C, B e A (filas 141–145).
+- Redirects aprovados em 10/12 (filas 173 e 179), cores 307 liberadas (215, 217, 274), porteiro de cores (275), cor esgotada na PDP completa (251), offerCount (220/221), links para 41 LPs (216).
+- **Shopping / Merchant Fase 1 + Atributos + Fotos Claras (filas 252, 261, 262, 264, 265, 292, 293):** paridade de preço por cor (0/163 divergências, incluindo Colete e Slim Lateral), paginação >100 variações, `returnPolicyUri` ok, títulos `"Jaleco Feminino …"`, `google_product_category`, `product_type`, `mpn`, `shipping` nos regulares, `g:gender=male`, promoção de fotos claras.
+- **Jaleco feminino (filas 253, 255, 256, 294):** tabela curta de 5 tecidos após a grade em `/categoria/jalecos-femininos`, title com `"a partir de R$220"`, redirects `/categoria/jalecos-femininos/*` em 1 salto 308, links internos concentrados na categoria e top 16 PDPs femininas com títulos específicos + âncora `"jaleco feminino"`.
+- **Consolidação P1 (filas 258, 259, 260, 263, 295, 296, 297):** `/jaleco` dona nacional de `jaleco/jalecos` (`/categoria/jalecos` → 308 `/jaleco`, `/cidade/*` preservadas e apontando sinal nacional ao hub), `/scrub` dona nacional de `scrub/scrubs`, `/scrub-feminino` dona (`/categoria/scrubs-femininos` `noindex, follow` + canonical), `/scrub-masculino` consolidada frente às cores, `/pijama-cirurgico` e `/pijama-cirurgico-feminino` reforçadas.
+- **P2 (filas 298–301):** todos os 19 posts do blog (36 palavras comerciais) receberam CTA comercial no topo + `<BlogProductShowcase>` SSR e as LPs correspondentes receberam reforço de compra.
+- **P3 (filas 302–305):** `/jaleco-masculino` (vitrine filtrável + ID `64079` já corrigido no Woo), `/categoria/dolmas*` e gastronomia sem copy de saúde, `/jaleco-branco`, `/jaleco-infantil`, `/jaleco-personalizado`, `/pijama-cirurgico-masculino`, `/jaleco-feminino-manga-curta` (`/jaleco-odontologia` preservada intencionalmente na versão anterior à 305).
+- **P4 + Plano de ação (filas 306–309):** 10 páginas novas publicadas e no `sitemap.xml` (`/jaleco-bordado`, `/jaleco-100-algodao`, `/jaleco-azul` e 7 LPs de pijama cirúrgico por tecido/manga/veterinária).
+- **E-mail pós-compra (fila 254):** já inverteu para pedir avaliação do produto antes do Google (cupom de agradecimento implementado mas desligado por padrão via env vars).
 
-**Pendentes ou parcialmente feitos (conforme o que li)**
-1. `/trocas-e-devolucoes` (Plano de consolidação 30/07): `noindex, follow` aplicado; tentativa de indexar em 10/12 (`10463fc7`) revertida no mesmo dia (`e774cafe`, decisão do dono). Seção 17 do plano valida a Fase 2 só por "ocupação de slot", não por ganho de tráfego. Zero cliques em milhares de impressões continua sem explicação. **Defeito não corrigido**: `returnPolicyUri` do Merchant Center com 2 espaços no fim (correção via API bloqueada por exigir política de devolução por defeito).
-2. PRD canibalização 48 páginas (06/09): `CAN-03` (jaleco: segunda janela ~01/10 + GA4), `CAN-04/05` (odontologia, estética), `CAN-08` (loja de jaleco por geografia), `CAN-09` (fisioterapia), `CAN-10` (duplicata `conforto-longas-jornadas-2`, que depois foi redirecionada em 10/08 e 10/12) estão marcados como pendentes/em observação no documento; não encontrei documento posterior fechando-os.
-3. Conflito não resolvido sobre a dona de "jaleco": home (decisão 12/08), `/jaleco` (tarefa 013, 30/11), páginas de cidade (BH, Salvador, Goiânia etc. ganhando impressões). PRD 09/12 registra "jaleco" pos 5,1 e 8 cliques/semana, com o crescimento vindo das `/cidade/jaleco-*`.
-4. PRD 09/12 "Fora de hoje": F3 tabela e tecidos na categoria feminina (+14 dias), F4 avaliações em SSR, `/jaleco` Product/AggregateOffer (PR separado), A9 auditoria GMC, B2 outreach a sites de afiliados "10 melhores" (só pesquisa). Metas: "jaleco feminino" pos ≤5,0 e CTR ≥1,8% em 04/02/2027; ≤3,5 e 2,2–2,5% em 04/03/2027; "melhor jaleco feminino" top 15/top 10; "jaleco" 8 → ≥20 cliques/semana.
-5. `/jaleco-masculino`: posição ainda ~30; pendentes do PRD 02/09: corrigir atributo de gênero de produto no Woo, definir `/jaleco-profissional-masculino` (0 impressões, sem produtos) e a dívida da `/categoria/jalecos-masculinos` (noindex+canonical).
-6. Handoff Top 1 (01/09): duplicata `/scrub-feminino` × `/categoria/scrubs-femininos`, backlinks/PBN (disavow desaconselhado; congelar aquisição), auditar submissões redundantes de `sitemap-llms.xml`/`sitemap-priority.xml`.
-7. Indexação (10/12): 3.943 URLs não indexadas no GSC (3.314 "rastreada, não indexada"; 974 de 1.000 exemplos são JS/CSS `/_next/static?dpl=`), 134 URLs 200 dos sitemaps fora do índice. Propostas F11 (`docs/seo/propostas-f11-links-consolidacao.md`) mapeiam 34 URLs: 6 consolidadas, restante "reforçar"; fila 216 cobre só LPs com 1 link. Não verifiquei se todas as âncoras propostas foram aplicadas.
-8. Propostas F8a/F8b/F17 (`propostas-redirect-404-2026-12.md`): 4 slugs com sufixo numérico aplicados (fila 173), `/produto/null` e `/&` sem causa-raiz identificada; `seo.jaleca.com.br` com certificado vencido (decisão sobre o alias na Vercel em aberto).
-9. Migração das chaves de SEO do MySQL/KV da Hostinger (`docs/seo/f6-inventario-kv-seo.md`, `f9-hostinger-roteiro.md`, fila 169) — planejada, não executada.
-10. Avaliações de produto: apenas 2 aprovadas no WooCommerce; e-mail pós-compra ainda pede avaliação do Google antes de avaliação do produto. Fila 223 só abre o acordeão.
-11. Estudo UX/SEO/GEO/IEO de categorias (01/08): os commits do dia estão em `main`, mas o documento lista recomendações "antes do deploy" (consistência factual de claims, medidas); os commits de claims de 01/08–12/08 parecem endereçá-las, sem verificação linha a linha.
-12. Monitoramento quinzenal (`docs/seo/monitoramento-quinzenal.md`): checklist manual (baseline posição 7,9; queries-alvo de AIO); sem registro de execuções.
+**Pendentes ou parcialmente feitos (em 16/12/2026)**
+1. **GA4 `#392` (RESOLVIDO no OpenSEO em 16/12/2026):** a loja já enviava `purchase` com `value`/`currency` (29 transações orgânicas / R$ 9.045,09 em 28 dias), mas sem `page_location` por causa da fila 116 (`/resultado`), gerando `hostName = "(not set)"`. Corrigida a junção no `open-seo` (`SearchOpportunityService.ts` e `opportunityRevenueModel.ts`) e publicada em `seo.jaleca.com.br`; resta apenas o hardening opcional de `after()` no `jaleca-nextjs` (Frente B do PRD).
+2. **Inconsistência de composição de tecido nos scrubs:** confirmado pelo dono na fila 307 que todos os scrubs são **gabardine 95% poliéster e 5% elastano**, mas `app/scrub-feminino/page.tsx` (linhas 422 e 756) ainda afirma `"twill com elastano (97% poliéster e 3% elastano, 210 g/m²)"`, e `lib/feed-material.ts` + comentário de `lib/claims.ts` ainda tratam a composição como não confirmada. Confirmar também a composição dos jalecos em `jaleco-azul-claro`, `jaleco-azul-royal` e `jaleco-para-enfermagem` (sinalizado na fila 309).
+3. **Link do post dinâmico para a nova `/jaleco-bordado`:** `lib/blog-cta-comercial.ts` (`jaleco-com-nome-bordado`, criado na fila 300 antes da 306) ainda aponta o CTA principal do topo para `/jaleco-personalizado` e secundário para `/jaleco-para-enfermagem`, sem destacar `/jaleco-bordado`.
+4. **Pendências manuais no WordPress / WooCommerce / Merchant Center:**
+   - Subir fotos em alta resolução para zerar `image_too_small_for_high_resolution`: **Jaleco Slim Tradicional Feminino Rosê** (`461×727`, `img_id=65739`) e **Conjunto Scrub Feminino Chumbo** (`485×1080`, `img_id=65845`).
+   - Preencher atributo `Gênero = Feminino` no WooCommerce nos IDs `68879` (Slim Marquesa Feminino) e `59369` (Slim Duquesa Feminino) — o ID `64079` masculino já foi corrigido.
+   - Conferir reprocessamento do feed (`PRODUCTS SOURCE 1`) e queda de `price_updated` / `strikethrough_price_updated` no GMC.
+5. **Feed Shopping Fase 2 (1 item por tamanho) e P-Max:** branch `fila/257` em `feito`, aguardando hardening/isolamento de endpoints (`310`/`267`) e Etapa B1 da P-Max congelada até `04/01/2027` (`266`).
+6. **Avaliações de produto (adiado por decisão):** e-mail já prioriza produto (fila 254), mas cupom segue desligado por env vars; meta de volume e SSR de reviews ficam para onda seguinte.
+7. **Pendentes de menor prioridade / legado:** `/quiz` com conteúdo raso (`#295`), citações em IA (`#135`, `#44`), migração das chaves KV de SEO da Hostinger (fila 169), `/produto/null` e `/&`, `seo.jaleca.com.br` alias antigo na Vercel, e backlinks/outreach/marketplaces (Frentes 5–6 do plano Top 3).
 
 ---
 
@@ -199,18 +216,30 @@ Cronologia de 7 meses, na ordem em que aconteceu:
 
 | Palavra | URL dona documentada | Fonte |
 |---|---|---|
-| jaleco | home (12/08) / `/jaleco` (tarefa 013) — em aberto | `PLANO-QUEDAS-RANKING-20260812.md`; fila 013 |
-| jaleco feminino, jalecos femininos | `/categoria/jalecos-femininos` | `ed15373e`, `4dddba28`, handoff 01/09 |
+| jaleco, jalecos | `/jaleco` (nacional; `/categoria/jalecos` → 308; `/cidade/*` local) | filas 258, 263, 295 |
+| jaleco feminino, jalecos femininos | `/categoria/jalecos-femininos` | `ed15373e`, `4dddba28`, filas 253/255/256/294 |
 | melhor jaleco feminino | `/melhor-jaleco-feminino` | PRD 09/12; fila 143 |
-| jaleco masculino | `/jaleco-masculino` | PRD 02/09 seção 0.1 |
-| scrub feminino | `/scrub-feminino` (categoria duplicada em aberto) | handoff 01/09 |
+| jaleco masculino | `/jaleco-masculino` (`/categoria/jalecos-masculinos` noindex+canonical) | PRD 02/09; filas 261, 302 |
+| scrub, scrubs | `/scrub` (`/uniforme/*` local) | fila 296 |
+| scrub feminino | `/scrub-feminino` (`/categoria/scrubs-femininos` noindex+canonical) | fila 259 |
+| scrub masculino | `/scrub-masculino` | fila 297 |
+| pijama cirúrgico | `/pijama-cirurgico` (geral) e `/pijama-cirurgico-feminino` (feminino) | filas 260, 301, 307, 308 |
+| pijama cirúrgico masculino | `/pijama-cirurgico-masculino` | fila 305 |
 | conjunto enfermagem | `/scrub-enfermagem` | PRD 06/09 |
-| jaleco odontologia/dentista | `/jaleco-odontologia` | `9df472a9`, PRD 06/09 |
-| jaleco estética/esteticista | `/jaleco-esteticista` (blog = escolha) | `f7ae6d55` |
+| jaleco odontologia/dentista | `/jaleco-odontologia` (versão anterior à 305 preservada) | `9df472a9`, `7a1d0447` |
+| jaleco estética/esteticista | `/jaleco-esteticista` (blog com CTA+vitrine) | `f7ae6d55`, fila 298 |
 | jaleco nutricionista | `/jaleco-nutricionista` | PRD 06/09 |
-| jaleco médico | `/jaleco-medico` | fila 075 |
-| jaleco de enfermagem | `/jaleco-para-enfermagem` | fila 015 |
-| jaleco branco feminino | `/jaleco-feminino-branco` (canônica) | `7df7ccc3` |
+| jaleco médico | `/jaleco-medico` | filas 075, 309 |
+| jaleco de enfermagem | `/jaleco-para-enfermagem` | filas 015, 309 |
+| jaleco enfermeira | `/jaleco-enfermeira` | fila 298 |
+| jaleco fisioterapia | `/jaleco-fisioterapia` | fila 298 |
+| jaleco veterinária | `/jaleco-veterinaria` | fila 298 |
+| jaleco farmácia | `/jaleco-farmacia` | fila 299 |
+| jaleco branco / branco feminino | `/jaleco-branco` / `/jaleco-feminino-branco` (canônica) | `7df7ccc3`, fila 304 |
+| jaleco azul | `/jaleco-azul` | fila 309 |
+| jaleco bordado / bordar jaleco | `/jaleco-bordado` (e `/jaleco-personalizado` para personalização) | filas 304, 306 |
+| jaleco 100% algodão | `/jaleco-100-algodao` (comparativo honesto) | fila 306 |
+| dólmã chef / dólmã feminina | `/categoria/dolmas` / `/categoria/dolmas-femininas` | fila 303 |
 | loja de jaleco | `/loja-de-jalecos` (nacional); `/cidade/*` (local) | PRD 06/09 |
 
 ---

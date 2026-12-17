@@ -56,13 +56,22 @@ export function aggregateGa4LandingPages(
   rows: Array<Record<string, string | number | null>>,
 ): Map<string, Ga4PageAggregate> {
   const map = new Map<string, Ga4PageAggregate>();
+  const realHosts = new Set<string>();
+  const missingHostRows: Array<Record<string, string | number | null>> = [];
+
   for (const row of rows) {
     const host = typeof row.hostName === "string" ? row.hostName.trim() : "";
     const landing =
       typeof row.landingPage === "string" ? row.landingPage.trim() : "";
-    if (!host || host === "(not set)" || !landing.startsWith("/")) continue;
+    if (!landing.startsWith("/")) continue;
+    if (!host || host === "(not set)") {
+      missingHostRows.push(row);
+      continue;
+    }
     const key = normalizeOpportunityUrlKey(`${host}${landing}`);
     if (!key) continue;
+    const canonicalHost = key.split("/")[0];
+    if (canonicalHost) realHosts.add(canonicalHost);
     const prev = map.get(key) ?? {
       sessions: 0,
       transactions: 0,
@@ -74,6 +83,36 @@ export function aggregateGa4LandingPages(
       purchaseRevenue: prev.purchaseRevenue + numField(row, "purchaseRevenue"),
     });
   }
+
+  // Measurement Protocol purchase events without page_location arrive with
+  // hostName="(not set)" while keeping the session landingPage. Merge their
+  // transactions/revenue when all real-host rows belong to one canonical host.
+  const fallbackHost =
+    realHosts.size === 1 ? ([...realHosts][0] ?? null) : null;
+  if (fallbackHost) {
+    for (const row of missingHostRows) {
+      const landing =
+        typeof row.landingPage === "string" ? row.landingPage.trim() : "";
+      const key = normalizeOpportunityUrlKey(`${fallbackHost}${landing}`);
+      if (!key) continue;
+      const prev = map.get(key);
+      if (prev) {
+        map.set(key, {
+          sessions: prev.sessions,
+          transactions: prev.transactions + numField(row, "transactions"),
+          purchaseRevenue:
+            prev.purchaseRevenue + numField(row, "purchaseRevenue"),
+        });
+      } else {
+        map.set(key, {
+          sessions: numField(row, "sessions"),
+          transactions: numField(row, "transactions"),
+          purchaseRevenue: numField(row, "purchaseRevenue"),
+        });
+      }
+    }
+  }
+
   return map;
 }
 
@@ -129,13 +168,17 @@ function matchGscForItem(
     impressions,
     ctr: impressions > 0 ? clicks / impressions : 0,
     position:
-      impressions > 0 ? Math.round((weightedPos / impressions) * 10) / 10 : null,
+      impressions > 0
+        ? Math.round((weightedPos / impressions) * 10) / 10
+        : null,
   };
 }
 
 function expectedCtrAtPosition(position: number | null): number {
   if (position === null || position <= 0) return 0.003;
-  const table = [0.28, 0.15, 0.1, 0.07, 0.055, 0.042, 0.032, 0.025, 0.02, 0.016];
+  const table = [
+    0.28, 0.15, 0.1, 0.07, 0.055, 0.042, 0.032, 0.025, 0.02, 0.016,
+  ];
   const rounded = Math.round(position);
   if (rounded <= 10) return table[Math.max(0, rounded - 1)] ?? 0.016;
   if (rounded <= 20) return Math.max(0.005, 0.014 - (rounded - 11) * 0.001);
@@ -146,8 +189,10 @@ function targetCtrBand(position: number | null, currentCtr: number) {
   if (position === null || position > 10) {
     return { min: 0.032, base: 0.055, max: 0.1, label: "top 7–3" };
   }
-  if (position > 5) return { min: 0.055, base: 0.1, max: 0.15, label: "top 5–2" };
-  if (position > 3) return { min: 0.1, base: 0.15, max: 0.28, label: "top 3–1" };
+  if (position > 5)
+    return { min: 0.055, base: 0.1, max: 0.15, label: "top 5–2" };
+  if (position > 3)
+    return { min: 0.1, base: 0.15, max: 0.28, label: "top 3–1" };
   if (position > 1) {
     const stepUp = expectedCtrAtPosition(Math.max(1, Math.floor(position) - 1));
     return {
@@ -312,7 +357,9 @@ export function buildItemRevenue(input: {
         incrementalClicks: clicks.range,
         revenue: {
           min: roundCurrency(clicks.range.min * conversionRate * averageTicket),
-          base: roundCurrency(clicks.range.base * conversionRate * averageTicket),
+          base: roundCurrency(
+            clicks.range.base * conversionRate * averageTicket,
+          ),
           max: roundCurrency(clicks.range.max * conversionRate * averageTicket),
         },
         conversionRate,

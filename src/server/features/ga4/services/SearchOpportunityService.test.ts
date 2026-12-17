@@ -249,4 +249,130 @@ describe("SearchOpportunityService", () => {
       }),
     );
   });
+
+  it("merges server-side purchase rows with hostName (not set) into the matching landing page without double-counting sessions", async () => {
+    mocks.getPerformance.mockResolvedValue({
+      siteUrl: "https://example.com/",
+      request: {},
+      rows: [
+        {
+          keys: ["https://example.com/other"],
+          clicks: 20,
+          impressions: 500,
+          ctr: 0.04,
+          position: 8,
+        },
+      ],
+    });
+    mocks.runGa4Report.mockResolvedValue(
+      makeGa4ReportResult({
+        rows: [
+          {
+            hostName: "example.com",
+            landingPage: "/other",
+            sessions: 45,
+            activeUsers: 40,
+            engagedSessions: 30,
+            engagementRate: 30 / 45,
+            keyEvents: 10,
+            sessionKeyEventRate: 0.2,
+            transactions: 0,
+            purchaseRevenue: 0,
+          },
+          {
+            hostName: "(not set)",
+            landingPage: "/other",
+            sessions: 2,
+            activeUsers: 2,
+            engagedSessions: 2,
+            engagementRate: 1,
+            keyEvents: 2,
+            sessionKeyEventRate: 1,
+            transactions: 2,
+            purchaseRevenue: 560,
+          },
+        ],
+        rowCount: 2,
+        totalRowCount: 2,
+      }),
+    );
+
+    const result = await SearchOpportunityService.getOpportunities({
+      projectId: "project_1",
+    });
+
+    expect(result.rows[0]?.ga4).toMatchObject({
+      sessions: 45,
+      keyEvents: 12,
+      transactions: 2,
+      purchaseRevenue: 560,
+    });
+  });
+
+  it("ignores hostName (not set) rows when GA4 mixes multiple distinct hosts", async () => {
+    mocks.getPerformance.mockResolvedValue({
+      siteUrl: "https://example.com/",
+      request: {},
+      rows: [
+        {
+          keys: ["https://example.com/other"],
+          clicks: 10,
+          impressions: 500,
+          ctr: 0.02,
+          position: 8,
+        },
+      ],
+    });
+    mocks.runGa4Report.mockResolvedValue(
+      makeGa4ReportResult({
+        rows: [
+          {
+            hostName: "example.com",
+            landingPage: "/other",
+            sessions: 45,
+            activeUsers: 40,
+            engagedSessions: 30,
+            engagementRate: 30 / 45,
+            keyEvents: 10,
+            sessionKeyEventRate: 0.2,
+            transactions: 0,
+            purchaseRevenue: 0,
+          },
+          {
+            hostName: "shop.other-brand.com",
+            landingPage: "/other",
+            sessions: 15,
+            activeUsers: 12,
+            engagedSessions: 10,
+            engagementRate: 10 / 15,
+            keyEvents: 2,
+            sessionKeyEventRate: 0.1,
+            transactions: 0,
+            purchaseRevenue: 0,
+          },
+          {
+            hostName: "(not set)",
+            landingPage: "/other",
+            sessions: 3,
+            activeUsers: 3,
+            engagedSessions: 3,
+            engagementRate: 1,
+            keyEvents: 3,
+            sessionKeyEventRate: 1,
+            transactions: 3,
+            purchaseRevenue: 900,
+          },
+        ],
+        rowCount: 3,
+        totalRowCount: 3,
+      }),
+    );
+
+    const result = await SearchOpportunityService.getOpportunities({
+      projectId: "project_1",
+    });
+
+    expect(result.rows[0]?.ga4?.transactions).toBe(0);
+    expect(result.rows[0]?.ga4?.purchaseRevenue).toBe(0);
+  });
 });
